@@ -29,12 +29,16 @@
       const repo = "exceltation";
       const folderPath = "products/TotusToDo/PrivacyPolicies";
       const currentFile = decodeURIComponent(window.location.pathname.split("/").pop() || "").toLowerCase();
-      const bust = Date.now();
 
       try {
         const contentsRes = await fetch(
-          `https://api.github.com/repos/${owner}/${repo}/contents/${folderPath}?_=${bust}`,
-          { cache: "no-store" }
+          `https://api.github.com/repos/${owner}/${repo}/contents/${folderPath}`,
+          {
+            cache: "no-store",
+            headers: {
+              "Accept": "application/vnd.github+json"
+            }
+          }
         );
         if (!contentsRes.ok) throw new Error("Failed to list files: " + contentsRes.status);
 
@@ -42,10 +46,13 @@
         const candidateFiles = items.filter(item => {
           if (item.type !== "file") return false;
           const lower = item.name.toLowerCase();
-          if (lower === currentFile || lower === "privacypolicy.html" || lower === "totustodo_privacypolicy.html") {
-            return false;
-          }
-          return true;
+          return (
+            lower.endsWith(".html") &&
+            lower !== currentFile &&
+            lower !== "privacypolicy.html" &&
+            lower !== "totustodo_privacypolicy.html" &&
+            lower !== "index.html"
+          );
         });
 
         if (candidateFiles.length === 0) {
@@ -57,8 +64,13 @@
         const filesWithDates = await Promise.all(
           candidateFiles.map(async (file) => {
             const commitRes = await fetch(
-              `https://api.github.com/repos/${owner}/${repo}/commits?path=${encodeURIComponent(file.path)}&per_page=1&_=${bust}`,
-              { cache: "no-store" }
+              `https://api.github.com/repos/${owner}/${repo}/commits?path=${encodeURIComponent(file.path)}&per_page=1`,
+              {
+                cache: "no-store",
+                headers: {
+                  "Accept": "application/vnd.github+json"
+                }
+              }
             );
             if (!commitRes.ok) return { name: file.name, date: 0 };
             const commits = await commitRes.json();
