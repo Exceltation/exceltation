@@ -4,11 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy - Totus To-do</title>
-  <meta http-equiv="refresh" content="0; url=TotusToDo_PrivacyPolicy_10DEC2026.html">
-  <link rel="canonical" href="TotusToDo_PrivacyPolicy_10DEC2026.html">
-  <script>
-    window.location.replace("TotusToDo_PrivacyPolicy_10DEC2026.html");
-  </script>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -21,10 +16,62 @@
     a {
       color: #0b57d0;
     }
+    .error {
+      color: #b3261e;
+    }
   </style>
+  <script>
+    (async function () {
+      const owner = "Exceltation";
+      const repo = "exceltation";
+      const folderPath = "products/TotusToDo/PrivacyPolicies";
+      const currentFile = decodeURIComponent(window.location.pathname.split("/").pop() || "PrivacyPolicy.html");
+
+      try {
+        const contentsRes = await fetch(
+          `https://api.github.com/repos/${owner}/${repo}/contents/${folderPath}`,
+          { cache: "no-store" }
+        );
+        if (!contentsRes.ok) throw new Error("Failed to list files: " + contentsRes.status);
+
+        const items = await contentsRes.json();
+        const candidateFiles = items.filter(
+          item => item.type === "file" && item.name.toLowerCase() !== currentFile.toLowerCase()
+        );
+
+        if (candidateFiles.length === 0) {
+          document.getElementById("status").innerHTML =
+            '<span class="error">No privacy policy files were found in this folder.</span>';
+          return;
+        }
+
+        const filesWithDates = await Promise.all(
+          candidateFiles.map(async (file) => {
+            const commitRes = await fetch(
+              `https://api.github.com/repos/${owner}/${repo}/commits?path=${encodeURIComponent(file.path)}&per_page=1`,
+              { cache: "no-store" }
+            );
+            if (!commitRes.ok) return { name: file.name, date: 0 };
+            const commits = await commitRes.json();
+            const commitDate = commits[0]?.commit?.committer?.date || commits[0]?.commit?.author?.date;
+            return {
+              name: file.name,
+              date: commitDate ? new Date(commitDate).getTime() : 0
+            };
+          })
+        );
+
+        filesWithDates.sort((a, b) => b.date - a.date);
+        window.location.replace(filesWithDates[0].name);
+      } catch (err) {
+        document.getElementById("status").innerHTML =
+          '<span class="error">Unable to load the latest privacy policy automatically.</span> ' +
+          'Please visit the <a href="https://github.com/Exceltation/exceltation/tree/main/products/TotusToDo/PrivacyPolicies">repository folder</a> to view the latest file.';
+      }
+    })();
+  </script>
 </head>
 <body>
-  <p>Redirecting to the latest Privacy Policy for Totus To-do...</p>
-  <p>If you are not redirected automatically, <a href="TotusToDo_PrivacyPolicy_10DEC2026.html">click here to view the latest Privacy Policy</a>.</p>
+  <p id="status">Loading the latest Privacy Policy for Totus To-do...</p>
 </body>
 </html>
