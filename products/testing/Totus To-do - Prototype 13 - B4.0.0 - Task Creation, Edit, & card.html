@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Totus To-do — Tasks / Task Creation / Edit</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--card:#242424;--field:#303030;--line:#404040;--text:#f3f3f3;--muted:#adadad;--accent:#2720a5;--danger:#ef6464;--r:12px}
+*{box-sizing:border-box}body{margin:0;background:#090909;color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #aaa6ff;outline-offset:3px}button:hover{filter:brightness(1.15)}input,textarea,select{min-width:0;padding:9px 12px;background:var(--field);border:1px solid #444;border-radius:8px}select{max-width:64%}textarea{resize:vertical;width:100%}button:disabled{opacity:.45;cursor:not-allowed}[hidden]{display:none!important}
+.app{max-width:650px;margin:auto;padding:16px;background:var(--bg);min-height:100dvh}.tabs{display:flex;border-radius:10px;padding:3px;background:#252525;margin-bottom:16px}.tabs button{flex:1;border-radius:8px;padding:9px;color:var(--muted);font-weight:600}.tabs button[aria-selected=true]{background:#494949;color:white;box-shadow:0 1px 4px #0006}.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;min-height:40px}.toolbar h1{font-size:22px;margin:0;font-weight:650;flex:1}.save{font-weight:700;padding:8px 10px}.icon-btn{display:grid;place-items:center;padding:5px}.ico{width:22px;height:22px;flex:none;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.small{width:17px;height:17px}.identity{display:flex;align-items:stretch;gap:8px;margin-bottom:16px}.task-entry{flex:1;min-width:0;display:flex;align-items:center;gap:5px;background:#252525;padding:8px;border-radius:var(--r)}.task-entry textarea{border:0;background:transparent;resize:none;padding:6px 4px;min-height:62px;field-sizing:content;flex:1;outline-offset:0}.task-entry .icon-btn{color:var(--muted)}.side-btn{width:48px;display:grid;place-items:center;background:#252525;border-radius:var(--r);flex:none}.card{background:var(--card);border-radius:var(--r);overflow:hidden;margin-bottom:12px}.section-head{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px 16px;min-height:69px}.section-head>span[data-icon]:first-child{color:var(--muted)}.section-head>span[data-icon]:first-child .ico{width:24px;height:24px}.chevron .ico{width:17px;height:17px}.section-head .chevron{width:17px;height:17px}.head-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.head-copy strong{font-size:16px;font-weight:650}.caption{font-size:12px;color:var(--muted);line-height:1.4}.section-body{border-top:1px solid var(--line);padding:15px;display:grid;gap:16px}.field-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}.field-row .label{flex:1}.field-row select{width:auto}.toggle-row{width:100%;display:flex;align-items:center;gap:12px;padding:0;text-align:left;min-height:44px}.toggle-row>span[data-icon]{color:var(--muted)}.switch{display:inline-block;width:48px;height:26px;background:#777;border-radius:20px;position:relative;flex:none;transition:background .15s}.switch:after{content:"";width:22px;height:22px;background:white;border-radius:50%;position:absolute;top:2px;left:2px;transition:transform .15s}.switch.on{background:var(--accent)}.switch.on:after{transform:translateX(22px)}.sep{border:0;border-top:1px solid var(--line);margin:0}.calendar{display:grid;gap:9px}.monthbar{display:flex;align-items:center;gap:8px}.monthbar strong{flex:1}.monthbar button{padding:8px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.weekday{font-size:12px;color:var(--muted);padding:5px 0}.day,.blank{height:37px}.day{border-radius:50%;width:37px;max-width:100%;padding:0;justify-self:center}.day.today{border:2px solid #5d55de}.day.selected{background:var(--accent);font-weight:700}.inline-group{display:grid;gap:12px}.picker{display:flex;align-items:center;justify-content:center;gap:12px}.picker-col{width:76px;display:flex;align-items:center;flex-direction:column;gap:4px}.picker-col input{width:100%;text-align:center;font-size:20px;font-variant-numeric:tabular-nums;padding:7px 3px;appearance:textfield}.picker-col input::-webkit-inner-spin-button,.picker-col input::-webkit-outer-spin-button{-webkit-appearance:none}.step{color:var(--muted);height:29px;width:100%;display:grid;place-items:center}.colon{font-size:24px;margin-top:-16px}.radios{display:grid;gap:11px;margin:0;padding:0;border:0}.radio,.check{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:26px}.radio input,.check input{width:18px;height:18px;margin:0;accent-color:#8178f2}.action-row{display:flex;align-items:center;width:100%;gap:11px;padding:4px 0;text-align:left;min-height:40px}.action-row .action-label{flex:1}.danger{color:var(--danger)}.label-title{font-weight:650;font-size:14px}.sound-title{display:flex;align-items:center;gap:8px}.muted{color:var(--muted)}.attachment-row{display:flex;gap:10px}.attachment{flex:1;display:grid;justify-items:center;gap:8px;padding:17px 8px;border:1px solid #484848;border-radius:10px}.attachment .ico{width:27px;height:27px}.timer-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.timer-fields label{text-align:center;display:grid;gap:6px}.timer-fields input{width:100%;text-align:center}.timer-preview{text-align:center;font-size:28px;font-weight:650;font-variant-numeric:tabular-nums}.subcard{border:1px solid #484848;border-radius:10px;padding:12px;display:grid;gap:8px}.subcard .field-row{min-height:30px}.btn{border-radius:8px;padding:9px 15px;background:#454545;font-weight:600}.btn.primary{background:var(--accent);color:white}.btn.danger-btn{background:#942f2f;color:white}.btn.ghost{background:transparent;color:var(--muted)}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}dialog{background:#2c2c2c;color:var(--text);border:1px solid #494949;border-radius:15px;padding:21px;width:min(390px,calc(100% - 32px));box-shadow:0 12px 40px #0009}dialog::backdrop{background:#000a}dialog h2{font-size:19px;margin:0 0 15px}dialog .dialog-content{display:grid;gap:14px}.emoji-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.emoji-grid button{font-size:26px;padding:10px;border-radius:10px;background:#3a3a3a}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(90%,590px);padding:12px 14px;z-index:5;background:#414141;border:1px solid #5b5b5b;border-radius:10px;box-shadow:0 4px 18px #0008;display:flex;align-items:center;gap:10px}.toast span{flex:1}.note-preview{max-width:100%;max-height:180px;object-fit:contain;border-radius:8px}.help{font-size:12px;color:var(--muted)}.full{width:100%}
+@media(max-width:380px){.app{padding:12px}.section-body{padding:12px}.side-btn{width:42px}.picker{gap:7px}.picker-col{width:65px}.section-head{padding:12px}.day{height:32px;width:32px}}
+
+dialog.repeat-dialog{width:min(500px,calc(100% - 24px));max-height:90dvh;overflow:auto}
+.repeat-dialog .dialog-content{gap:12px}
+.rf-tabs{display:flex;background:#232323;border-radius:9px;padding:3px}
+.rf-tabs button{flex:1;border-radius:7px;padding:8px;color:var(--muted);font-weight:600}
+.rf-tabs button[aria-selected=true]{background:#494949;color:#fff}
+.rf-panel{display:grid;gap:9px}
+.rf-option{border:1px solid #484848;border-radius:9px;padding:10px;display:grid;gap:8px}
+.rf-fields{padding:4px 0 2px 25px;display:grid;gap:8px;min-width:0}
+.rf-fields select{width:100%;max-width:none}
+.rf-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rf-inline select{width:auto;max-width:100%;flex:1;min-width:70px}
+.rf-step{display:flex;align-items:center;gap:3px;max-width:150px;min-width:0}
+.rf-step input{width:60px;text-align:center;padding:7px 2px}
+.rf-step button{background:#414141;border-radius:6px;min-width:29px;min-height:35px}
+.rf-weekdays,.rf-monthdates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.rf-weekdays button,.rf-monthdates button{border:1px solid #565656;border-radius:6px;background:#343434;min-height:34px;padding:3px 0;font-size:13px}
+.rf-weekdays button[aria-pressed=true],.rf-monthdates button[aria-pressed=true]{background:var(--accent);border-color:#8279ff;color:#fff}
+.rf-missing{display:grid;gap:7px;padding-top:8px}
+.rf-exclusions,.rf-end{border:0;margin:0;padding:0;display:grid;gap:9px;min-width:0}
+.rf-end legend{font-weight:600;margin-bottom:9px}
+.rf-end:disabled,.rf-exclusions:disabled{opacity:.5}
+#rfEndDate{max-width:100%}
+#rfError{font-size:13px}
+#repeatSummary,#endRepeatSummary{max-width:62%;text-align:right;overflow-wrap:anywhere}
+@media(max-width:380px){.repeat-dialog .rf-fields{padding-left:0}.rf-weekdays,.rf-monthdates{gap:3px}.rf-weekdays button{font-size:11px}}
+
+.monthbar #monthLabel{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;font-weight:700;padding:8px 0}
+.year-dialog{width:min(400px,calc(100% - 28px));padding:0;max-height:85dvh;overflow:hidden}
+.year-header{position:relative;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);padding:15px 46px;min-height:62px}
+.year-header h2{font-size:19px;margin:0;text-align:center}
+.year-header button{position:absolute;left:14px;display:grid;place-items:center;width:34px;height:34px;border:1px solid #777;border-radius:9px}
+.year-list{max-height:min(62dvh,480px);overflow-y:auto;padding:10px 17px;overscroll-behavior:contain;scrollbar-width:thin}
+.year-row{width:100%;min-height:51px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:11px 2px;font-weight:650;font-size:17px}
+.year-row:first-child{border-top:1px solid var(--line)}
+.year-selected{width:20px;height:20px;border:6px solid #f5f5f5;background:#101010;border-radius:50%;flex:none;margin-right:4px}
+[data-summary-field].is-set{color:#62a7ff}
+
+.notes-editor{background:var(--field);border:1px solid #444;border-radius:8px;min-width:0}
+.notes-editor:focus-within{border-color:#767676}
+.notes-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding:6px 7px;border-bottom:1px solid #444}
+.notes-toolbar button{min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;padding:4px 6px;color:#eee;font-size:16px}
+.notes-toolbar button:hover{background:#424242}
+.notes-toolbar button[aria-pressed=true]{color:#62a7ff;background:#283c55}
+.notes-toolbar .ico{width:18px;height:18px}
+.notes-toolbar-divider{height:22px;width:1px;background:#505050;margin:0 2px}
+.notes-color-group{position:relative}
+.note-color-letter{font-weight:600;border-bottom:3px solid var(--note-color,#f3f3f3);line-height:17px}
+.notes-toolbar .note-color-chevron .ico{width:13px;height:13px;margin-left:2px}
+.notes-color-menu{position:absolute;z-index:3;right:0;top:calc(100% + 6px);display:grid;grid-template-columns:repeat(4,30px);gap:5px;padding:8px;background:#292929;border:1px solid #555;border-radius:8px;box-shadow:0 6px 18px #0008}
+.notes-color-menu button{min-width:30px;width:30px;height:30px;border:1px solid #777;background:var(--swatch)}
+.notes-color-menu button:hover{background:var(--swatch);outline:2px solid #ddd}
+#notes{min-height:112px;padding:10px 12px;outline:none;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5;cursor:text}
+#notes[data-empty=true]:before{content:attr(data-placeholder);color:#858585;pointer-events:none;position:absolute}
+#notes ul,#notes ol{margin:4px 0;padding-left:24px}
+#notes p{margin:0 0 6px}
+
+</style>
+<style>
+
+#totus-task-cards{--tt-bg:#090909;--tt-card:#252525;--tt-text:#f0f0f0;--tt-muted:#a9a9a9;--tt-line:#434343;--tt-blue:#62a7ff;--tt-red:#f06464;--tt-yellow:#e8c34e;color:var(--tt-text);font:15px/1.4 system-ui,sans-serif;max-width:650px;margin:0 auto;color-scheme:dark}
+#totus-task-cards *{box-sizing:border-box}
+#totus-task-cards [hidden]{display:none!important}
+#totus-task-cards .tt-app{position:relative;background:var(--tt-bg);border-radius:16px;padding:16px;min-height:245px}
+#totus-task-cards button{font:inherit;color:inherit;background:transparent;border:0;padding:0}
+#totus-task-cards button:focus-visible{outline:2px solid var(--tt-blue);outline-offset:-2px}
+#totus-task-cards svg.lucide{width:18px;height:18px;flex:none;vertical-align:middle;stroke-width:1.8}
+#totus-task-cards .tt-header,#totus-task-cards .tt-header-icons,#totus-task-cards .tt-brand,#totus-task-cards .tt-datebar{display:flex;align-items:center;gap:12px}
+#totus-task-cards .tt-header{justify-content:space-between}
+#totus-task-cards .tt-brand{font-size:21px;font-weight:650;gap:6px}
+#totus-task-cards .tt-datebar{padding:18px 0;color:var(--tt-text);gap:20px}
+#totus-task-cards .tt-list{display:grid;gap:12px}
+#totus-task-cards .tt-card{background:var(--tt-card);border-radius:14px;overflow:hidden;touch-action:pan-y;position:relative}
+#totus-task-cards .tt-card.selected{outline:2px solid #6d85d8}
+#totus-task-cards .tt-namearea{display:flex;align-items:flex-start;gap:11px;padding:13px 14px 11px}
+#totus-task-cards .tt-check{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none;margin-top:0}
+#totus-task-cards .tt-check:before{content:"";box-sizing:border-box;border-radius:50%;border:2px solid #a9a9a9;position:absolute;top:50%;left:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}
+#totus-task-cards .tt-check.checked:before{background:#777;border-color:#aaa}
+#totus-task-cards .tt-check.checked svg{z-index:1;width:15px;height:15px;color:white}
+#totus-task-cards .tt-check.active:before{box-shadow:0 0 0 1px var(--tt-card),0 0 0 3px var(--tt-blue),0 0 5px 2px #62a7ff80;animation:tt-breathe 2.2s ease-in-out infinite}
+@keyframes tt-breathe{0%,100%{box-shadow:0 0 0 1px var(--tt-card),0 0 0 3px #62a7ff73,0 0 5px 2px #62a7ff35}50%{box-shadow:0 0 0 1px var(--tt-card),0 0 0 3px var(--tt-blue),0 0 5px 2px #62a7ff80}}
+@media(prefers-reduced-motion:reduce){#totus-task-cards .tt-check.active:before{animation:none}}
+#totus-task-cards .tt-namebtn{flex:1;min-width:0;text-align:left;display:flex;gap:8px;align-items:flex-start;padding:1px 0}
+#totus-task-cards .tt-name{flex:1;min-width:0;font-weight:550;line-height:22px;overflow-wrap:anywhere}
+#totus-task-cards .tt-name.clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#totus-task-cards .tt-name.done{text-decoration:line-through;color:#a9a9a9}
+#totus-task-cards .tt-titlearrow{color:#ccc;flex:none;margin-top:2px}
+#totus-task-cards .tt-divider{height:1px;background:var(--tt-line);margin:0 14px}
+#totus-task-cards .tt-countdownrow{display:flex;align-items:center;gap:9px;margin:0 14px;padding:0 0 4px;font-size:12px;min-height:19px}
+#totus-task-cards .tt-countdownbar{height:3px;background:var(--tt-line);flex:1;min-width:20px;border-radius:2px;overflow:hidden}
+#totus-task-cards .tt-countdownfill{height:100%;border-radius:2px;transition:width .25s linear,background-color .25s linear}
+@media(prefers-reduced-motion:reduce){#totus-task-cards .tt-countdownfill{transition:none}}
+#totus-task-cards .tt-summary{padding:9px 14px 11px;display:grid;gap:8px;color:var(--tt-muted);font-size:12px}
+#totus-task-cards .tt-metarow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#totus-task-cards .tt-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+#totus-task-cards .tt-countdown{white-space:nowrap;font-variant-numeric:tabular-nums;color:#dedede;flex:none}
+#totus-task-cards .tt-meta svg{width:14px;height:14px}
+#totus-task-cards .tt-summarybottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#totus-task-cards .tt-listname{white-space:nowrap}
+#totus-task-cards .tt-summaryright{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-left:auto}
+#totus-task-cards .tt-timersection{flex-wrap:wrap}
+#totus-task-cards .tt-timerconfig{display:flex;align-items:center;gap:9px;margin-left:auto;flex:none}
+#totus-task-cards .tt-timer{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;color:#dedede}
+#totus-task-cards .tt-timer button{width:28px;height:29px;display:grid;place-items:center;border-radius:6px;background:#363636}
+#totus-task-cards .tt-timer button svg{width:15px;height:15px}
+#totus-task-cards .tt-indicators{display:flex;align-items:center;gap:7px}
+#totus-task-cards .tt-indicators svg{width:15px;height:15px}
+#totus-task-cards .tt-dropdown{color:#bdbdbd;display:grid;place-items:center;min-width:23px;min-height:25px}
+#totus-task-cards .tt-overdue,#totus-task-cards .tt-high{color:var(--tt-red)}
+#totus-task-cards .tt-medium{color:var(--tt-yellow)}
+#totus-task-cards .tt-low{color:#81c784}
+#totus-task-cards .tt-details{padding:0 14px}
+#totus-task-cards .tt-segment{border-top:1px solid var(--tt-line);padding:13px 0;display:grid;gap:12px}
+#totus-task-cards .tt-line{display:flex;align-items:center;gap:9px;justify-content:space-between}
+#totus-task-cards .tt-key{display:flex;align-items:center;gap:8px;min-width:0}
+#totus-task-cards .tt-key svg{color:var(--tt-muted)}
+#totus-task-cards .tt-value{color:#ddd;font-size:13px;text-align:right;overflow-wrap:anywhere}
+#totus-task-cards .tt-switch{width:40px;height:22px;border-radius:20px;background:#737373;position:relative;flex:none}
+#totus-task-cards .tt-switch:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#eee;left:2px;top:2px;transition:transform .16s}
+#totus-task-cards .tt-switch.on{background:#344ea8}
+#totus-task-cards .tt-switch.on:after{transform:translateX(18px)}
+#totus-task-cards .tt-content{display:grid;gap:8px}
+#totus-task-cards .tt-notes{color:#ddd;font-size:14px;line-height:1.5}
+#totus-task-cards .tt-notes p{margin:0 0 6px}
+#totus-task-cards .tt-notes ul{margin:0;padding-left:20px}
+#totus-task-cards .tt-drawing{background:#191919;border-radius:8px;display:block;width:100%;height:auto}
+#totus-task-cards .tt-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#totus-task-cards .tt-gallery button{overflow:hidden;border-radius:7px;aspect-ratio:16/10;display:block}
+#totus-task-cards .tt-gallery img{width:100%;height:100%;object-fit:cover;display:block}
+#totus-task-cards .tt-status.yes{color:#a3d9aa}
+#totus-task-cards .tt-status.no{color:#999}
+#totus-task-cards .tt-actions{display:flex;border-top:1px solid var(--tt-line)}
+#totus-task-cards .tt-actions button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 3px;background:#333;font-size:14px}
+#totus-task-cards .tt-actions button+button{border-left:1px solid #454545}
+#totus-task-cards .tt-actions button.tt-delete{background:#411817;color:#f37474}
+#totus-task-cards .tt-overlay{position:absolute;inset:0;background:#000b;border-radius:16px;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding:20px 12px}
+#totus-task-cards .tt-modal{background:#292929;border:1px solid #444;border-radius:14px;padding:16px;max-width:470px;width:100%;position:sticky;top:12px;display:grid;gap:14px;box-shadow:0 10px 30px #0009}
+#totus-task-cards .tt-modaltitle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#totus-task-cards .tt-modaltitle strong{font-size:17px}
+#totus-task-cards .tt-modaltitle button{width:32px;height:32px;display:grid;place-items:center}
+#totus-task-cards .tt-modal img{display:block;width:100%;border-radius:7px;touch-action:pan-y}
+#totus-task-cards .tt-gallerynav{display:flex;align-items:center;justify-content:space-between;color:#ccc}
+#totus-task-cards .tt-gallerynav button{padding:8px;background:#3b3b3b;border-radius:8px}
+#totus-task-cards .tt-modal textarea{font:inherit;color:inherit;background:#1d1d1d;border:1px solid #555;border-radius:8px;padding:10px;min-height:100px;width:100%}
+#totus-task-cards .tt-modal .tt-dialogactions{display:flex;justify-content:flex-end;gap:8px}
+#totus-task-cards .tt-modal .tt-dialogactions button{background:#484848;border-radius:8px;padding:10px 15px}
+#totus-task-cards .tt-modal .tt-dialogactions .tt-delete{background:#803333}
+#totus-task-cards .tt-selection{align-items:center;justify-content:space-between;background:#303744;padding:8px 12px;border-radius:8px;margin-bottom:12px;display:flex;color:#ddd}
+#totus-task-cards .tt-selection button{padding:7px}
+#totus-task-cards .tt-card{--swipe-width:43%;user-select:none;-webkit-user-select:none}
+#totus-task-cards .tt-face{position:relative;z-index:1;background:var(--tt-card);transform:translateX(var(--swipe-offset,0px));transition:transform .2s ease-out;min-width:0;min-height:100%}
+#totus-task-cards .tt-card.swiped .tt-face{--swipe-offset:calc(-1 * var(--swipe-width))}
+#totus-task-cards .tt-card.dragging .tt-face{transition:none;cursor:grabbing}
+#totus-task-cards .tt-swipebuttons{position:absolute;inset:0 0 0 auto;width:var(--swipe-width);display:flex;background:#333}
+#totus-task-cards .tt-swipebuttons button{flex:1;display:grid;place-items:center;padding:0;background:#333}
+#totus-task-cards .tt-swipebuttons button svg{width:25px;height:25px}
+#totus-task-cards .tt-swipebuttons button.tt-delete{background:#411817;color:#f37474}
+#totus-task-cards .tt-card:not(.swiped):not(.dragging):not(.swipe-animating) .tt-swipebuttons{visibility:hidden}
+#totus-task-cards .tt-card .tt-gallery img{-webkit-user-drag:none}
+@media(prefers-reduced-motion:reduce){#totus-task-cards .tt-face{transition:none}}
+@media(max-width:400px){#totus-task-cards .tt-app{padding:10px}#totus-task-cards .tt-summaryright{gap:7px}#totus-task-cards .tt-listname{white-space:normal}#totus-task-cards .tt-summarybottom{gap:5px}}
+
+#totus-task-cards .tt-app{padding:0} #tasksPanel{min-width:0}
+#totus-task-cards .tt-repeatcount{display:inline-grid;position:relative;place-items:center;width:18px;height:18px;flex:none;vertical-align:middle}
+#totus-task-cards .tt-repeatcount>i{display:flex;align-items:center;justify-content:center}
+#totus-task-cards .tt-repeatcount svg{width:18px!important;height:18px!important}
+#totus-task-cards .tt-repeatcount>span{position:absolute;font-size:8px;line-height:9px;font-weight:650;background:var(--tt-card);padding:0 1px;border-radius:2px;color:inherit}
+</style>
+</head>
+<body>
+<main class="app">
+<nav class="tabs" role="tablist" aria-label="Task mode"><button id="createTab" role="tab" aria-selected="false" data-mode="Create">Create Task</button><button id="editTab" role="tab" aria-selected="true" data-mode="Edit">Edit Task</button><button id="tasksTab" role="tab" aria-selected="false" aria-controls="tasksPanel" data-mode="Tasks">Tasks</button></nav>
+<div id="editorPanel" role="tabpanel" aria-label="Task creation and edit">
+<header class="toolbar"><button class="icon-btn" id="back" aria-label="Back" data-icon="back"></button><h1 id="screenTitle">Edit Task</h1><button class="save" id="save">Save</button></header>
+<div class="identity">
+ <div class="task-entry"><span id="taskEmoji" hidden></span><textarea id="taskName" rows="2" placeholder="Enter task name..." aria-label="Task name">Weekly review</textarea><button class="icon-btn" id="voice" data-icon="mic" aria-label="Voice input"></button></div>
+ <button class="side-btn" id="emoji" aria-label="Emoji" data-icon="smile"></button>
+ <button class="side-btn" id="templates" aria-label="Task templates" data-icon="template"></button>
+</div>
+
+<section class="card">
+ <button class="section-head" id="timerToggle" role="switch" aria-checked="false" aria-controls="countdown"><span data-icon="timer"></span><span class="head-copy"><strong>Countdown Timer</strong><span class="caption"><span data-summary-field="timer">Task countdown</span></span></span><span class="switch"></span></button>
+ <div class="section-body" id="countdown" hidden>
+  <div class="timer-fields"><label><input id="durationHours" type="number" min="0" value="0"><span class="caption">Hours</span></label><label><input id="durationMinutes" type="number" min="0" max="59" value="30"><span class="caption">Minutes</span></label><label><input id="durationSeconds" type="number" min="0" max="59" value="0"><span class="caption">Seconds</span></label></div>
+  <div id="timerPreview" class="timer-preview">30m 0s</div>
+ </div>
+</section>
+<section class="card">
+ <button class="section-head" aria-expanded="false" aria-controls="scheduling"><span data-icon="calendar"></span><span class="head-copy"><strong>Scheduling</strong><span class="caption"><span data-summary-field="date">Date</span>, <span data-summary-field="repeat">repeat</span>, <span data-summary-field="time">time</span>, <span data-summary-field="reminder">reminder</span></span></span><span class="chevron" data-icon="down"></span></button>
+ <div class="section-body" id="scheduling" hidden>
+  <button class="toggle-row" id="dateToggle" role="switch" aria-checked="false"><span data-icon="calendar"></span><span class="head-copy"><span class="caption">Date</span><strong id="dateSummary">Today</strong></span><span class="switch"></span></button>
+  <div id="dateFields" class="calendar" hidden>
+   <hr class="sep">
+   <div class="monthbar"><button type="button" id="monthLabel" aria-label="Select year" aria-haspopup="dialog"></button><button id="monthPrev" aria-label="Previous month" data-icon="left"></button><button id="monthNext" aria-label="Next month" data-icon="right"></button></div>
+   <div class="calendar-grid" id="calendar"></div>
+  </div>
+  <div id="repeatFields" class="inline-group" hidden>
+   <hr class="sep"><button id="repeatButton" class="action-row"><span data-icon="repeat"></span><span class="action-label">Repeat</span><span id="repeatSummary" class="muted">Never</span><span data-icon="right"></span></button>
+   <button class="action-row" id="endRepeatRow" hidden><span class="action-label">End Repeat</span><span id="endRepeatSummary" class="muted">Never</span><span data-icon="right"></span></button>
+  </div>
+  <hr class="sep">
+  <button class="toggle-row" id="timeToggle" role="switch" aria-checked="false"><span data-icon="clock"></span><span class="head-copy"><span class="caption">Time</span><strong id="timeSummary">No time</strong></span><span class="switch"></span></button>
+  <div id="timeFields" hidden><div class="picker" id="timePicker"></div></div>
+  <div id="reminderRow" class="inline-group" hidden>
+   <hr class="sep"><button id="reminderToggle" class="toggle-row" role="switch" aria-checked="false"><span data-icon="bell"></span><span class="head-copy"><strong>Reminder</strong><span class="caption" id="reminderSummary">Off</span></span><span class="switch"></span></button>
+   <div id="reminderFields" class="inline-group" hidden>
+    <div class="field-row"><label for="notify">Notify</label><select id="notify"><option>On time</option><option>5 minutes before</option><option>10 minutes before</option><option>30 minutes before</option><option>1 hour before</option><option>Custom</option></select></div>
+    <button id="customEdit" class="action-row" hidden><span class="action-label muted">Custom duration</span><span id="customLabel"></span><span data-icon="edit"></span></button>
+    <hr class="sep"><div class="sound-title"><span data-icon="volume"></span><strong>Sound</strong></div>
+    <fieldset class="radios" aria-label="Reminder sound">
+     <label class="radio"><input type="radio" name="sound" value="Default" checked>Default</label>
+     <label class="radio"><input type="radio" name="sound" value="None">None</label>
+     <label class="radio"><input type="radio" name="sound" value="Record">Record</label>
+     <label class="radio"><input type="radio" name="sound" value="Choose audio file">Choose audio file</label>
+    </fieldset>
+    <div id="recordFields" class="subcard" hidden><div class="field-row"><span data-icon="mic" class="danger"></span><strong>00:00 / 00:05</strong><button class="btn" id="record">Record</button></div><span class="caption">Maximum recording duration: 5 seconds.</span></div>
+    <div id="audioFields" class="subcard" hidden><button class="action-row" id="chooseAudio"><span data-icon="audio"></span><span class="head-copy"><strong id="audioName">Choose MP3 file</strong><span class="caption">Only the first 5 seconds will play.</span></span><span data-icon="right"></span></button><input type="file" id="audioFile" accept=".mp3,audio/mpeg" hidden><button class="btn full" id="audioPreview" hidden>Preview (5 seconds)</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="card">
+ <button class="section-head" aria-expanded="false" aria-controls="organization"><span data-icon="list"></span><span class="head-copy"><strong>Organization</strong><span class="caption"><span data-summary-field="assigned">Assigned list</span>, <span data-summary-field="priority">priority</span></span></span><span class="chevron" data-icon="down"></span></button>
+ <div class="section-body" id="organization" hidden>
+  <div class="field-row"><label for="assigned">Assigned List</label><select id="assigned"><option>Default</option><option>General/Personal</option><option>LLC Business</option><option>Work/Education</option><option>Miscellaneous</option></select></div>
+  <div class="field-row"><label for="priority">Priority</label><select id="priority"><option>None</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+ </div>
+</section>
+<section class="card">
+ <button class="section-head" aria-expanded="false" aria-controls="details"><span data-icon="clip"></span><span class="head-copy"><strong>Details</strong><span class="caption"><span data-summary-field="notes">Notes</span>, <span data-summary-field="drawings">drawings</span>, <span data-summary-field="pictures">pictures</span></span></span><span class="chevron" data-icon="down"></span></button>
+ <div class="section-body" id="details" hidden>
+  <label class="label-title" id="notesLabel">Notes</label>
+  <div class="notes-editor">
+   <div class="notes-toolbar" role="group" aria-label="Note formatting">
+    <button type="button" data-note-command="bold" aria-label="Bold" aria-pressed="false" title="Bold (Ctrl+B)"><b>B</b></button>
+    <button type="button" data-note-command="italic" aria-label="Italic" aria-pressed="false" title="Italic (Ctrl+I)"><i>I</i></button>
+    <button type="button" data-note-command="underline" aria-label="Underline" aria-pressed="false" title="Underline (Ctrl+U)"><u>U</u></button>
+    <button type="button" data-note-command="strikeThrough" aria-label="Strikethrough" aria-pressed="false" title="Strikethrough"><s>S</s></button>
+    <span class="notes-toolbar-divider" aria-hidden="true"></span>
+    <button type="button" data-note-command="insertUnorderedList" aria-label="Bulleted list" aria-pressed="false" title="Bulleted list"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/><path d="M9 6h12M9 12h12M9 18h12"/></svg></button>
+    <button type="button" data-note-command="insertOrderedList" aria-label="Numbered list" aria-pressed="false" title="Numbered list"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v5M3 9h4M3 14c0-2 4-2 4 0 0 1-4 4-4 5h4M11 6h10M11 12h10M11 18h10"/></svg></button>
+    <span class="notes-toolbar-divider" aria-hidden="true"></span>
+    <div class="notes-color-group">
+     <button type="button" id="notesColor" aria-label="Text color" aria-expanded="false" aria-controls="notesColors" title="Text color"><span class="note-color-letter">A</span><span class="note-color-chevron" data-icon="down"></span></button>
+     <div id="notesColors" class="notes-color-menu" role="group" aria-label="Text colors" hidden>
+      <button type="button" data-note-color="#f3f3f3" aria-label="Default text color" title="Default" style="--swatch:#f3f3f3"></button>
+      <button type="button" data-note-color="#62a7ff" aria-label="Blue" title="Blue" style="--swatch:#62a7ff"></button>
+      <button type="button" data-note-color="#81c784" aria-label="Green" title="Green" style="--swatch:#81c784"></button>
+      <button type="button" data-note-color="#ef6464" aria-label="Red" title="Red" style="--swatch:#ef6464"></button>
+      <button type="button" data-note-color="#e8c34e" aria-label="Yellow" title="Yellow" style="--swatch:#e8c34e"></button>
+      <button type="button" data-note-color="#c7a0ff" aria-label="Purple" title="Purple" style="--swatch:#c7a0ff"></button>
+      <button type="button" data-note-color="#f6a45d" aria-label="Orange" title="Orange" style="--swatch:#f6a45d"></button>
+     </div>
+    </div>
+    <button type="button" data-note-command="removeFormat" aria-label="Clear text formatting" title="Clear text formatting"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13M10 5 7 19M4 19h6M14 13l7 7m0-7-7 7"/></svg></button>
+   </div>
+   <div id="notes" role="textbox" aria-labelledby="notesLabel" aria-multiline="true" contenteditable="true" data-placeholder="Enter notes..." data-empty="true" spellcheck="true"></div>
+  </div>
+  <div class="attachment-row"><button class="attachment" id="draw"><span data-icon="pen"></span>Draw</button><button class="attachment" id="picture"><span data-icon="image"></span>Picture</button></div>
+  <input id="pictureFile" type="file" accept="image/*" hidden><img id="picturePreview" class="note-preview" alt="Selected picture" hidden>
+ </div>
+</section>
+<section class="card">
+ <button class="section-head" aria-expanded="false" aria-controls="behavior"><span data-icon="settings"></span><span class="head-copy"><strong>Behavior</strong><span class="caption"><span data-summary-field="completion">Completion</span>, <span data-summary-field="reporting">reporting</span>, <span data-summary-field="sync">sync</span></span></span><span class="chevron" data-icon="down"></span></button>
+ <div class="section-body" id="behavior" hidden>
+  <label class="label-title" for="completion">When Task Completes</label><select id="completion" class="full" style="max-width:none"><option>Move to Completed</option><option>Delete</option></select>
+  <hr class="sep"><label class="check"><input id="noReport" type="checkbox">Do Not Report</label><label class="check"><input id="noSync" type="checkbox">Do Not Sync</label>
+ </div>
+</section>
+<section class="card">
+ <button class="section-head" aria-expanded="false" aria-controls="actions"><span data-icon="more"></span><span class="head-copy"><strong>Actions</strong><span class="caption" id="actionCaption">Duplicate, save as template, share, delete</span></span><span class="chevron" data-icon="down"></span></button>
+ <div class="section-body" id="actions" hidden>
+  <button id="duplicate" class="action-row"><span data-icon="copy"></span><span class="action-label">Duplicate Task</span><span data-icon="right"></span></button>
+  <hr class="sep"><button id="saveTemplate" class="action-row"><span data-icon="template"></span><span class="action-label">Save as Template</span><span data-icon="right"></span></button>
+  <hr class="sep"><button id="share" class="action-row"><span data-icon="share"></span><span class="action-label">Share</span><span data-icon="right"></span></button>
+  <hr class="sep"><button id="delete" class="action-row danger"><span data-icon="trash"></span><span class="action-label" id="deleteLabel">Delete Task</span><span data-icon="right"></span></button>
+ </div>
+</section>
+</div>
+<div id="tasksPanel" role="tabpanel" aria-labelledby="tasksTab" hidden>
+<div id="totus-task-cards">
+    <div class="tt-app">
+      <header class="tt-header"><div class="tt-brand">All Tasks <i data-lucide="chevron-down"></i></div><div class="tt-header-icons"><i data-lucide="search"></i><i data-lucide="ellipsis-vertical"></i></div></header>
+      <div class="tt-datebar"><i data-lucide="calendar-days"></i><i data-lucide="chevron-left"></i><strong>Today</strong><i data-lucide="chevron-right"></i></div>
+      <div class="tt-selection" hidden><span></span><button type="button" class="cursor-interaction">Cancel</button></div>
+      <div class="tt-list"></div>
+      <div class="tt-overlay" hidden></div>
+    </div>
+  </div>
+</div>
+</main>
+<dialog id="yearDialog" class="year-dialog" aria-labelledby="yearDialogTitle">
+  <div class="year-header"><button type="button" id="yearBack" aria-label="Back to calendar" data-icon="left"></button><h2 id="yearDialogTitle">Select year</h2></div>
+  <div class="year-list" id="yearList" aria-label="Available years"></div>
+</dialog>
+<dialog id="dialog" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div class="dialog-content" id="dialogContent"></div></dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="closeToast" aria-label="Dismiss message" data-icon="x"></button></div>
+<script>
+/* Standalone UI prototype. No backend, notification scheduler, or native application integrations.
+   Tabs are a preview switch; they share the current draft. Date off means today, never undated.
+   Disabled repeat/time/reminder settings retain their draft values but are excluded from saved data.
+   Native voice input, drawings, recording and actual task lifecycle actions are represented as prototype feedback.
+   Sound file selection and image preview operate locally; nothing is uploaded. */
+const $=id=>document.getElementById(id);
+const paths={
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',
+ back:'<path d="m12 19-7-7 7-7M5 12h14"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 3h2m4 0h2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9h.01M15 9h.01"/>',template:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/>',repeat:'<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',volume:'<path d="m11 5-5 4H3v6h3l5 4V5m4 4a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',audio:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 0v6h6m-9 9v-4l5-1v4"/><circle cx="9.5" cy="17" r="1.5"/><circle cx="14.5" cy="16" r="1.5"/>',list:'<path d="M4 6h16M4 12h12M4 18h7m5 0 2 2 4-5"/>',clip:'<path d="m21 10-9 9a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6L10 17a2 2 0 0 1-3-3l9-9"/>',pen:'<path d="m12 2 8 8-3 9-9 3-6-6 3-9 7-5zm0 0 0 8m-6 6 6-6"/><circle cx="12" cy="10" r="2"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/>',timer:'<circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 5 2-2m-8 9 3-3"/>',settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#242424"/><circle cx="15" cy="17" r="3" fill="#242424"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',edit:'<path d="m4 16 12-12 4 4L8 20l-5 1 1-5z"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>'};
+function icon(name){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||'')+'</svg>'}
+function hydrate(root=document){root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))}
+hydrate();
+const pad=n=>String(n).padStart(2,'0');const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const today=new Date();const todayKey=key(today);
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let mode='Edit',selected=todayKey,month=today.getMonth(),year=today.getFullYear(),repeat='Never',time=[12,30],period='PM',custom=[0,0,15],notify='On time',emoji='',audioUrl='',previewAudio=null,photoUrl='';
+const state={date:false,time:false,reminder:false,timer:false};const sampleTemplates=['Weekly review','Pay monthly bills','Vehicle maintenance'].map(name=>({name}));let savedDraft=null;
+function toast(s){$('toastText').textContent=s;$('toast').hidden=false} $('closeToast').onclick=()=>$('toast').hidden=true;
+function toggle(id,k){const b=$(id);b.setAttribute('aria-checked',state[k]);b.querySelector('.switch').classList.toggle('on',state[k])}
+function show(id,v){$(id).hidden=!v}
+function formatDate(s){if(s===todayKey)return 'Today';const [y,m,d]=s.split('-');return d+' '+months[+m-1].slice(0,3)+' '+y}
+function customText(){return custom.map((n,i)=>n?n+['d','h','m'][i]:'').filter(Boolean).join(' ')||'0m'}
+function refreshSummaryFields(){
+ const fields={date:state.date,time:state.time,repeat:state.date&&repeatConfig.kind!=='never',reminder:state.time&&state.reminder,assigned:$('assigned').value!=='Default',priority:$('priority').value!=='None',notes:!!$('notes').textContent.trim(),drawings:false,pictures:!!photoUrl,timer:state.timer,completion:$('completion').value!=='Move to Completed',reporting:$('noReport').checked,sync:$('noSync').checked};
+ document.querySelectorAll('[data-summary-field]').forEach(el=>el.classList.toggle('is-set',!!fields[el.dataset.summaryField]));
+}
+function refresh(){toggle('dateToggle','date');toggle('timeToggle','time');toggle('reminderToggle','reminder');toggle('timerToggle','timer');show('dateFields',state.date);show('repeatFields',state.date);show('endRepeatRow',state.date&&repeatConfig.kind!=='never');show('timeFields',state.time);show('reminderRow',state.time);show('reminderFields',state.time&&state.reminder);show('countdown',state.timer);show('customEdit',notify==='Custom');$('dateSummary').textContent=state.date?formatDate(selected):'Today';$('timeSummary').textContent=state.time?pad(time[0])+':'+pad(time[1])+' '+period:'No time';$('repeatSummary').textContent=repeat;$('endRepeatSummary').textContent=endRepeatText(repeatConfig);$('notify').value=notify;$('customLabel').textContent=customText();$('reminderSummary').textContent=state.reminder?(notify==='Custom'?customText()+' before':notify):'Off';const sound=document.querySelector('input[name=sound]:checked').value;show('recordFields',sound==='Record');show('audioFields',sound==='Choose audio file');$('taskEmoji').textContent=emoji;show('taskEmoji',!!emoji);$('screenTitle').textContent=mode+' Task';$('actionCaption').textContent='Duplicate, save as template, share, '+(mode==='Edit'?'delete':'discard');$('deleteLabel').textContent=mode==='Edit'?'Delete Task':'Discard Task';document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===mode));refreshSummaryFields();}
+function collapseEditorSections(){document.querySelectorAll('#editorPanel .section-head[aria-expanded]').forEach(b=>{b.setAttribute('aria-expanded','false');show(b.getAttribute('aria-controls'),false);b.querySelector('.chevron').innerHTML=icon('down')})}
+document.querySelectorAll('.section-head[aria-expanded]').forEach(b=>b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);show(b.getAttribute('aria-controls'),open);b.querySelector('.chevron').innerHTML=icon(open?'up':'down')}));
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const tasksMode=b.dataset.mode==='Tasks';$('editorPanel').hidden=tasksMode;$('tasksPanel').hidden=!tasksMode;$('toast').hidden=true;if(tasksMode){document.querySelectorAll('[data-mode]').forEach(tab=>tab.setAttribute('aria-selected',tab===b));}else{mode=b.dataset.mode;collapseEditorSections();refresh();}});
+[['dateToggle','date'],['timeToggle','time'],['reminderToggle','reminder'],['timerToggle','timer']].forEach(([id,k])=>$(id).onclick=()=>{state[k]=!state[k];refresh()});
+function renderCalendar(){ $('monthLabel').innerHTML='<span>'+months[month]+' '+year+'</span>'+icon('right');const cal=$('calendar');cal.replaceChildren();['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(w=>{const e=document.createElement('div');e.className='weekday';e.textContent=w;cal.append(e)});const offset=new Date(year,month,1).getDay(),count=new Date(year,month+1,0).getDate();for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='blank';cal.append(e)}for(let d=1;d<=count;d++){const date=key(new Date(year,month,d));const b=document.createElement('button');b.className='day'+(date===todayKey?' today':'')+(date===selected?' selected':'');b.textContent=d;b.setAttribute('aria-label',months[month]+' '+d+', '+year);b.setAttribute('aria-pressed',date===selected);b.onclick=()=>{selected=date;renderCalendar();refresh()};cal.append(b)}}
+function moveMonth(delta){const d=new Date(year,month+delta,1);year=d.getFullYear();month=d.getMonth();renderCalendar()}
+$('monthPrev').onclick=()=>moveMonth(-1);$('monthNext').onclick=()=>moveMonth(1);
+const availableYears=()=>Array.from({length:21},(_,i)=>today.getFullYear()-10+i);
+function openYearSelector(){
+ const yearDialog=$('yearDialog'),list=$('yearList');list.replaceChildren();
+ let chosen=null;
+ for(const y of availableYears()){
+  const b=document.createElement('button');b.type='button';b.className='year-row';b.setAttribute('aria-pressed',String(y===year));b.setAttribute('aria-label','Select '+y);
+  const label=document.createElement('span');label.textContent=y;b.append(label);
+  if(y===year){const mark=document.createElement('span');mark.className='year-selected';mark.setAttribute('aria-hidden','true');b.append(mark);chosen=b;}
+  b.onclick=()=>{year=y;renderCalendar();yearDialog.close();$('monthLabel').focus()};list.append(b);
+ }
+ yearDialog.showModal();
+ requestAnimationFrame(()=>{if(!yearDialog.open)return;const target=chosen||(year<availableYears()[0]?list.firstElementChild:list.lastElementChild);if(target){list.scrollTop=target.offsetTop-list.offsetTop-(list.clientHeight-target.offsetHeight)/2;target.focus({preventScroll:true})}});
+}
+$('monthLabel').onclick=openYearSelector;
+$('yearBack').onclick=()=>{$('yearDialog').close();$('monthLabel').focus()};
+function picker(container,values,config,callback,wrap=false){config.forEach(({label,min,max},i)=>{const col=document.createElement('div');col.className='picker-col';const up=document.createElement('button'),down=document.createElement('button'),input=document.createElement('input'),caption=document.createElement('span');up.className=down.className='step';up.innerHTML=icon('up');down.innerHTML=icon('down');up.setAttribute('aria-label','Increase '+label);down.setAttribute('aria-label','Decrease '+label);input.type='text';input.inputMode='numeric';input.value=pad(values[i]);input.setAttribute('aria-label',label);caption.className='caption';caption.textContent=label;const change=(n,format=true)=>{values[i]=Math.max(min,Math.min(max,Math.floor(Number(n)||min)));if(format)input.value=pad(values[i]);callback()};up.onclick=()=>change(wrap&&values[i]>=max?min:values[i]+1);down.onclick=()=>change(wrap&&values[i]<=min?max:values[i]-1);input.oninput=()=>change(input.value,false);input.onblur=()=>change(input.value);col.addEventListener('wheel',e=>{e.preventDefault();(e.deltaY<0?up:down).click()},{passive:false});let touchY=null;col.addEventListener('touchstart',e=>{touchY=e.touches[0].clientY},{passive:true});col.addEventListener('touchend',e=>{if(touchY===null)return;const dy=touchY-e.changedTouches[0].clientY;if(Math.abs(dy)>20)(dy>0?up:down).click();touchY=null;},{passive:true});input.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();(e.key==='ArrowUp'?up:down).click()}};col.append(up,input,down,caption);container.append(col);if(wrap&&i===0){const c=document.createElement('span');c.className='colon';c.textContent=':';container.append(c)}})}
+picker($('timePicker'),time,[{label:'Hour',min:1,max:12},{label:'Minute',min:0,max:59}],refresh,true);const periodBox=document.createElement('div');periodBox.className='radios';periodBox.innerHTML='<label class="radio"><input type="radio" name="period" value="AM">AM</label><label class="radio"><input type="radio" name="period" value="PM" checked>PM</label>';$('timePicker').append(periodBox);periodBox.onchange=e=>{period=e.target.value;refresh()};
+const dialog=$('dialog'),dc=$('dialogContent');let onCancel=null;
+function modal(title,build,cancel=null){if(dialog.open)dialog.close();dialog.classList.toggle('repeat-dialog',title==='Repeat Frequency');$('dialogTitle').textContent=title;dc.replaceChildren();dc.onchange=null;onCancel=cancel;build(dc);hydrate(dc);dialog.showModal()}
+function closeModal(){onCancel=null;dialog.close()}
+dialog.addEventListener('cancel',()=>{onCancel?.();onCancel=null});
+function buttons(parent,ok,label='OK',cancel=()=>{}){const row=document.createElement('div');row.className='dialog-actions';const a=document.createElement('button'),b=document.createElement('button');a.className='btn ghost';a.textContent='Cancel';a.onclick=()=>{cancel();closeModal()};b.className='btn primary';b.textContent=label;b.onclick=ok;row.append(a,b);parent.append(row);return b}
+const repeatStandards=[['Daily','×1d'],['Semi-Weekly','×2d'],['Weekly','×1w'],['Semi-monthly','×2w'],['Monthly','×1m'],['Quarterly','×3m'],['Semi-Annually','×6m'],['Annually','×1y'],['Biennially','×2y'],['Triennially','×3y']];
+const repeatWeekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; // Matches the existing Sunday-first calendar; replace with the saved setting in the app.
+const firstDayOfWeek=0;
+const orderedWeekdays=Array.from({length:7},(_,i)=>repeatWeekdays[(firstDayOfWeek+i)%7]);
+let repeatConfig={kind:'never',standard:'',interval:'1',unit:'days',weekdays:[],ordinal:'1st',weekday:orderedWeekdays[0],dates:[],missing:'last',weekends:false,holidays:false,end:'never',endDate:'',count:'10'};
+const ordinal=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+const joinEnglish=a=>a.length<2?a.join(''):a.length===2?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a.at(-1);
+function repeatDateLabel(v){if(!v)return '';const [y,m,d]=v.split('-');return d+' '+months[+m-1].slice(0,3)+' '+y}
+function frequencySummary(c){switch(c.kind){case'never':return 'Never';case'standard':return c.standard;case'interval':return 'Every '+Number(c.interval)+' '+(Number(c.interval)===1?c.unit.slice(0,-1):c.unit);case'weekdays':return c.weekdays.join(', ');case'monthday':return 'Every '+c.ordinal+' '+c.weekday;case'monthdates':return 'Every '+joinEnglish([...c.dates].sort((a,b)=>a-b).map(ordinal));default:return ''}}
+function endRepeatText(c){return c.end==='date'?'On '+repeatDateLabel(c.endDate):c.end==='count'?'For '+Number(c.count)+' Tasks':'Never'}
+function repeatSummaryText(c){const base=frequencySummary(c);return c.kind==='never'?base:base+(c.end==='count'?' for '+Number(c.count)+' Tasks':c.end==='date'?' until '+repeatDateLabel(c.endDate):'')}
+function validateRepeat(c,startDate){if(c.kind==='never')return '';if(!['standard','interval','weekdays','monthday','monthdates'].includes(c.kind))return 'Select a repeat frequency.';if(c.kind==='standard'&&!repeatStandards.some(([x])=>x===c.standard))return 'Select a standard frequency.';if(c.kind==='interval'&&(!Number.isSafeInteger(Number(c.interval))||Number(c.interval)<1||!['days','weeks','months','years'].includes(c.unit)))return 'Enter a positive whole-number interval.';if(c.kind==='weekdays'&&!c.weekdays.length)return 'Select at least one day of the week.';if(c.kind==='monthday'&&(!['1st','2nd','3rd','4th','5th','Last'].includes(c.ordinal)||!repeatWeekdays.includes(c.weekday)))return 'Select an occurrence and weekday.';if(c.kind==='monthdates'&&!c.dates.length)return 'Select at least one date of the month.';if(c.end==='date'&&(!c.endDate||c.endDate<startDate))return 'Select an end date on or after the task date.';if(c.end==='count'&&(!Number.isInteger(Number(c.count))||Number(c.count)<1||Number(c.count)>99))return 'Enter a number of task completions from 1 to 99.';return ''}
+function openRepeatDialog(focusEnd=false){
+ modal('Repeat Frequency',p=>{
+  const c=JSON.parse(JSON.stringify(repeatConfig));
+  const selectOpts=(items,chosen)=>items.map(v=>{const val=Array.isArray(v)?v[0]:v;const label=Array.isArray(v)?v.join(' '):v;return '<option value="'+val+'"'+(val===chosen?' selected':'')+'>'+label+'</option>'}).join('');
+  const radio=(name,v,label,checked)=>'<label class="radio"><input type="radio" name="'+name+'" value="'+v+'"'+(checked?' checked':'')+'>'+label+'</label>';
+  const freq=(v,label,inside='')=>'<div class="rf-option">'+radio('rfFrequency',v,label,c.kind===v)+(inside?'<div class="rf-fields" data-rf-fields="'+v+'">'+inside+'</div>':'')+'</div>';
+  const step=(id,val,max='')=>'<div class="rf-step"><button type="button" data-step="-1" data-target="'+id+'" aria-label="Decrease">−</button><input type="number" min="1" '+(max?'max="'+max+'" ':'')+'step="1" inputmode="numeric" aria-label="'+(id==='rfCount'?'Number of task completions':'Repeat interval')+'" id="'+id+'" value="'+val+'"><button type="button" data-step="1" data-target="'+id+'" aria-label="Increase">+</button></div>';
+  p.innerHTML='<span class="caption">Set the frequency of the repeating task.</span>'+
+  '<div class="rf-tabs" role="tablist" aria-label="Repeat frequency type"><button type="button" role="tab" data-rf-tab="standard">Standard</button><button type="button" role="tab" data-rf-tab="special">Special</button></div>'+
+  '<div data-rf-panel="standard" role="tabpanel" class="rf-panel">'+
+  freq('never','Never')+
+  freq('standard','By Standard Frequency','<select id="rfStandard" aria-label="Standard frequency"><option value="">Select frequency</option>'+selectOpts(repeatStandards,c.standard)+'</select>')+
+  freq('interval','By Interval','<div class="rf-inline"><span>Every</span>'+step('rfInterval',c.interval)+'<select id="rfUnit" aria-label="Interval unit">'+selectOpts(['days','weeks','months','years'],c.unit)+'</select></div>')+
+  '</div><div data-rf-panel="special" role="tabpanel" class="rf-panel">'+
+  freq('weekdays','By Day of the Week','<div class="rf-weekdays">'+orderedWeekdays.map(d=>'<button type="button" data-rf-day="'+d+'" aria-pressed="'+c.weekdays.includes(d)+'" aria-label="'+d+'">'+d.slice(0,3)+'</button>').join('')+'</div>')+
+  freq('monthday','By Day of the Month','<div class="rf-inline"><span>Every</span><select id="rfOrdinal" aria-label="Occurrence">'+selectOpts(['1st','2nd','3rd','4th','5th','Last'],c.ordinal)+'</select><select id="rfWeekday" aria-label="Day of week">'+selectOpts(orderedWeekdays,c.weekday)+'</select></div>')+
+  freq('monthdates','By Date of the Month','<div class="rf-monthdates">'+Array.from({length:31},(_,i)=>i+1).map(d=>'<button type="button" data-rf-date="'+d+'" aria-pressed="'+c.dates.includes(d)+'">'+d+'</button>').join('')+'</div><div id="rfMissing" class="rf-missing" hidden><span class="caption">For months without the selected date(s), use:</span>'+radio('rfMissing','last','Last day of the month',c.missing==='last')+radio('rfMissing','next','1st of the next month',c.missing==='next')+radio('rfMissing','skip','Skip month',c.missing==='skip')+'</div>')+
+  '</div><hr class="sep"><fieldset class="radios rf-exclusions" id="rfExclusions"><label class="check"><input id="rfWeekend" type="checkbox" '+(c.weekends?'checked':'')+'>Exclude weekend days</label><label class="check"><input id="rfHolidays" type="checkbox" '+(c.holidays?'checked':'')+'>Exclude holidays</label></fieldset><hr class="sep">'+
+  '<fieldset class="rf-end" id="rfEnd"><legend>End repeat</legend>'+radio('rfEndType','never','Never',c.end==='never')+radio('rfEndType','date','On date',c.end==='date')+'<div class="rf-fields" id="rfDateFields"><input type="date" id="rfEndDate" aria-label="End repeat date" value="'+c.endDate+'"></div>'+radio('rfEndType','count','After number of task completions',c.end==='count')+'<div class="rf-fields rf-inline" id="rfCountFields">'+step('rfCount',c.count,99)+'<span>Tasks</span></div></fieldset><div id="rfError" role="alert" class="danger" hidden></div>';
+  let tab=['weekdays','monthday','monthdates'].includes(c.kind)?'special':'standard';
+  const q=sel=>p.querySelector(sel),all=sel=>Array.from(p.querySelectorAll(sel));
+  q('#rfEndDate').min=selected;
+  function read(){
+   const checked=name=>q('input[name="'+name+'"]:checked')?.value;
+   return {kind:checked('rfFrequency'),standard:q('#rfStandard').value,interval:q('#rfInterval').value,unit:q('#rfUnit').value,weekdays:all('[data-rf-day][aria-pressed="true"]').map(x=>x.dataset.rfDay),ordinal:q('#rfOrdinal').value,weekday:q('#rfWeekday').value,dates:all('[data-rf-date][aria-pressed="true"]').map(x=>Number(x.dataset.rfDate)),missing:checked('rfMissing')||'last',weekends:q('#rfWeekend').checked,holidays:q('#rfHolidays').checked,end:checked('rfEndType')||'never',endDate:q('#rfEndDate').value,count:q('#rfCount').value};
+  }
+  function sync(){const cfg=read();all('[data-rf-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.rfTab===tab));all('[data-rf-panel]').forEach(b=>b.hidden=b.dataset.rfPanel!==tab);all('[data-rf-fields]').forEach(b=>b.hidden=b.dataset.rfFields!==cfg.kind);q('#rfMissing').hidden=!cfg.dates.some(n=>n>=29);q('#rfExclusions').disabled=cfg.kind==='never';q('#rfEnd').disabled=cfg.kind==='never';q('#rfDateFields').hidden=cfg.end!=='date';q('#rfCountFields').hidden=cfg.end!=='count'}
+  all('[data-rf-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.rfTab;sync()});
+  all('[data-rf-day],[data-rf-date]').forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');sync()});
+  all('[data-step]').forEach(b=>b.onclick=()=>{const input=q('#'+b.dataset.target);const v=Number(input.value)||0;input.value=Math.max(1,Math.min(input.max?+input.max:999999999,v+Number(b.dataset.step)));sync()});
+  all('.rf-step').forEach(el=>{const input=el.querySelector('input');el.addEventListener('wheel',e=>{if(document.activeElement!==input)return;e.preventDefault();el.querySelector('[data-step="'+(e.deltaY<0?1:-1)+'"]').click()},{passive:false})});
+  p.onchange=sync;
+  buttons(p,()=>{const cfg=read();const error=validateRepeat(cfg,selected);if(error){q('#rfError').textContent=error;q('#rfError').hidden=false;if(cfg.kind==='weekdays'||cfg.kind==='monthday'||cfg.kind==='monthdates')tab='special';else tab='standard';sync();return}if(cfg.kind==='never'){cfg.end='never';cfg.weekends=false;cfg.holidays=false}repeatConfig=cfg;repeat=repeatSummaryText(cfg);refresh();closeModal()},'Save');
+  sync();
+  if(focusEnd)requestAnimationFrame(()=>q('#rfEnd').scrollIntoView({block:'nearest'}));
+ });
+}
+$('repeatButton').onclick=()=>openRepeatDialog();
+$('endRepeatRow').onclick=()=>openRepeatDialog(true);
+function customModal(){const draft=[...custom];modal('Custom Reminder',p=>{const hint=document.createElement('span');hint.className='caption';hint.textContent='Notify before the scheduled task time.';p.append(hint);const group=document.createElement('div');group.className='picker';p.append(group);picker(group,draft,[{label:'Days',min:0,max:999},{label:'Hours',min:0,max:23},{label:'Minutes',min:0,max:59}],()=>{});buttons(p,()=>{custom=[...draft];notify='Custom';refresh();closeModal()},'OK',refresh)},refresh)}
+$('notify').onchange=e=>{if(e.target.value==='Custom'){customModal()}else{notify=e.target.value;refresh()}};$('customEdit').onclick=customModal;
+document.querySelectorAll('[name=sound]').forEach(b=>b.onchange=refresh);
+$('record').onclick=()=>toast('Prototype: native microphone recording would capture up to 5 seconds here.');
+$('chooseAudio').onclick=()=>$('audioFile').click();$('audioFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!/\.mp3$/i.test(f.name)){toast('Please choose an MP3 file.');e.target.value='';return}if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);$('audioName').textContent=f.name;show('audioPreview',true)};
+$('audioPreview').onclick=()=>{if(!audioUrl)return;if(previewAudio)previewAudio.pause();const audio=previewAudio=new Audio(audioUrl);audio.addEventListener('timeupdate',()=>{if(audio.currentTime>=5){audio.pause();audio.currentTime=0}});audio.play().catch(()=>toast('Unable to play this file.'));setTimeout(()=>audio.pause(),5000)};
+const duration=['durationHours','durationMinutes','durationSeconds'];function timerUpdate(){const nums=duration.map((id,i)=>Math.max(0,Math.min(i===0?999999:59,Math.floor(Number($(id).value)||0))));$('timerPreview').textContent=(nums[0]?nums[0]+'h ':'')+nums[1]+'m '+nums[2]+'s'}duration.forEach(id=>{$(id).oninput=timerUpdate;$(id).onblur=()=>{$(id).value=Math.max(0,Math.min(id==='durationHours'?999999:59,Math.floor(Number($(id).value)||0)));timerUpdate()}});
+$('emoji').onclick=()=>modal('Emoji',p=>{const grid=document.createElement('div');grid.className='emoji-grid';['📌','💼','🏠','📚','🛒','💻','🚗','✖'].forEach(e=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label',e==='✖'?'Remove emoji':e);b.onclick=()=>{emoji=e==='✖'?'':e;refresh();closeModal()};grid.append(b)});p.append(grid);const close=document.createElement('button');close.className='btn ghost';close.textContent='Cancel';close.onclick=closeModal;p.append(close)});
+function draft(){return {name:$('taskName').value,emoji,date:state.date?selected:todayKey,time:state.time?{hour:time[0],minute:time[1],period}:null,repeat:state.date?repeat:'Never',repeatConfig:state.date?JSON.parse(JSON.stringify(repeatConfig)):null,endRepeat:state.date&&repeatConfig.kind!=='never'?{type:repeatConfig.end,date:repeatConfig.endDate,count:repeatConfig.count}:null,reminder:state.time&&state.reminder?{timing:notify,custom:notify==='Custom'?[...custom]:null,sound:document.querySelector('[name=sound]:checked').value}:null,assigned:$('assigned').value,priority:$('priority').value,notes:$('notes').innerText,notesHtml:$('notes').innerHTML,countdown:state.timer?duration.map(id=>Number($(id).value)||0):null,completion:$('completion').value,noReport:$('noReport').checked,noSync:$('noSync').checked}}
+$('templates').onclick=()=>modal('Task Templates',p=>{sampleTemplates.forEach(t=>{const b=document.createElement('button');b.className='action-row';b.append(document.createTextNode(t.name));b.onclick=()=>{$('taskName').value=t.task?.name||t.name;if(t.task){emoji=t.task.emoji;$('assigned').value=t.task.assigned;$('priority').value=t.task.priority;restoreNotes(t.task);$('completion').value=t.task.completion;$('noReport').checked=t.task.noReport;$('noSync').checked=t.task.noSync}refresh();closeModal()};p.append(b)});const b=document.createElement('button');b.className='btn ghost';b.textContent='Cancel';b.onclick=closeModal;p.append(b)});
+$('saveTemplate').onclick=()=>modal('Save as Template',p=>{const input=document.createElement('input');input.placeholder='Template name';input.setAttribute('aria-label','Template name');p.append(input);const b=buttons(p,()=>{if(!input.value.trim())return;sampleTemplates.push({name:input.value.trim(),task:draft()});closeModal();toast('Template saved for this prototype session.')},'Save Template');b.disabled=true;input.oninput=()=>b.disabled=!input.value.trim()});
+$('save').onclick=()=>{if(!$('taskName').value.trim()){toast('Please enter a task name.');$('taskName').focus();return}savedDraft=draft();toast('Task saved in this prototype session.')};
+$('voice').onclick=()=>toast('Prototype: device voice input would open here.');$('draw').onclick=()=>toast('Prototype: drawing editor would open here.');
+$('picture').onclick=()=>$('pictureFile').click();$('pictureFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);$('picturePreview').src=photoUrl;show('picturePreview',true);refreshSummaryFields()};
+$('duplicate').onclick=()=>toast('Prototype: duplicate task requested.');
+$('share').onclick=()=>toast('Prototype: task sharing would open here.');
+$('delete').onclick=()=>modal(mode==='Edit'?'Delete Task':'Discard Task',p=>{const t=document.createElement('div');t.textContent='Are you sure you want to '+(mode==='Edit'?'delete':'discard')+' this task?';p.append(t);const b=buttons(p,()=>{closeModal();toast((mode==='Edit'?'Deletion':'Discard')+' confirmed in prototype.')},mode==='Edit'?'Delete':'Discard');b.className='btn danger-btn'});
+$('back').onclick=()=>toast('Prototype: back navigation requested.');
+
+// Rich-text notes: keep the current selection while using the toolbar and preserve
+// both the formatted HTML and plain text in the in-session task/template draft.
+const noteEditor=$('notes'),noteToolbar=document.querySelector('.notes-toolbar');
+let noteRange=null;
+function selectionInNotes(){
+ const sel=window.getSelection();
+ return sel&&sel.rangeCount&&noteEditor.contains(sel.getRangeAt(0).startContainer)&&noteEditor.contains(sel.getRangeAt(0).endContainer);
+}
+function rememberNoteSelection(){if(selectionInNotes())noteRange=window.getSelection().getRangeAt(0).cloneRange()}
+function syncNoteToolbar(){
+ noteEditor.dataset.empty=String(!noteEditor.textContent.trim());
+ refreshSummaryFields();
+ if(!selectionInNotes())return;
+ noteToolbar.querySelectorAll('[data-note-command][aria-pressed]').forEach(btn=>btn.setAttribute('aria-pressed',String(document.queryCommandState(btn.dataset.noteCommand))));
+ const color=document.queryCommandValue('foreColor');
+ $('notesColor').style.setProperty('--note-color',color||'#f3f3f3');
+}
+function restoreNoteSelection(){
+ noteEditor.focus({preventScroll:true});
+ const sel=window.getSelection();
+ if(noteRange&&noteEditor.contains(noteRange.startContainer)&&noteEditor.contains(noteRange.endContainer)){sel.removeAllRanges();sel.addRange(noteRange)}
+ else if(!selectionInNotes()){const range=document.createRange();range.selectNodeContents(noteEditor);range.collapse(false);sel.removeAllRanges();sel.addRange(range)}
+}
+function formatNotes(command,value=null){
+ restoreNoteSelection();
+ document.execCommand(command,false,value);
+ rememberNoteSelection();syncNoteToolbar();
+}
+function setNotePalette(open){$('notesColors').hidden=!open;$('notesColor').setAttribute('aria-expanded',String(open))}
+noteToolbar.addEventListener('pointerdown',e=>{if(e.target.closest('button')){rememberNoteSelection();e.preventDefault()}});
+noteToolbar.addEventListener('click',e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ if(btn.id==='notesColor'){setNotePalette($('notesColors').hidden);return}
+ if(btn.dataset.noteColor){formatNotes('foreColor',btn.dataset.noteColor);setNotePalette(false)}
+ else if(btn.dataset.noteCommand){formatNotes(btn.dataset.noteCommand);setNotePalette(false)}
+});
+document.addEventListener('selectionchange',()=>{if(selectionInNotes()){rememberNoteSelection();syncNoteToolbar()}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.notes-color-group'))setNotePalette(false)});
+noteToolbar.addEventListener('keydown',e=>{if(e.key==='Escape'){setNotePalette(false);$('notesColor').focus()}});
+noteEditor.addEventListener('input',()=>{rememberNoteSelection();syncNoteToolbar()});
+noteEditor.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));rememberNoteSelection();syncNoteToolbar()});
+noteEditor.addEventListener('drop',e=>e.preventDefault());
+function restoreNotes(task){
+ if(typeof task.notesHtml==='string')noteEditor.innerHTML=task.notesHtml;
+ else noteEditor.textContent=task.notes||'';
+ noteRange=null;syncNoteToolbar();
+}
+['assigned','priority','completion','noReport','noSync'].forEach(id=>$(id).addEventListener('input',refreshSummaryFields));
+renderCalendar();refresh();timerUpdate();
+</script>
+<script>
+
+(()=>{
+ const root=document.getElementById('totus-task-cards'),list=root.querySelector('.tt-list'),overlay=root.querySelector('.tt-overlay'),selection=root.querySelector('.tt-selection');
+ const icon=(n)=>'<i data-lucide="'+n+'" aria-hidden="true"></i>';
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const aliases={'chevron-down':'down','chevron-up':'up','chevron-left':'left','chevron-right':'right','calendar-days':'calendar','ellipsis-vertical':'verticalMore','share-2':'share','pencil':'edit','trash-2':'trash','pen-tool':'pen','file-text':'fileText','check-circle':'checkCircle','chart-no-axes-column':'chart','cloud-off':'cloudOff'};
+ const additional={
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ verticalMore:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+ play:'<path d="m8 5 12 7-12 7z"/>',pause:'<path d="M9 5v14M15 5v14"/>',square:'<rect x="6" y="6" width="12" height="12" rx="1"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ fileText:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 0v6h6M8 12h8M8 16h8"/>',
+ checkCircle:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+ cloudOff:'<path d="m3 3 18 18M20 16a5 5 0 0 0-3-9 7 7 0 0 0-12 2M4 11a5 5 0 0 0 3 9h9"/>'
+ };
+ const icons=()=>root.querySelectorAll('[data-lucide]').forEach(el=>{const k=aliases[el.dataset.lucide]||el.dataset.lucide;el.innerHTML='<svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(additional[k]||paths[k]||'')+'</svg>'});
+ // Two illustrative, locally generated example attachments for the website-planning task.
+ function sampleImage(kind){const c=document.createElement('canvas');c.width=720;c.height=450;const g=c.getContext('2d');const box=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};const label=(s,x,y,size=18,color='#edf2f4')=>{g.font=size+'px system-ui';g.fillStyle=color;g.fillText(s,x,y)};box(0,0,720,450,'#14191d');box(0,0,720,50,'#212a30');label('Exceltation',22,31,24,'#83c9a6');label(kind===0?'Products':'Version history',535,31,17);box(0,50,145,400,'#1c252b');['Overview','Products','Versions','Issues','Settings'].forEach((x,i)=>label(x,21,91+i*48,16,i===kind+1?'#83c9a6':'#adbac0'));label(kind===0?'Product management':'Release management',170,91,24);if(kind===0){for(let i=0;i<3;i++){let x=170+i*174;box(x,115,158,145,'#26343a');box(x+12,129,134,64,['#345e4e','#43545f','#51465f'][i]);label(['Totus To-do','Budgeting','Calendar'][i],x+12,219,16);box(x+12,233,87,6,'#516266')}for(let i=0;i<3;i++){box(170,283+i*42,506,34,'#263039');label(['B4.0.0   Task layout','B3.2.0   Scheduling','B3.0.0   Templates'][i],184,306+i*42,15)}}else{box(170,118,506,301,'#252e34');label('Version                 Status                   Released',190,149,16);['B4.0.0','B3.2.0','B3.0.0','B2.1.0'].forEach((v,i)=>{box(182,165+i*58,480,47,i%2?'#2d393f':'#303e45');label(v,195,194+i*58,17);label(i===0?'In-dev':'Complete',365,194+i*58,16,i===0?'#e9bc64':'#83c9a6');label('Dec 2026',543,194+i*58,15)})}return c.toDataURL('image/png')}
+ const images=[sampleImage(0),sampleImage(1)];
+ const tasks=[
+ {id:1,name:'Make layout (PRD) of how you want website 100% using ChatGPT for help, clear out excess files, then finalize PRD and send to the developer for review. Ensure all product features, version management, bug tracking, and administrative requirements are documented before beginning development.',date:'10 Dec 2026',time:'3:30 PM',priority:'Medium',list:'LLC Business',overdue:true,repeat:'Every 10 days for 7 Tasks',repeatBase:'Every 10 days',repeatSeries:'prd',repeatLimit:7,reminder:'30 minutes before',notes:true,drawing:true,pics:images,completeBehavior:'Delete',noReport:true,noSync:true,timer:1800,remaining:1800,timerState:'stopped',progress:false,done:false,expanded:false,nameOpen:false,swiped:false},
+ {id:3,name:'Prepare weekly family schedule',date:'18 Dec 2026',time:'7:00 PM',priority:'Low',list:'General/Personal',repeat:'Weekly',reminder:'10 minutes before',completeBehavior:'Move to Completed',noReport:false,noSync:false,progress:false,done:false,expanded:false,nameOpen:false,swiped:false},
+ {id:2,name:'Review business expenses',date:'17 Dec 2026',priority:'High',list:'LLC Business',completeBehavior:'Move to Completed',noReport:false,noSync:false,progress:false,done:false,expanded:false,nameOpen:false,swiped:false}
+ ];
+ const picked=new Set();let multi=false,viewer=null;
+ const repeatRemaining=new Map(tasks.filter(t=>t.repeatSeries).map(t=>[t.repeatSeries,t.repeatLimit]));
+ const repeatCount=t=>t.repeatSeries?repeatRemaining.get(t.repeatSeries):undefined;
+ const repeatActive=t=>!!t.repeat&&(repeatCount(t)===undefined||repeatCount(t)>0);
+ const repeatLabel=t=>repeatCount(t)===undefined?t.repeat:t.repeatBase+' for '+t.repeatLimit+' Tasks';
+ const repeatEndDate=t=>t.repeatEndDate||(t.endRepeat?.type==='date'?t.endRepeat.date:null)||(t.repeatConfig?.end==='date'?t.repeatConfig.endDate:null);
+ const repeatIcon=t=>{const count=repeatCount(t);const endDate=repeatEndDate(t);if(count===undefined&&!endDate)return icon('repeat');const marker=count===undefined?'x':String(count);const label=count===undefined?'Repeats until '+endDate:count+' recurring tasks remaining';return '<span class="tt-repeatcount" aria-label="'+esc(label)+'">'+icon('repeat')+'<span>'+marker+'</span></span>'};
+ const fmt=s=>(Math.floor(s/3600)?Math.floor(s/3600)+'h ':'')+Math.floor(s%3600/60)+'m '+s%60+'s';
+ const timerText=t=>(t.timerState==='paused'?'Paused • ':'')+fmt(t.remaining);
+ const timerRatio=t=>Math.max(0,Math.min(1,(Number(t.remaining)||0)/(Number(t.timer)||1)));
+ const timerColor=t=>t.timerState==='running'?'hsl('+Math.round(120*timerRatio(t))+', 72%, 52%)':'var(--tt-blue)';
+ const timerBar=t=>'<div class="tt-countdownbar" role="progressbar" aria-label="Countdown remaining" aria-valuemin="0" aria-valuemax="'+t.timer+'" aria-valuenow="'+t.remaining+'" aria-valuetext="'+timerText(t)+'" data-clockbar="'+t.id+'"><div class="tt-countdownfill" style="width:'+timerRatio(t)*100+'%;background-color:'+timerColor(t)+'"></div></div>';
+ function updateTimerBar(t){const bar=list.querySelector('[data-clockbar="'+t.id+'"]');if(!bar)return;const fill=bar.querySelector('.tt-countdownfill');fill.style.width=timerRatio(t)*100+'%';fill.style.backgroundColor=timerColor(t);bar.setAttribute('aria-valuenow',t.remaining);bar.setAttribute('aria-valuetext',timerText(t));}
+ const active=t=>t.progress||t.timerState==='running'||t.timerState==='paused';
+ const key=(i,label)=>'<span class="tt-key">'+icon(i)+esc(label)+'</span>';
+ const status=b=>'<span class="tt-status '+(b?'yes':'no')+'" aria-label="'+(b?'Enabled':'Disabled')+'">'+icon(b?'check':'x')+'</span>';
+ const actionButtons=t=>['Share','Edit','Delete'].map((x,i)=>'<button type="button" class="cursor-interaction '+(i===2?'tt-delete':'')+'" data-action="'+x.toLowerCase()+'" aria-label="'+x+' task">'+icon(['share-2','pencil','trash-2'][i])+'<span>'+x+'</span></button>').join('');
+ function cardMarkup(t){const indic=[repeatActive(t)&&'repeat',t.reminder&&'bell',t.timer&&'timer',t.notes&&'file-text',t.drawing&&'pen-tool',t.pics?.length&&'image',t.completeBehavior==='Delete'&&'check-circle',t.noReport&&'chart-no-axes-column',t.noSync&&'cloud-off'].filter(Boolean);
+ const timer=t.timer?'<div class="tt-timer" aria-label="Countdown controls"><button type="button" data-action="timer" class="cursor-interaction" aria-label="'+(t.timerState==='running'?'Pause':'Start')+' timer">'+icon(t.timerState==='running'?'pause':'play')+'</button>'+(t.timerState!=='stopped'?'<button type="button" data-action="stop" class="cursor-interaction" aria-label="Stop timer">'+icon('square')+'</button>':'')+'</div>':'';
+ return '<article class="tt-card '+(picked.has(t.id)?'selected ':'')+(t.swiped?'swiped':'')+'" data-id="'+t.id+'"><div class="tt-swipebuttons"><button type="button" data-action="edit" aria-label="Edit task" tabindex="'+(t.swiped?'0':'-1')+'">'+icon('pencil')+'</button><button type="button" class="tt-delete" data-action="delete" aria-label="Delete task" tabindex="'+(t.swiped?'0':'-1')+'">'+icon('trash-2')+'</button></div><div class="tt-face"><div class="tt-namearea"><button type="button" class="tt-check cursor-interaction '+(t.done?'checked ':'')+(active(t)?'active':'')+'" role="checkbox" aria-checked="'+t.done+'" aria-label="Complete task" data-action="check">'+(t.done?icon('check'):'')+'</button><div class="tt-namebtn cursor-interaction" data-action="name"><span class="tt-name '+(!t.nameOpen?'clamped ':'')+(t.done?'done':'')+'">'+esc(t.name)+'</span><span class="tt-titlearrow">'+icon(t.nameOpen?'chevron-up':'chevron-down')+'</span></div></div>'+(t.timer?'<div class="tt-countdownrow cursor-interaction" data-action="details">'+timerBar(t)+'<span class="tt-countdown" aria-label="Countdown remaining" data-clock="'+t.id+'">'+timerText(t)+'</span></div>':'<div class="tt-divider"></div>')+'<div class="tt-summary cursor-interaction" data-action="details"><div class="tt-metarow"><div class="tt-meta">'+(repeatActive(t)?repeatIcon(t):icon('clock'))+'<span class="'+(t.overdue?'tt-overdue':'')+'">'+esc(t.date)+'</span>'+(t.time?'<span>•</span><span>'+esc(t.time)+'</span>':'')+(t.priority?'<span>•</span><span class="tt-'+t.priority.toLowerCase()+'">'+esc(t.priority)+'</span>':'')+'</div>'+'</div><div class="tt-summarybottom"><span class="tt-listname">'+esc(t.list)+'</span><div class="tt-summaryright"><span class="tt-indicators">'+indic.map(icon).join('')+'</span><button type="button" class="tt-dropdown cursor-interaction" aria-expanded="'+t.expanded+'" aria-label="Toggle task details" data-action="details">'+icon(t.expanded?'chevron-up':'chevron-down')+'</button></div></div></div>'+(t.expanded?'<div class="tt-details"><div class="tt-segment"><div class="tt-line"><span>In-progress</span><button type="button" role="switch" aria-checked="'+t.progress+'" aria-label="Mark in-progress" class="tt-switch cursor-interaction '+(t.progress?'on':'')+'" data-action="progress"></button></div></div>'+(t.timer?'<div class="tt-segment"><div class="tt-line tt-timersection">'+key('timer','Countdown timer')+'<div class="tt-timerconfig"><span class="tt-value">'+fmt(t.timer)+'</span>'+timer+'</div></div></div>':'')+((t.repeat||t.reminder)?'<div class="tt-segment">'+(t.repeat?'<div class="tt-line">'+key('repeat','Repeat')+'<span class="tt-value">'+esc(repeatLabel(t))+'</span></div>':'')+(t.reminder?'<div class="tt-line">'+key('bell','Reminder')+'<span class="tt-value">'+esc(t.reminder)+'</span></div>':'')+'</div>':'')+((t.notes||t.drawing||t.pics?.length)?'<div class="tt-segment">'+(t.notes?'<div class="tt-content">'+key('file-text','Notes')+'<div class="tt-notes"><p>Focus on the <strong>products tab</strong> first. Finalize the interface and functionality before documenting the remaining website requirements.</p><ul><li>Product details and releases</li><li>Version management and bug tracking</li></ul></div></div>':'')+(t.drawing?'<div class="tt-content">'+key('pen-tool','Draw')+'<svg class="tt-drawing" viewBox="0 0 480 140" role="img" aria-label="Finger-drawn sketch linking Product to Versions and Issues"><g fill="none" stroke="#c9cbce" stroke-linecap="round" stroke-linejoin="round"><path d="M170 12 Q203 9 238 12 T306 9 Q311 10 310 19 L308 43 Q308 49 298 49 L221 48 Q193 50 166 47 L168 28 Z" stroke-width="3.1"/><path d="M45 88 Q75 86 108 88 T188 87 L190 116 Q190 124 184 124 Q122 121 47 125 L44 104 Z" stroke-width="3"/><path d="M292 89 Q340 85 375 90 L434 87 Q438 94 434 112 L435 124 Q402 122 362 125 L290 123 Q288 110 292 89 Z" stroke-width="3.4"/><path d="M239 50 C240 58 237 63 238 69 Q174 67 116 71 L116 85 M109 78 L116 86 L123 78 M240 69 Q298 67 363 70 L362 85 M354 78 L362 86 L370 78" stroke-width="3.1"/><path d="M186.9 36.8 L186.8 22.1 L191.8 21.2 L195.7 23.2 L195.0 26.9 L190.7 28.5 L186.9 27.6" stroke-width="2.0"/><path d="M203.8 38.0 L203.1 22.5 L207.8 22.5 L211.0 25.1 L210.3 28.7 L207.2 30.1 L203.9 29.3" stroke-width="2.7"/><path d="M206.6 29.9 L212.0 39.1" stroke-width="2.5"/><path d="M224.1 22.3 L219.4 24.5 L218.4 30.4 L220.7 35.8 L223.4 38.0 L226.4 34.9 L228.4 29.6 L227.1 24.8 L223.8 22.2" stroke-width="2.8"/><path d="M235.0 35.3 L235.4 19.5 L239.9 19.9 L242.4 23.2 L243.9 28.7 L240.6 33.1 L235.5 35.2" stroke-width="2.6"/><path d="M250.0 19.4 L249.9 30.7 L251.5 34.3 L255.0 35.0 L258.0 31.7 L258.9 20.8" stroke-width="2.4"/><path d="M275.4 23.2 L272.5 20.6 L268.3 22.1 L265.9 27.2 L265.9 31.0 L269.9 35.3 L274.8 34.1 L277.0 32.0" stroke-width="2.0"/><path d="M282.2 21.9 L286.1 21.0 L291.0 20.7" stroke-width="2.4"/><path d="M286.1 22.0 L287.3 36.5" stroke-width="2.2"/><path d="M60.5 98.6 L62.5 108.8 L64.2 113.5 L69.3 98.1" stroke-width="2.6"/><path d="M84.8 99.0 L75.9 99.6 L74.3 113.7 L84.1 112.8" stroke-width="2.8"/><path d="M75.3 105.9 L81.8 105.2" stroke-width="2.6"/><path d="M89.2 111.5 L90.0 96.8 L93.7 97.0 L97.1 99.1 L96.6 102.1 L92.5 104.0 L89.5 103.2" stroke-width="2.5"/><path d="M92.6 103.4 L96.8 112.2" stroke-width="2.5"/><path d="M111.9 98.3 L107.7 97.1 L104.3 99.2 L104.6 102.4 L108.1 104.5 L111.0 106.4 L112.3 109.5 L109.1 111.8 L105.9 110.7 L104.1 109.8" stroke-width="2.6"/><path d="M119.5 95.9 L126.2 95.9" stroke-width="2.5"/><path d="M122.5 97.0 L122.9 109.9" stroke-width="2.5"/><path d="M119.0 111.1 L126.6 110.0" stroke-width="2.4"/><path d="M136.7 97.4 L134.0 99.2 L133.3 105.0 L135.9 110.0 L138.2 112.1 L140.9 109.5 L142.4 104.3 L139.8 99.4 L137.1 96.9" stroke-width="2.5"/><path d="M147.1 113.0 L147.5 97.8 L155.6 111.7 L155.9 98.0" stroke-width="2.8"/><path d="M170.2 99.7 L166.0 98.4 L162.2 100.8 L163.0 104.0 L166.2 106.0 L170.1 107.7 L170.9 110.9 L167.6 112.8 L164.3 111.9 L162.0 110.6" stroke-width="2.2"/><path d="M318.4 99.1 L325.1 99.1" stroke-width="2.5"/><path d="M321.7 100.2 L321.2 113.9" stroke-width="2.2"/><path d="M317.3 114.3 L324.4 113.9" stroke-width="2.7"/><path d="M341.8 98.8 L338.0 96.9 L333.2 99.8 L333.0 102.6 L336.9 105.0 L340.8 106.6 L341.6 109.7 L338.1 112.5 L333.5 111.3 L332.0 110.1" stroke-width="2.3"/><path d="M356.4 100.2 L352.7 98.4 L348.4 100.8 L348.2 103.8 L352.3 106.4 L355.8 108.4 L356.4 111.6 L353.0 113.8 L349.4 113.0 L348.0 111.0" stroke-width="2.3"/><path d="M363.8 98.6 L365.1 109.0 L366.5 112.8 L369.8 113.9 L373.0 110.6 L372.9 99.3" stroke-width="2.2"/><path d="M389.1 99.3 L381.2 99.9 L379.7 114.2 L388.0 113.5" stroke-width="2.3"/><path d="M380.3 106.3 L386.7 105.1" stroke-width="2.3"/><path d="M406.7 100.3 L402.5 99.1 L397.7 101.2 L397.8 104.5 L401.9 106.7 L405.2 108.0 L405.9 111.3 L402.9 114.3 L397.9 113.5 L396.5 111.7" stroke-width="2.7"/></g></svg></div>':'')+(t.pics?.length?'<div class="tt-content">'+key('image','Picture')+'<div class="tt-gallery">'+t.pics.map((src,i)=>'<button type="button" class="cursor-interaction" data-action="picture" data-picture="'+i+'" aria-label="View picture '+(i+1)+'"><img src="'+src+'" alt="Example website layout '+(i+1)+'"></button>').join('')+'</div></div>':'')+'</div>':'')+'<div class="tt-segment"><div class="tt-line">'+key('check-circle','When task completes')+'<span class="tt-value">'+esc(t.completeBehavior)+'</span>'+'</div><div class="tt-line">'+key('chart-no-axes-column','Do not report')+status(t.noReport)+'</div><div class="tt-line">'+key('cloud-off','Do not sync')+status(t.noSync)+'</div></div></div><div class="tt-actions">'+actionButtons(t)+'</div>':'')+'</div></article>'}
+ function measure(){list.querySelectorAll('.tt-card').forEach(c=>{const t=tasks.find(x=>x.id===+c.dataset.id);if(!t)return;const area=c.querySelector('.tt-namebtn'),name=c.querySelector('.tt-name'),arrow=c.querySelector('.tt-titlearrow');if(!area||!name||!arrow||!area.clientWidth)return;const probe=name.cloneNode(true);probe.classList.remove('clamped');probe.style.cssText='position:absolute;visibility:hidden;height:auto;width:'+Math.max(1,area.clientWidth)+'px;left:0;top:0;pointer-events:none;display:block';c.append(probe);t.long=probe.scrollHeight>67;probe.remove();arrow.hidden=!t.long;area.setAttribute('aria-expanded',String(!!(t.long&&t.nameOpen)));area.setAttribute('role',t.long?'button':'presentation');if(t.long)area.tabIndex=0;else area.removeAttribute('tabindex');name.classList.toggle('clamped',!!(t.long&&!t.nameOpen));})}
+ function render(){list.innerHTML=tasks.map(cardMarkup).join('');selection.hidden=!multi;selection.querySelector('span').textContent=picked.size+' selected';icons();measure()}
+ function close(){overlay.hidden=true;overlay.innerHTML='';viewer=null}
+ function modal(title,html){overlay.innerHTML='<div class="tt-modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="tt-modaltitle"><strong>'+esc(title)+'</strong><button type="button" class="cursor-interaction" data-modal="close" aria-label="Close">'+icon('x')+'</button></div>'+html+'</div>';overlay.hidden=false;icons()}
+ function showPicture(t,n){viewer={task:t,index:n};modal('Picture','<img class="tt-viewpic" src="'+t.pics[n]+'" alt="Attached picture '+(n+1)+'"><div class="tt-gallerynav"><button type="button" class="cursor-interaction" data-modal="prev" aria-label="Previous picture">'+icon('chevron-left')+'</button><span>'+(n+1)+' / '+t.pics.length+'</span><button type="button" class="cursor-interaction" data-modal="next" aria-label="Next picture">'+icon('chevron-right')+'</button></div>');const img=overlay.querySelector('.tt-viewpic');let start=0;img.addEventListener('pointerdown',e=>start=e.clientX);img.addEventListener('pointerup',e=>{const d=e.clientX-start;if(Math.abs(d)>45)advance(d<0?1:-1)})}
+ function advance(d){if(!viewer)return;const {task,index}=viewer;showPicture(task,(index+d+task.pics.length)%task.pics.length)}
+ let modalTask=null;
+ function collapseOtherTasks(t){for(const other of tasks){if(other!==t){other.nameOpen=false;other.expanded=false;other.swiped=false}}}
+ function perform(a,t,el){if(multi){if(picked.has(t.id))picked.delete(t.id);else picked.add(t.id);render();return}switch(a){case'check':t.done=!t.done;if(t.repeatSeries){const n=repeatCount(t);repeatRemaining.set(t.repeatSeries,Math.max(0,Math.min(t.repeatLimit,n+(t.done?-1:1))))}break;case'name':if(!t.long)return;collapseOtherTasks(t);t.nameOpen=!t.nameOpen;t.swiped=false;break;case'details':collapseOtherTasks(t);t.expanded=!t.expanded;t.swiped=false;break;case'progress':t.progress=!t.progress;break;case'timer':t.timerState=t.timerState==='running'?'paused':'running';if(!t.remaining)t.remaining=t.timer;break;case'stop':t.timerState='stopped';t.remaining=t.timer;break;case'picture':showPicture(t,+el.dataset.picture);return;case'share':modalTask=t;{const fallback=()=>modal('Share Task','<div>'+esc(t.name)+'</div><div class="tt-dialogactions"><button type="button" class="cursor-interaction" data-modal="copy">Copy task name</button></div>');if(navigator.share)navigator.share({text:t.name}).catch(e=>{if(e.name!=='AbortError')fallback()});else fallback();}return;case'edit':toast('Prototype: task edit would open here.');return;case'delete':modalTask=t;modal('Delete Task','<div>Are you sure you want to delete this task?</div><div class="tt-dialogactions"><button type="button" class="cursor-interaction" data-modal="close">Cancel</button><button type="button" class="cursor-interaction tt-delete" data-modal="delete">Delete</button></div>');return}render()}
+ let hold=null,down=null,suppress=false;
+ const revealWidth=c=>c.querySelector('.tt-swipebuttons').getBoundingClientRect().width;
+ const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ function animateSwipe(t,g,open){
+  const oldCards=new Map([...list.querySelectorAll('.tt-card')].map(c=>[+c.dataset.id,{height:c.getBoundingClientRect().height,offset:c===g.card?g.offset:(c.classList.contains('swiped')?-revealWidth(c):0)}]));
+  if(open){collapseOtherTasks(t);t.nameOpen=false;t.expanded=false}
+  t.swiped=open;render();
+  if(prefersReduced.matches)return;
+  list.querySelectorAll('.tt-card').forEach(c=>{
+   const old=oldCards.get(+c.dataset.id);if(!old)return;
+   const targetHeight=c.getBoundingClientRect().height,face=c.querySelector('.tt-face'),targetOffset=c.classList.contains('swiped')?-revealWidth(c):0;
+   if(Math.abs(old.height-targetHeight)>1){c.animate([{height:old.height+'px'},{height:targetHeight+'px'}],{duration:230,easing:'ease-out'});}
+   if(Math.abs(old.offset-targetOffset)>1){c.classList.add('swipe-animating');const animation=face.animate([{transform:'translateX('+old.offset+'px)'},{transform:'translateX('+targetOffset+'px)'}],{duration:200,easing:'ease-out'});animation.onfinish=animation.oncancel=()=>c.classList.remove('swipe-animating');}
+  });
+ }
+ list.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.tt-card');if(!c||!e.isPrimary||e.button!==0)return;
+  clearTimeout(hold);suppress=false;
+  if(e.target.closest('.tt-swipebuttons'))return;
+  const t=tasks.find(x=>x.id===+c.dataset.id),width=revealWidth(c);
+  down={x:e.clientX,y:e.clientY,id:t.id,pointer:e.pointerId,card:c,width,initial:t.swiped?-width:0,offset:t.swiped?-width:0,dragging:false,vertical:false};
+  hold=setTimeout(()=>{if(!down||down.dragging||down.vertical)return;multi=true;picked.add(down.id);suppress=true;down=null;render()},550);
+ });
+ window.addEventListener('pointermove',e=>{
+  if(!down||e.pointerId!==down.pointer)return;
+  const g=down,dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(Math.abs(dx)>10||Math.abs(dy)>10)clearTimeout(hold);
+  if(!g.dragging&&!g.vertical&&Math.max(Math.abs(dx),Math.abs(dy))>10){
+   if(Math.abs(dy)>=Math.abs(dx))g.vertical=true;
+   else if(!multi&&(dx<0||g.initial<0)){g.dragging=true;g.card.classList.add('dragging');g.card.setPointerCapture(e.pointerId);}
+  }
+  if(g.dragging){g.offset=Math.max(-g.width,Math.min(0,g.initial+dx));g.card.querySelector('.tt-face').style.setProperty('--swipe-offset',g.offset+'px');if(e.cancelable)e.preventDefault();}
+ },{passive:false});
+ function finishGesture(e,cancelled=false){
+  if(!down||e.pointerId!==down.pointer)return;
+  clearTimeout(hold);const g=down;down=null;
+  if(!g.dragging)return;
+  suppress=true;const t=tasks.find(x=>x.id===g.id);if(!t)return;
+  const open=cancelled?t.swiped:g.offset<=-g.width/2;
+  if(g.card.hasPointerCapture(e.pointerId))g.card.releasePointerCapture(e.pointerId);
+  animateSwipe(t,g,open);
+ }
+ window.addEventListener('pointerup',e=>finishGesture(e));
+ window.addEventListener('pointercancel',e=>finishGesture(e,true));
+ list.addEventListener('dragstart',e=>e.preventDefault());
+ list.addEventListener('contextmenu',e=>e.preventDefault());
+ list.addEventListener('click',e=>{if(suppress){suppress=false;return}const c=e.target.closest('.tt-card');if(!c)return;const t=tasks.find(x=>x.id===+c.dataset.id);const el=e.target.closest('[data-action]');if(multi){perform('select',t,c);return}if(el)perform(el.dataset.action,t,el)});
+ list.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('tt-namebtn')){e.preventDefault();e.target.click()}});
+ selection.querySelector('button').onclick=()=>{multi=false;picked.clear();render()};
+ overlay.addEventListener('click',e=>{if(e.target===overlay){close();return}const b=e.target.closest('[data-modal]');if(!b)return;switch(b.dataset.modal){case'close':close();break;case'prev':advance(-1);break;case'next':advance(1);break;case'copy':{const text=modalTask.name;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>b.textContent='Copied').catch(()=>b.textContent='Copy unavailable');else b.textContent='Copy unavailable';break}case'save':{const v=overlay.querySelector('textarea').value.trim();if(v){modalTask.name=v;modalTask.nameOpen=false;close();render()}break}case'delete':{const idx=tasks.indexOf(modalTask);if(idx>=0)tasks.splice(idx,1);close();render();break}}});
+ root.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(viewer&&e.key==='ArrowRight')advance(1);if(viewer&&e.key==='ArrowLeft')advance(-1)});
+ setInterval(()=>{for(const t of tasks){if(t.timerState==='running'){t.remaining=Math.max(0,t.remaining-1);if(t.remaining===0){t.timerState='stopped';render()}else{const c=list.querySelector('[data-clock="'+t.id+'"]');if(c)c.textContent=timerText(t);updateTimerBar(t)}}}},1000);
+ new ResizeObserver(measure).observe(root);render();
+})();
+
+</script>
+</body>
+</html>
