@@ -87,7 +87,8 @@ dialog.repeat-dialog{width:min(500px,calc(100% - 24px));max-height:90dvh;overflo
 #totus-task-cards .tt-namearea{display:flex;align-items:flex-start;gap:11px;padding:13px 14px 11px}
 #totus-task-cards .tt-check{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none;margin-top:0}
 #totus-task-cards .tt-check:before{content:"";box-sizing:border-box;border-radius:50%;border:2px solid #a9a9a9;position:absolute;top:50%;left:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}
-#totus-task-cards .tt-check.checked:before{background:#777;border-color:#aaa}
+#totus-task-cards .tt-check.checked:before{background:transparent;border-color:#aaa}
+#totus-task-cards .tt-check.checked>i{display:grid;place-items:center;width:26px;height:26px;position:relative;z-index:1}
 #totus-task-cards .tt-check.checked svg{z-index:1;width:15px;height:15px;color:white}
 #totus-task-cards .tt-check.active:before{box-shadow:0 0 0 1px var(--tt-card),0 0 0 3px var(--tt-blue),0 0 5px 2px #62a7ff80;animation:tt-breathe 2.2s ease-in-out infinite}
 @keyframes tt-breathe{0%,100%{box-shadow:0 0 0 1px var(--tt-card),0 0 0 3px #62a7ff73,0 0 5px 2px #62a7ff35}50%{box-shadow:0 0 0 1px var(--tt-card),0 0 0 3px var(--tt-blue),0 0 5px 2px #62a7ff80}}
@@ -324,7 +325,11 @@ hydrate();
 const pad=n=>String(n).padStart(2,'0');const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const today=new Date();const todayKey=key(today);
 const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let mode='Edit',selected=todayKey,month=today.getMonth(),year=today.getFullYear(),repeat='Never',time=[12,30],period='PM',custom=[0,0,15],notify='On time',emoji='',audioUrl='',previewAudio=null,photoUrl='';
-const state={date:false,time:false,reminder:false,timer:false};const sampleTemplates=['Weekly review','Pay monthly bills','Vehicle maintenance'].map(name=>({name}));let savedDraft=null;
+const state={date:false,time:false,reminder:false,timer:false};const sampleTemplates=[
+ {name:'Weekly review',summary:'Weekly • 30m timer • Medium priority',task:{name:'Weekly review',emoji:'📌',dateEnabled:true,date:todayKey,repeatConfig:{kind:'standard',standard:'Weekly'},time:{hour:7,minute:0,period:'PM'},reminder:{timing:'10 minutes before',sound:'Default'},assigned:'General/Personal',priority:'Medium',countdown:[0,30,0],notesHtml:'<b>Weekly review checklist</b><ul><li>Review completed tasks</li><li>Plan the upcoming week</li><li>Set priorities</li></ul>',completion:'Move to Completed'}},
+ {name:'Pay monthly bills',summary:'Monthly • Reminder • High priority',task:{name:'Pay monthly bills',emoji:'💼',dateEnabled:true,date:key(new Date(today.getFullYear(),today.getMonth()+1,1)),repeatConfig:{kind:'standard',standard:'Monthly'},time:{hour:9,minute:0,period:'AM'},reminder:{timing:'1 hour before',sound:'Default'},assigned:'LLC Business',priority:'High',notesHtml:'<b>Before paying:</b><ol><li>Review current balances</li><li>Pay outstanding bills</li><li>Record payments in the budgeting system</li></ol>',completion:'Move to Completed'}},
+ {name:'Vehicle maintenance',summary:'15m timer • Low priority • Do not sync',task:{name:'Vehicle maintenance',emoji:'🚗',dateEnabled:false,assigned:'General/Personal',priority:'Low',countdown:[0,15,0],notesHtml:'<b>Quick inspection</b><ul><li>Check tire pressure</li><li>Check fluid levels</li><li><span style="color:#62a7ff">Inspect lights and wipers</span></li></ul>',completion:'Delete',noReport:true,noSync:true}}
+];let savedDraft=null;
 function toast(s){$('toastText').textContent=s;$('toast').hidden=false} $('closeToast').onclick=()=>$('toast').hidden=true;
 function toggle(id,k){const b=$(id);b.setAttribute('aria-checked',state[k]);b.querySelector('.switch').classList.toggle('on',state[k])}
 function show(id,v){$(id).hidden=!v}
@@ -368,7 +373,8 @@ const repeatStandards=[['Daily','×1d'],['Semi-Weekly','×2d'],['Weekly','×1w']
 const repeatWeekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; // Matches the existing Sunday-first calendar; replace with the saved setting in the app.
 const firstDayOfWeek=0;
 const orderedWeekdays=Array.from({length:7},(_,i)=>repeatWeekdays[(firstDayOfWeek+i)%7]);
-let repeatConfig={kind:'never',standard:'',interval:'1',unit:'days',weekdays:[],ordinal:'1st',weekday:orderedWeekdays[0],dates:[],missing:'last',weekends:false,holidays:false,end:'never',endDate:'',count:'10'};
+const defaultRepeatConfig=()=>({kind:'never',standard:'',interval:'1',unit:'days',weekdays:[],ordinal:'1st',weekday:orderedWeekdays[0],dates:[],missing:'last',weekends:false,holidays:false,end:'never',endDate:'',count:'10'});
+let repeatConfig=defaultRepeatConfig();
 const ordinal=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
 const joinEnglish=a=>a.length<2?a.join(''):a.length===2?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a.at(-1);
 function repeatDateLabel(v){if(!v)return '';const [y,m,d]=v.split('-');return d+' '+months[+m-1].slice(0,3)+' '+y}
@@ -423,8 +429,34 @@ $('chooseAudio').onclick=()=>$('audioFile').click();$('audioFile').onchange=e=>{
 $('audioPreview').onclick=()=>{if(!audioUrl)return;if(previewAudio)previewAudio.pause();const audio=previewAudio=new Audio(audioUrl);audio.addEventListener('timeupdate',()=>{if(audio.currentTime>=5){audio.pause();audio.currentTime=0}});audio.play().catch(()=>toast('Unable to play this file.'));setTimeout(()=>audio.pause(),5000)};
 const duration=['durationHours','durationMinutes','durationSeconds'];function timerUpdate(){const nums=duration.map((id,i)=>Math.max(0,Math.min(i===0?999999:59,Math.floor(Number($(id).value)||0))));$('timerPreview').textContent=(nums[0]?nums[0]+'h ':'')+nums[1]+'m '+nums[2]+'s'}duration.forEach(id=>{$(id).oninput=timerUpdate;$(id).onblur=()=>{$(id).value=Math.max(0,Math.min(id==='durationHours'?999999:59,Math.floor(Number($(id).value)||0)));timerUpdate()}});
 $('emoji').onclick=()=>modal('Emoji',p=>{const grid=document.createElement('div');grid.className='emoji-grid';['📌','💼','🏠','📚','🛒','💻','🚗','✖'].forEach(e=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label',e==='✖'?'Remove emoji':e);b.onclick=()=>{emoji=e==='✖'?'':e;refresh();closeModal()};grid.append(b)});p.append(grid);const close=document.createElement('button');close.className='btn ghost';close.textContent='Cancel';close.onclick=closeModal;p.append(close)});
-function draft(){return {name:$('taskName').value,emoji,date:state.date?selected:todayKey,time:state.time?{hour:time[0],minute:time[1],period}:null,repeat:state.date?repeat:'Never',repeatConfig:state.date?JSON.parse(JSON.stringify(repeatConfig)):null,endRepeat:state.date&&repeatConfig.kind!=='never'?{type:repeatConfig.end,date:repeatConfig.endDate,count:repeatConfig.count}:null,reminder:state.time&&state.reminder?{timing:notify,custom:notify==='Custom'?[...custom]:null,sound:document.querySelector('[name=sound]:checked').value}:null,assigned:$('assigned').value,priority:$('priority').value,notes:$('notes').innerText,notesHtml:$('notes').innerHTML,countdown:state.timer?duration.map(id=>Number($(id).value)||0):null,completion:$('completion').value,noReport:$('noReport').checked,noSync:$('noSync').checked}}
-$('templates').onclick=()=>modal('Task Templates',p=>{sampleTemplates.forEach(t=>{const b=document.createElement('button');b.className='action-row';b.append(document.createTextNode(t.name));b.onclick=()=>{$('taskName').value=t.task?.name||t.name;if(t.task){emoji=t.task.emoji;$('assigned').value=t.task.assigned;$('priority').value=t.task.priority;restoreNotes(t.task);$('completion').value=t.task.completion;$('noReport').checked=t.task.noReport;$('noSync').checked=t.task.noSync}refresh();closeModal()};p.append(b)});const b=document.createElement('button');b.className='btn ghost';b.textContent='Cancel';b.onclick=closeModal;p.append(b)});
+function draft(){return {name:$('taskName').value,emoji,dateEnabled:state.date,date:state.date?selected:todayKey,time:state.time?{hour:time[0],minute:time[1],period}:null,repeat:state.date?repeat:'Never',repeatConfig:state.date?JSON.parse(JSON.stringify(repeatConfig)):null,endRepeat:state.date&&repeatConfig.kind!=='never'?{type:repeatConfig.end,date:repeatConfig.endDate,count:repeatConfig.count}:null,reminder:state.time&&state.reminder?{timing:notify,custom:notify==='Custom'?[...custom]:null,sound:document.querySelector('[name=sound]:checked').value}:null,assigned:$('assigned').value,priority:$('priority').value,notes:$('notes').innerText,notesHtml:$('notes').innerHTML,countdown:state.timer?duration.map(id=>Number($(id).value)||0):null,completion:$('completion').value,noReport:$('noReport').checked,noSync:$('noSync').checked}}
+function applyTemplate(task){
+ $('taskName').value=task.name||'';
+ emoji=task.emoji||'';
+ state.date=task.dateEnabled??!!task.repeatConfig;
+ selected=task.date||todayKey;
+ const [y,m]=selected.split('-').map(Number);year=y;month=m-1;
+ repeatConfig={...defaultRepeatConfig(),...JSON.parse(JSON.stringify(task.repeatConfig||{}))};
+ repeat=repeatSummaryText(repeatConfig);
+ state.time=!!task.time;time[0]=task.time?.hour??12;time[1]=task.time?.minute??30;period=task.time?.period||'PM';
+ const timeInputs=$('timePicker').querySelectorAll('.picker-col input');
+ timeInputs.forEach((input,i)=>input.value=pad(time[i]));
+ document.querySelectorAll('[name=period]').forEach(input=>input.checked=input.value===period);
+ state.reminder=state.time&&!!task.reminder;notify=task.reminder?.timing||'On time';custom=task.reminder?.custom?[...task.reminder.custom]:[0,0,15];
+ document.querySelectorAll('[name=sound]').forEach(input=>input.checked=input.value===(task.reminder?.sound||'Default'));
+ state.timer=!!task.countdown;duration.forEach((id,i)=>$(id).value=task.countdown?.[i]??[0,30,0][i]);
+ $('assigned').value=task.assigned||'Default';$('priority').value=task.priority||'None';
+ $('completion').value=task.completion||'Move to Completed';$('noReport').checked=!!task.noReport;$('noSync').checked=!!task.noSync;
+ restoreNotes(task);
+ renderCalendar();timerUpdate();refresh();
+}
+$('templates').onclick=()=>modal('Task Templates',p=>{sampleTemplates.forEach(t=>{
+ const b=document.createElement('button');b.className='action-row';
+ const copy=document.createElement('span');copy.className='head-copy';const name=document.createElement('strong');name.textContent=t.name;copy.append(name);
+ if(t.summary){const summary=document.createElement('span');summary.className='caption';summary.textContent=t.summary;copy.append(summary)}
+ b.append(copy);b.onclick=()=>{applyTemplate(t.task||{name:t.name});closeModal()};p.append(b);
+ });const b=document.createElement('button');b.className='btn ghost';b.textContent='Cancel';b.onclick=closeModal;p.append(b)});
+
 $('saveTemplate').onclick=()=>modal('Save as Template',p=>{const input=document.createElement('input');input.placeholder='Template name';input.setAttribute('aria-label','Template name');p.append(input);const b=buttons(p,()=>{if(!input.value.trim())return;sampleTemplates.push({name:input.value.trim(),task:draft()});closeModal();toast('Template saved for this prototype session.')},'Save Template');b.disabled=true;input.oninput=()=>b.disabled=!input.value.trim()});
 $('save').onclick=()=>{if(!$('taskName').value.trim()){toast('Please enter a task name.');$('taskName').focus();return}savedDraft=draft();toast('Task saved in this prototype session.')};
 $('voice').onclick=()=>toast('Prototype: device voice input would open here.');$('draw').onclick=()=>toast('Prototype: drawing editor would open here.');
