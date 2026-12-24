@@ -82,6 +82,9 @@ input[type=color]{height:43px;padding:4px}
 </style>
 <header><div class="wrap"><div class="between top"><div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 1v6m10-6v6M2 10h20"/><path fill="white" stroke="none" d="M10 12l6 4-6 4z"/></svg></span>Playtime</div><div class="actions"><small id="status"></small></div></div><nav id="nav"></nav></div></header>
 <main id="app"></main><dialog id="modal"></dialog><div role="status" id="toast" hidden></div>
+<script src="./google-config.js"></script>
+<script async defer src="https://accounts.google.com/gsi/client"></script>
+<script async defer src="https://apis.google.com/js/api.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -129,6 +132,177 @@ for(let [id,n] of balances)if(n<0){let [k,d,t]=id.split('/');throw Error(s.kids.
 return s
 }
 let S,cached=null,status='Saved in this browser',blocked=false;
+const cfg=window.PLAYTIME_GOOGLE||{};
+const ready=!!(cfg.clientId&&cfg.projectNumber&&cfg.pickerKey);
+const linkKey=storeKey+'.driveFile',api='https://www.googleapis.com/drive/v3/',upload='https://www.googleapis.com/upload/drive/v3/files';
+const titleFile='Family Playtime.json';
+const metaFields='id,name,version,trashed,capabilities(canEdit,canShare)';
+let binding=null,token='',deadline=0,me=null,linked=null,writing=false,polling=false,generation=0,authPending=false;
+try{binding=JSON.parse(localStorage.getItem(linkKey))}catch{}
+const onlineDrive=()=>!!token&&Date.now()<deadline;
+function showStatus(text){status=text;$('status').textContent=text}
+function rememberFile(x){
+ binding=x;
+ try{if(x)localStorage.setItem(linkKey,JSON.stringify(x));else localStorage.removeItem(linkKey)}catch{}
+}
+function connectGoogle(){
+ if(!ready||!window.google?.accounts?.oauth2)return alert('Check google-config.js and allow Google sign-in scripts.');
+ if(authPending)return;
+ authPending=true;
+ const client=google.accounts.oauth2.initTokenClient({
+  client_id:cfg.clientId,scope:'https://www.googleapis.com/auth/drive.file',
+  include_granted_scopes:false,
+  error_callback:()=>{authPending=false;showStatus('Connection canceled')},
+  callback:async r=>{
+   authPending=false;
+   if(!r.access_token){showStatus('Google access declined');return}
+   const epoch=++generation;
+   token=r.access_token;deadline=Date.now()+(Number(r.expires_in||3600)-30)*1000;
+   try{
+    const a=await request(api+'about?fields=user(permissionId,emailAddress,displayName)');
+    if(epoch!==generation)return;
+    me=a.value.user;
+    if(binding&&binding.user===me.permissionId){await linkFile(binding.id,true);return}
+    showStatus('Choose a Drive planner');go('Settings')
+   }catch(e){if(epoch===generation){go('Settings');driveError(e)}}
+  }
+ });
+ client.requestAccessToken({prompt:'select_account'})
+}
+function driveError(e){
+ showStatus('Drive sync paused');
+ modal('Google Drive', '<p>'+esc(e.message)+'</p>'+(!onlineDrive()?btn('Reconnect Google',"$('modal').close();connectGoogle()",'primary save'):''))
+}
+async function request(url,options={}){
+ const epoch=generation;
+ if(!onlineDrive())throw Error('Reconnect your Google account to continue.');
+ const response=await fetch(url,{...options,cache:'no-store',headers:{Authorization:'Bearer '+token,...options.headers}});
+ if(epoch!==generation)throw Error('Connection changed.');
+ if(response.status===401){deadline=0;throw Error('Google access expired. Reconnect your account.')}
+ if([409,412].includes(response.status))throw Error('Another edit arrived. Refresh the shared planner before editing.');
+ if(!response.ok)throw Error('Google Drive returned '+response.status+'. Check the connected account, Editor access and Google project setup.');
+ return {value:await response.json(),tag:response.headers.get('etag')}
+}
+function pathFor(id){
+ if(!/^[\w-]+$/.test(id))throw Error('Invalid Drive file ID.');
+ return api+'files/'+id
+}
+async function metadata(id){
+ const r=await request(pathFor(id)+'?fields='+metaFields);
+ if(r.value.trashed||!r.value.capabilities?.canEdit)throw Error('Select a planner you can edit. Ask its owner for Editor access.');
+ return r.value
+}
+function serialize(s){return JSON.stringify({app:'Daily Playtime Calculator',version:1,data:s},null,2)}
+async function readDrive(id){
+ const meta=await metadata(id);
+ const file=await request(pathFor(id)+'?alt=media');
+ if(file.value.app!=='Daily Playtime Calculator'||file.value.version!==1)throw Error('Choose a Family Playtime JSON file created by this app.');
+ const data=check(file.value.data);
+ if((await metadata(id)).version!==meta.version)throw Error('This file changed while loading. Please refresh.');
+ return {meta,data,tag:file.tag}
+}
+function useDrive(snapshot){
+ linked=snapshot.meta;S=snapshot.data;
+ rememberFile({id:linked.id,user:me.permissionId});
+ filter=kind='';closed.clear();showStatus('Drive synced');$('modal').close();render()
+}
+async function linkFile(id,resume=false){
+ const epoch=generation;
+ try{
+  const snap=await readDrive(id);if(epoch!==generation)return;
+  if(resume){useDrive(snap);return}
+  modal('Use shared planner?',`<div class="note">${esc(snap.meta.name)}<br>${snap.data.kids.length} children · ${snap.data.entries.length} adjustments</div><p>This opens the shared copy. Your previous browser planner stays on this device. The two planners will stay separate.</p><button id="join" class="btn primary save">Use shared planner</button>`);
+  $('join').onclick=()=>{if(epoch===generation)useDrive(snap)}
+ }catch(e){if(epoch===generation){go('Settings');driveError(e)}}
+}
+function pickPlanner(){
+ if(!onlineDrive())return connectGoogle();
+ if(!window.gapi)return alert('Google Picker did not load. Check the connection.');
+ const epoch=generation;
+ gapi.load('picker',()=>{if(epoch!==generation)return;
+  const view=()=>new google.picker.DocsView(google.picker.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(google.picker.DocsViewMode.LIST);
+  new google.picker.PickerBuilder().setAppId(String(cfg.projectNumber)).setDeveloperKey(cfg.pickerKey).setOAuthToken(token)
+  .setOrigin(location.origin).setTitle('Choose Family Playtime.json')
+  .addView(view().setOwnedByMe(false)).addView(view()).setCallback(r=>{
+    if(epoch===generation&&r.action===google.picker.Action.PICKED)linkFile(r.docs[0].id)
+  }).build().setVisible(true)
+ })
+}
+async function busyDrive(work){
+ if(writing||polling)return error('Sync in progress. Try again in a moment.');
+ writing=true;$('modal').inert=true;showStatus('Syncing…');
+ try{return await work()}catch(e){showStatus('Drive change unconfirmed');error(e.message+' Your browser copy has not been overwritten.');}
+ finally{writing=false;$('modal').inert=false}
+}
+function createDrive(){
+ modal('Create your family planner?',`<div class="note">${esc(me.emailAddress||me.displayName)} · ${S.kids.length} children · ${S.entries.length} adjustments</div><p>This copies the planner currently on screen to a new private file in Google Drive. Only one of you should create it. If someone has already shared one, choose that file instead.</p><button id="createDrive" class="btn primary save">Create family planner</button>`);
+ $('createDrive').onclick=()=>busyDrive(async()=>{
+  const boundary='playtime_'+uid();
+  const body=['--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify({name:titleFile,mimeType:'application/json'}),'--'+boundary,'Content-Type: application/json; charset=UTF-8','',serialize(S),'--'+boundary+'--',''].join('\r\n');
+  const {value}=await request(upload+'?uploadType=multipart&fields='+metaFields,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
+  rememberFile({id:value.id,user:me.permissionId});
+  useDrive(await readDrive(value.id));toast('Family planner created')
+ })
+}
+function shareDrive(){
+ form('Invite a family member','<p>They will receive a Google Drive email and can view and edit everything in this planner.</p><label>Google account email</label><input required type="email" id="invite">',()=>{
+  const email=$('invite').value.trim();
+  modal('Confirm Editor access',`<p>Give <b>${esc(email)}</b> editing access to <b>${esc(linked.name)}</b>?</p><button id="send" class="btn primary save">Send invitation</button>`);
+  $('send').onclick=()=>busyDrive(async()=>{
+   await request(pathFor(linked.id)+'/permissions?sendNotificationEmail=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'writer',emailAddress:email})});
+   $('modal').close();showStatus('Drive connected');toast('Invitation sent')
+  })
+ },'Review invitation')
+}
+function disconnect(){
+ if(writing)return;
+ ++generation;token='';deadline=0;me=linked=null;rememberFile(null);location.reload()
+}
+function drivePanel(){
+ const label=me?esc(me.emailAddress||me.displayName||'Connected'):'Use one planner across your family’s devices.';
+ return `<div class="panel"><div class="between heading"><div><h2>Google Drive</h2><p>${label}</p></div><span class="pill">${linked?'Shared storage':'Browser storage'}</span></div>
+ ${!ready?'<div class="note">Google Drive setup is pending. The site owner must complete google-config.js. Changes still save in this browser.</div>':
+ `<div class="actions section">${!onlineDrive()||!me?btn(binding||linked?'Reconnect Google':'Connect Google','connectGoogle()','primary'):linked?
+ (linked.capabilities.canShare?btn('Invite family member','shareDrive()','primary'):'')+btn('Refresh','refreshDrive(true)'):
+ btn('Create family planner','createDrive()','primary')+btn('Choose shared planner','pickPlanner()')}
+ ${me||binding?btn('Disconnect','disconnect()'):''}</div>
+ <p>${linked?esc(linked.name)+' · Changes save to Drive. Disconnecting returns to the original browser planner.':binding?'Reconnect the same account to resume your family planner.':'One person creates the planner and invites the other. Everyone else chooses the shared file.'}</p>`}
+ </div>`
+}
+async function refreshDrive(manual=false){
+ if(!linked||writing||polling||$('modal').open||document.hidden)return;
+ if(!onlineDrive()){showStatus('Reconnect Google');if(page==='Settings')render();return}
+ const epoch=generation;polling=true;
+ try{
+  const meta=await metadata(linked.id);
+  if(epoch!==generation||$('modal').open)return;
+  if(meta.version!==linked.version||manual){
+   const snap=await readDrive(linked.id);
+   if(epoch===generation&&!$('modal').open){useDrive(snap);toast('Family planner refreshed')}
+  }else showStatus('Drive synced')
+ }catch(e){if(epoch===generation){showStatus('Drive sync paused');if(manual)driveError(e)}}
+ finally{polling=false}
+}
+async function writeDrive(next,msg){
+ return busyDrive(async()=>{
+  const remote=await readDrive(linked.id);
+  if(remote.meta.version!==linked.version){
+    showStatus('New family changes');
+    error('Someone changed the shared planner. Refresh it and reapply this edit.');
+    $('error').insertAdjacentHTML('beforeend','<br><button class="btn" id="reloadDrive">Refresh planner</button>');
+    $('reloadDrive').onclick=()=>{$('modal').close();refreshDrive(true)};return false
+  }
+  const headers={'Content-Type':'application/json; charset=UTF-8'};
+  if(remote.tag)headers['If-Match']=remote.tag;
+  const r=await request(upload+'/'+linked.id+'?uploadType=media&fields='+metaFields,{method:'PATCH',headers,body:serialize(next)});
+  linked=r.value;S=next;$('modal').close();showStatus('Drive synced');render();toast(msg);return true
+ })
+}
+setInterval(()=>refreshDrive(),15000);
+window.addEventListener('focus',()=>refreshDrive());
+window.addEventListener('beforeunload',e=>{if(writing){e.preventDefault();e.returnValue=''}});
+$('modal').oncancel=e=>{if(writing)e.preventDefault()};
+
 async function boot(){
 try{cached=localStorage.getItem(storeKey)}catch{blocked=true;status='Storage unavailable'}
 try{
@@ -139,15 +313,18 @@ const [settings,base,rewards,penalties,entries]=await Promise.all(['settings','p
 S=check({...settings,kids:settings.kids.map(k=>({...k,base:base[k.id]})),factors:[...rewards,...penalties],entries});
 status=blocked?'Storage unavailable':'Browser autosave on'
 }
+if(binding&&ready){page="Settings";status="Reconnect Google"}
 render()
 }catch{$('app').innerHTML='<div class="panel">Unable to load the planner. Check the five files in the data folder and browser storage. <button onclick="location.reload()">Retry</button></div>'}
 }
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3500)}
 function modal(title,body){let m=$('modal');m.innerHTML=`<div class="between"><h2>${esc(title)}</h2>${btn('✕',"$('modal').close()")}</div>${body}<div id="error" role="alert"></div>`;if(!m.open)m.showModal();m.scrollTop=0}
 function error(s){$('error').textContent=s;$('error').scrollIntoView({block:'nearest'})}
-function commit(change,msg='Saved',replace=false){
+async function commit(change,msg='Saved',replace=false){
 let next=structuredClone(S);
 try{change(next);check(next)}catch(e){return error(e.message)}
+if(linked)return writeDrive(next,msg);
+if(binding&&ready||me)return error('Connect to your shared planner in Settings, or disconnect Google to use browser storage.');
 let raw=JSON.stringify(next);
 if(blocked)return error('Browser storage is unavailable. Enable site storage to save changes.');
 try{
@@ -158,8 +335,8 @@ localStorage.setItem(storeKey,raw);cached=raw;status='Saved in this browser'
 S=next;$('modal').close();render();toast(msg);return true
 }
 function replaceData(data,title){
-modal(title,`<div class="note">${data.kids.length} children · ${data.devices.length} devices · ${data.factors.length} factors · ${data.entries.length} adjustments<br>${data.kids.map(k=>esc(k.name)).join(', ')}</div><p>This replaces the current planner. The previous planner will be kept in this browser for recovery.</p><button class="btn primary save" id="confirm">Replace planner</button>`);
-$('confirm').onclick=()=>{if(commit(s=>{for(let k of Object.keys(s))delete s[k];Object.assign(s,data)},'Planner restored',true)){start=monday(key());closed.clear();go('Planner')}}
+modal(title,`<div class="note">${data.kids.length} children · ${data.devices.length} devices · ${data.factors.length} factors · ${data.entries.length} adjustments<br>${data.kids.map(k=>esc(k.name)).join(', ')}</div><p>This replaces the current planner. ${linked?'Everyone with access will see the replacement.':'The previous planner will be kept in this browser for recovery.'}</p><button class="btn primary save" id="confirm">Replace planner</button>`);
+$('confirm').onclick=async()=>{if(await commit(s=>{for(let k of Object.keys(s))delete s[k];Object.assign(s,data)},'Planner restored',true)){start=monday(key());closed.clear();go('Planner')}}
 }
 function previous(){try{replaceData(check(JSON.parse(localStorage.getItem(prevKey))),'Restore previous planner?')}catch{modal('No previous planner','<p>A recovery copy is kept before replacing data when browser storage is available.</p>')}}
 const kid=id=>S.kids.find(k=>k.id===id),dev=id=>S.devices.find(d=>d.id===id),devices=k=>S.devices.filter(d=>k.base[d.id]);
@@ -175,11 +352,14 @@ const buttons=(k='',d='',t='')=>`<div class="actions">${['Reward','Penalty'].map
 const weekNav=()=>`<div class="actions">${btn('‹','start=shift(start,-7);render()')}${btn('This week','start=monday(key());render()')}${btn('›','start=shift(start,7);render()')}</div>`;
 function go(p){page=p;filter=kind='';render()}
 function render(){
+if(!linked&&(me||binding&&ready)){
+ $('status').textContent=status;$('nav').innerHTML='';$('app').innerHTML=head('Settings','Connect to your shared planner or disconnect to use this browser.')+drivePanel();return
+}
 ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0};v[e.type==='Reward'?'r':'p']+=x.min;ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.1.1 · Browser autosave</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.3.0 · ${linked?"Google Drive":"Browser planner"}</footer>`
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
 const changes=a=>`<small><span class="pos">+${dur(a.r)}</span> &nbsp; <span class="neg">−${dur(a.p)}</span></small>`;
@@ -228,12 +408,12 @@ form(title,`<label>Child</label><select id="who">${S.kids.map(k=>`<option value=
 <label>Dates</label><select id="dateMode"><option value="pick">Choose individual dates</option><option value="range">Choose a date range</option></select>
 <div id="pickBox"><div class="row" style="margin:8px 0"><input type="date" id="pick" value="${initial}"><button type="button" id="addDate" class="btn soft">＋ Add</button></div><div id="chips" class="actions"></div></div>
 <div class="fields" id="rangeBox"><label>From<input type="date" id="from" value="${initial}"></label><label>Through<input type="date" id="until" value="${shift(initial,1)}"></label></div>${mode('T','date')}
-<div class="fields"><label style="flex:.5">Parent initials<input id="initials" maxlength="8" value="${esc(old?.initials)}"></label><label>Remarks<input id="remarks" maxlength="180" value="${esc(old?.note)}"></label></div><div id="preview" class="note"></div>`,()=>{
+<div class="fields"><label style="flex:.5">Parent initials<input id="initials" maxlength="8" value="${esc(old?.initials)}"></label><label>Remarks<input id="remarks" maxlength="180" value="${esc(old?.note)}"></label></div><div id="preview" class="note"></div>`,async()=>{
 let {parts,m,problem}=compute();if(problem)return error(problem);
 let factor=$('factor').value==='previous'?old.factor:$('factor').value==='custom'?$('custom').value.trim():fs.find(f=>f.id===$('factor').value).name;
 if(!factor)return error('Enter a reason.');
 let e={id:editId||uid(),kid:$('who').value,type,factor,parts,original:m,stamp:old?.stamp||key(),note:$('remarks').value.trim(),initials:$('initials').value.trim(),modeD:$('modeD').value,modeT:$('modeT').value};
-if(commit(s=>{if(old)s.entries[s.entries.findIndex(x=>x.id===editId)]=e;else s.entries.push(e)},'Adjustment saved')){start=monday(parts[0].date);render()}
+if(await commit(s=>{if(old)s.entries[s.entries.findIndex(x=>x.id===editId)]=e;else s.entries.push(e)},'Adjustment saved')){start=monday(parts[0].date);render()}
 },old?'Save changes':title);
 function build(){
 $('choices').innerHTML=devices(kid($('who').value)).map((d,i)=>`<label class="choice"><input type="checkbox" name="devices" value="${d.id}" ${(selected.size?selected.has(d.id):!i)?'checked':''}>${ic(d.icon)}${esc(d.name)}</label>`).join('')||'Link a device in Settings.'
@@ -275,11 +455,11 @@ let e=S.entries.find(x=>x.id===id);
 modal(kid(e.kid).name+' · '+e.type,`<div class="amount">${e.type==='Reward'?'+':'−'}${dur(sum(e.parts.map(x=>x.min)))}</div><h3>${esc(e.factor)}</h3><div class="note">Recorded ${pretty(e.stamp)} ${esc(e.initials)}<br>${esc(e.note||'No remarks')}</div>${e.parts.map(x=>`<div class="line">${pretty(x.date)} · ${esc(dev(x.device).name)}<b>${dur(x.min)}</b></div>`).join('')}${btn('Edit adjustment',`adjust('${e.type}','','','','${id}')`,'primary save')}${btn('Remove adjustment',`removeRecord('entries','${id}')`,'red save')}`)
 }
 function historyPage(){return head('History','Review, edit or remove recorded adjustments.',buttons())+tabs()+`<div class="actions">${['','Reward','Penalty'].map(t=>btn(t===''?'All adjustments':t==='Reward'?'Rewards':'Penalties',`kind='${t}';render()`,kind===t?'primary':'')).join('')}</div><div class="panel">${S.entries.filter(e=>(!filter||filter===e.kid)&&(!kind||e.type===kind)).reverse().map(entryRow).join('')||'No matching adjustments.'}</div>`}
-function settings(){return head('Settings','Manage your family, devices and recurring allowances.')+
+function settings(){return head('Settings','Manage your family, devices and recurring allowances.')+drivePanel()+
 `<div class="panel"><div class="between"><h2>Children</h2>${btn('＋ Add child','editKid()','soft')}</div>${S.kids.map(k=>`<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b><br><small>${devices(k).length} devices · ${dur(totals(k).base)} / week</small></div></div>${btn('Edit',`editKid('${k.id}')`)}</div>`).join('')}</div>
 <div class="panel"><div class="between"><h2>Devices</h2>${btn('＋ Add device','editDevice()','soft')}</div>${S.devices.map(d=>`<div class="line"><div>${ic(d.icon)} <b>${esc(d.name)}</b><br><small>${S.kids.filter(k=>k.base[d.id]).map(k=>esc(k.name)).join(', ')||'No children linked'}</small></div>${btn('Edit',`editDevice('${d.id}')`)}</div>`).join('')}</div>
 <div class="panel"><h2>Recurring playtime</h2><p>Set the normal schedule for each child and device. Edits apply to every week.</p>${S.kids.map(k=>`<h3 class="section">${esc(k.avatar)} ${esc(k.name)}</h3>${devices(k).map(d=>`<div class="line"><div>${esc(d.name)}<br><small>${dur(sum(k.base[d.id]))} / week</small></div>${btn('Schedule',`schedule('${k.id}','${d.id}')`)}</div>`).join('')}`).join('')}</div>
-<div class="panel"><h2>Planner data</h2><p>Changes are saved on this browser only. Clearing site data removes your planner.</p><div class="actions section">${btn('Recover previous planner','previous()')}</div><div class="actions">${btn('Load examples',"replaceData(fresh(true),'Load examples?')")}${btn('Clear family data','clearFamily()','red')}</div><small>Clearing family data preserves your factor lists.</small></div>`}
+${linked?`<div class="panel"><h2>Shared planner</h2><p>Changes apply to everyone. Manage permissions in Google Drive.</p>${btn("Clear family data","clearFamily()","red")}</div>`:`<div class="panel"><h2>Planner data</h2><p>Changes are saved on this browser only. Clearing site data removes your planner.</p><div class="actions section">${btn('Recover previous planner','previous()')}</div><div class="actions">${btn('Load examples',"replaceData(fresh(true),'Load examples?')")}${btn('Clear family data','clearFamily()','red')}</div><small>Clearing family data preserves your factor lists.</small></div>`}`}
 function clearFamily(){replaceData({...fresh(),factors:S.factors},'Clear children, devices and history?')}
 function schedule(id,d){
 let k=kid(id);
