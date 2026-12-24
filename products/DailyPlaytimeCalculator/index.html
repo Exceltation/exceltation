@@ -93,9 +93,10 @@ input[type=color]{height:43px;padding:4px}
 .monthfilter{padding-top:0}.monthfilter select{max-width:185px;width:auto;font-size:12px}
 .daytable{min-width:520px}.yeartable{min-width:1090px}.bank{margin-top:0}
 @media(max-width:950px){.calhead{flex-wrap:wrap}.switches{width:100%}.switches button{flex:1}.calendar h2{font-size:15px}}
-</style>
+a{color:#21684f;text-underline-offset:3px}footer.wrap{border-top:1px solid var(--line);line-height:2;color:#465e53}</style>
 <header><div class="wrap"><div class="between top"><div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 1v6m10-6v6M2 10h20"/><path fill="white" stroke="none" d="M10 12l6 4-6 4z"/></svg></span>Daily Playtime Calculator</div><div class="actions"><small id="status"></small></div></div><nav id="nav"></nav></div></header>
-<main id="app"></main><dialog id="modal"></dialog><div role="status" id="toast" hidden></div>
+<main id="app"></main>
+<footer class="wrap" style="padding:16px 24px 32px"><div>Daily Playtime Calculator helps adults plan children’s device schedules, rewards and penalties. Optional Google Drive access lets families save and share a planner.</div><a href="./PrivacyPolicy.html">Privacy Policy</a> &nbsp; · &nbsp; <a href="./Terms.html">Terms of Service</a></footer><dialog id="modal"></dialog><div role="status" id="toast" hidden></div>
 <script src="./google-config.js"></script>
 <script async defer src="https://accounts.google.com/gsi/client"></script>
 <script async defer src="https://apis.google.com/js/api.js"></script>
@@ -390,6 +391,7 @@ function disconnect(){
 function drivePanel(){
  const label=me?esc(me.emailAddress||me.displayName||'Connected'):'Use one planner across your family’s devices.';
  return `<div class="panel"><div class="between heading"><div><h2>Google Drive</h2><p>${label}</p></div><span class="pill">${linked?'Shared storage':'Browser storage'}</span></div>
+ <p>Connecting lets this app identify your Google account and read or update planner files you create or select. Inviting someone gives them editing access. <a href="./PrivacyPolicy.html">Privacy Policy</a> &nbsp; · &nbsp; <a href="./Terms.html">Terms of Service</a></p>
  ${!ready?'<div class="note">Google Drive setup is pending. The site owner must complete google-config.js. Changes still save in this browser.</div>':
  `<div class="actions section">${!onlineDrive()||!me?btn(binding||linked?'Reconnect Google':'Connect Google','connectGoogle()','primary'):linked?
  (linked.capabilities.canShare?btn('Invite family member','shareDrive()','primary'):'')+btn('Refresh','refreshDrive(true)'):
