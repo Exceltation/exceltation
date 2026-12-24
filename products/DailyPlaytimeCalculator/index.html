@@ -109,7 +109,6 @@ body.gate{min-height:100svh;display:flex;flex-direction:column;background:radial
 #authNote:empty{display:none}#authNote{font-size:13px;color:#21684f;margin-bottom:0}
 .wrap,main{max-width:none;width:100%;padding-inline:clamp(14px,3.6vw,104px)}
 .themeBtn{display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:36px;background:white;border:1px solid var(--line);border-radius:20px;color:#275542;font:600 13px system-ui;padding:7px 13px}
-#gateTheme{display:none}body.gate #gateTheme{display:flex;justify-content:flex-end;padding:14px 4vw 0}
 .timePair,.dayEntry{display:grid;align-items:center;gap:12px;grid-template-columns:1fr 1fr}
 .dayEntry{grid-template-columns:minmax(72px,1fr) 2fr;border-bottom:1px solid var(--line);padding:5px 0}
 .timePair label{margin:0;display:flex;gap:5px;align-items:center;min-width:0;font-variant-numeric:tabular-nums}
@@ -132,6 +131,65 @@ html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
 [data-theme=dark] .datecell>span{background:color-mix(in srgb,var(--accent) 18%,#17251f)}
 [data-theme=dark] .pos{color:#91eabf!important}[data-theme=dark] :is(.neg,#error){color:#ffaaaa!important}
 [data-theme=dark] .googleBtn{background:white;color:#202124}
+.method{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 0}
+.method button{padding:10px 4px;font-size:14px}
+#adjustHelp{font-size:12px;margin:8px 0}
+.choice{overflow-wrap:anywhere;max-width:100%}
+.choice input{flex-shrink:0}
+.panel .between>*,.between>.row,form,dialog .between>*{min-width:0;overflow-wrap:anywhere}
+dialog{overflow-y:auto;overscroll-behavior:contain;max-height:92dvh}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:700px){
+ .top{padding:12px 0 6px;gap:6px}.brand{font-size:18px;gap:7px}
+ .logo{padding:6px}.top .actions{width:auto}#status{font-size:11px}
+ nav{display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr 1fr;gap:0;margin-inline:-8px}
+ nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 0;font-size:clamp(10px,2.85vw,13px)}
+ nav svg{width:18px;height:18px}
+ .between.heading{gap:10px}
+ main{padding-block:16px}h1{font-size:22px}
+ .heading>.actions,.heading>.actions .btn,.calhead>.actions{flex:1 1 auto}
+ .heading>.actions{width:100%}
+ .calhead{padding:12px;gap:10px;justify-content:center}
+ .calhead>.actions{width:100%;justify-content:center}
+ .calhead>.actions button:nth-child(2){flex:1}
+ .calhead h2{text-align:center;width:100%}
+ .monthfilter select{flex:1;min-width:0}
+ .btn,.choice,.themeBtn,.switches button,.quick button,#chips button,.link{min-height:42px}
+ .btn,.themeBtn{padding:9px 10px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .line>.btn,.bank .line>.row{flex-shrink:0}
+ .bank .row .btn{width:40px;font-size:18px}
+ .panel,.card{padding:12px}
+ .pools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card .btn{font-size:12px;padding-inline:4px}
+ .card .actions{gap:4px}
+ .card .btn svg{display:none}
+ .card .row{min-width:0}
+ .card .avatar{flex-shrink:0}
+ dialog{width:calc(100vw - 16px);max-width:485px;max-height:95dvh;padding:15px;border-radius:16px}
+ dialog .between>button:first-of-type{flex-shrink:0}
+ input,textarea,select,.timePair input{font-size:16px;max-width:100%;min-height:42px}
+ input[type=checkbox]{min-height:0;width:18px;height:18px;flex-shrink:0}
+ input[type=date]{appearance:none;width:100%;display:block}
+ input[type=date]::-webkit-date-and-time-value{text-align:left}
+ .quick{display:grid;grid-template-columns:repeat(3,1fr)}
+ .quick button{font-size:13px}
+ dialog .save{min-height:46px}
+ .fields>label{min-width:0}
+ #addDate{white-space:nowrap;flex-shrink:0}
+ #choices label{flex:1 1 122px}
+ .scroll{overscroll-behavior-x:contain}
+ .scroll td:first-child,.scroll th:first-child{width:110px;overflow-wrap:anywhere}
+ .scroll td:first-child button{white-space:normal;overflow-wrap:anywhere;text-align:left}
+ .scroll .row{gap:3px;max-width:100%}
+ .scroll .avatar{display:none}
+ .line button{min-height:40px}
+ #toast{width:max-content;max-width:90vw}
+}
+@media(max-width:365px){
+ .pools{grid-template-columns:1fr}.top{justify-content:center}
+ #rangeBox{display:block}.bank .line{flex-wrap:wrap}
+ .line{gap:5px}.btn{padding-inline:8px}
+}
 </style><script>
 function chooseTheme(mode){
  document.documentElement.dataset.theme=mode;
@@ -148,7 +206,7 @@ let appearance=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'
 try{appearance=localStorage.getItem('playtime.appearance')||appearance}catch{}
 chooseTheme(appearance);document.addEventListener('DOMContentLoaded',()=>chooseTheme(document.documentElement.dataset.theme))
 </script>
-<body class="gate"><div id="gateTheme"><button type="button" class="themeBtn" onclick="flipTheme()">Theme</button></div><header><div class="wrap"><div class="between top"><div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 1v6m10-6v6M2 10h20"/><path fill="white" stroke="none" d="M10 12l6 4-6 4z"/></svg></span>Daily Playtime Calculator</div><div class="actions"><small id="status"></small><button type="button" class="themeBtn" onclick="flipTheme()">Theme</button></div></div><nav id="nav"></nav></div></header>
+<body class="gate"><header><div class="wrap"><div class="between top"><div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 1v6m10-6v6M2 10h20"/><path fill="white" stroke="none" d="M10 12l6 4-6 4z"/></svg></span>Daily Playtime Calculator</div><div class="actions"><small id="status"></small></div></div><nav id="nav"></nav></div></header>
 <main id="app"></main>
 <footer class="wrap" style="padding:16px 24px 32px"><div>Daily Playtime Calculator helps adults plan children’s device schedules, rewards and penalties. Google Drive stores your shared file.</div><a href="./PrivacyPolicy.html">Privacy Policy</a> &nbsp; · &nbsp; <a href="./Terms.html">Terms of Service</a></footer><dialog id="modal"></dialog><div role="status" id="toast" hidden></div>
 <script src="./google-config.js"></script>
@@ -679,7 +737,7 @@ function yearTable(){
  }
  return `<div class="scroll"><table class="yeartable"><thead><tr><th>CHILD / DEVICE</th>${months.map(m=>`<th><button onclick="monthKid=monthDevice='';chooseView('Month','${m[0]}')">${dt(m[0]).toLocaleDateString('en-US',{month:'short'})}</button></th>`).join('')}<th>YEAR</th></tr></thead><tbody>${S.kids.map(k=>`<tr class="group" style="--c:${k.color}">${personRow(k)}${values(k)}</tr>${closed.has(k.id)?'':devices(k).map(d=>`<tr>${deviceName(d)}${values(k,d)}</tr>`).join('')}`).join('')}</tbody></table></div><div class="calhead"><small>Select a month to see daily allowances.</small></div>`
 }
-function go(p){page=p;filter=kind='';render()}
+function go(p){page=p;filter=kind='';render();window.scrollTo(0,0)}
 function render(){
 if(!onlineDrive()||!me)return signIn();
 document.body.classList.remove('gate');
@@ -690,7 +748,8 @@ ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0};v[e.type==='Reward'?'r':'p']+=x.min;ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.1 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.2 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
+if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
 const changes=a=>`<small><span class="pos">+${dur(a.r)}</span> &nbsp; <span class="neg">−${dur(a.p)}</span></small>`;
@@ -747,21 +806,31 @@ commit(s=>{let x={id:id||uid(),type:tab,name,min:readPair('factorTime')};if(f)Ob
 function adjust(type,id='',device='',date='',editId=''){
 let old=S.entries.find(x=>x.id===editId),fs=S.factors.filter(f=>f.type===type),reward=type==='Reward';
 if(!S.kids.length)return editKid();
+let manual=old?!!old.manual:!fs.length;
+const canUseFactor=!!(fs.length||old&&!old.manual);
+let manualTime=old?.manual?old.original:15;
+let presetTime=old&&!old.manual?old.original:fs[0]?.min??15;
 let initial=date||key(),chosen=old?[...new Set(old.parts.map(x=>x.date))]:[initial],selected=old?new Set(old.parts.map(x=>x.device)):new Set(device?[device]:[]);
 let title=old?'Edit adjustment':reward?'Add reward':'Apply penalty';
 let mode=(v,l)=>`<div id="box${v}"><label>Across ${l}s</label><select id="mode${v}"><option value="split">Split time evenly</option><option value="each">Full duration per ${l}</option></select></div>`;
 form(title,`<label>Child</label><select id="who">${S.kids.map(k=>`<option value="${k.id}" ${k.id===(old?.kid||id)?'selected':''}>${esc(k.name)}</option>`).join('')}</select>
-<label>${type} factor</label><select id="factor">${old?`<option value="previous">${esc(old.factor)} · recorded</option>`:''}${fs.map(f=>`<option value="${f.id}">${esc(f.name)} · ${dur(f.min)}</option>`).join('')}<option value="custom">Custom reason</option></select><div id="reason"><label>Reason</label><input maxlength="90" id="custom"></div>
-<div class="fields"><label>Hours<input required type="number" min="0" max="168" id="hours"></label><label>Minutes<input required type="number" min="0" max="59" id="mins"></label></div><div class="quick">${[5,15,30,45,60,120].map(n=>`<button type="button" data-time="${n}">${dur(n)}</button>`).join('')}</div>
+<label>How much time?</label>
+<div class="method switches" role="group" aria-label="Time entry method">
+<button type="button" id="preset">Choose a factor</button>
+<button type="button" id="manual">Set time manually</button></div>
+<div id="presetBox"><label for="factor">${type} factor</label><select id="factor">${old&&!old.manual?`<option value="previous">${esc(old.factor)} · recorded</option>`:''}${fs.map(f=>`<option value="${f.id}">${esc(f.name)} · ${dur(f.min)}</option>`).join('')}</select></div>
+<p id="adjustHelp"></p>
+<div id="manualReason"><label for="reasonText">Reason (optional)</label><input id="reasonText" maxlength="90" value="${esc(old?.manual?old.reason||'':'')}"></div>
+<div class="fields"><label>Hours<input required inputmode="numeric" type="number" min="0" max="168" id="hours"></label><label>Minutes<input required inputmode="numeric" type="number" min="0" max="59" id="mins"></label></div><div class="quick">${[5,15,30,45,60,120].map(n=>`<button type="button" data-time="${n}">${dur(n)}</button>`).join('')}</div>
 <div class="between"><label>Devices</label><button type="button" id="all" class="link">Select all</button></div><div id="choices" class="actions"></div>${mode('D','device')}
 <label>Dates</label><select id="dateMode"><option value="pick">Choose individual dates</option><option value="range">Choose a date range</option></select>
 <div id="pickBox"><div class="row" style="margin:8px 0"><input type="date" id="pick" value="${initial}"><button type="button" id="addDate" class="btn soft">＋ Add</button></div><div id="chips" class="actions"></div></div>
 <div class="fields" id="rangeBox"><label>From<input type="date" id="from" value="${initial}"></label><label>Through<input type="date" id="until" value="${shift(initial,1)}"></label></div>${mode('T','date')}
-<div class="fields"><label style="flex:.5">Parent initials<input id="initials" maxlength="8" value="${esc(old?.initials)}"></label><label>Remarks<input id="remarks" maxlength="180" value="${esc(old?.note)}"></label></div><div id="preview" class="note"></div>`,async()=>{
+<div class="fields"><label>Remarks (optional)<input id="remarks" maxlength="180" value="${esc(old?.note)}"></label></div><div id="preview" class="note"></div>`,async()=>{
 let {parts,m,problem}=compute();if(problem)return error(problem);
-let factor=$('factor').value==='previous'?old.factor:$('factor').value==='custom'?$('custom').value.trim():fs.find(f=>f.id===$('factor').value).name;
-if(!factor)return error('Enter a reason.');
-let e={id:editId||uid(),kid:$('who').value,type,factor,parts,original:m,stamp:old?.stamp||key(),note:$('remarks').value.trim(),initials:$('initials').value.trim(),modeD:$('modeD').value,modeT:$('modeT').value};
+let reason=manual?$('reasonText').value.trim():'';
+let factor=manual?(reason||'Manual '+type.toLowerCase()):$('factor').value==='previous'?old.factor:fs.find(f=>f.id===$('factor').value).name;
+let e={id:editId||uid(),kid:$('who').value,type,factor,parts,original:m,stamp:old?.stamp||key(),note:$('remarks').value.trim(),initials:old?.initials||'',manual,reason,modeD:$('modeD').value,modeT:$('modeT').value};
 if(await commit(s=>{if(old)s.entries[s.entries.findIndex(x=>x.id===editId)]=e;else s.entries.push(e)},'Adjustment saved')){if(page==='Planner')chooseView(view,parts[0].date)}
 },old?'Save changes':title);
 function build(){
@@ -780,7 +849,7 @@ return {ds,ts,m,parts,problem}
 }
 function preview(){
 let {ds,ts,m,parts,problem}=compute();
-$('reason').hidden=$('factor').value!=='custom';$('boxD').hidden=ds.length<2;$('boxT').hidden=ts.length<2;
+$('boxD').hidden=ds.length<2;$('boxT').hidden=ts.length<2;
 $('pickBox').hidden=$('dateMode').value==='range';$('rangeBox').hidden=!$('pickBox').hidden;
 $('chips').innerHTML=chosen.map(t=>`<button type="button" class="pill" data-date="${t}">${pretty(t)} ×</button>`).join('');
 let sign=reward?'+':'−';
@@ -789,22 +858,39 @@ $('preview').innerHTML=problem||`<div class="between"><b>Adjustment preview</b><
 function duration(m){$('hours').value=Math.floor(m/60);$('mins').value=m%60;preview()}
 $('form').oninput=preview;
 $('form').onclick=e=>{let a=e.target.dataset;if(a.time)duration(+a.time);if(a.date){chosen=chosen.filter(t=>t!==a.date);preview()}};
+function selectMethod(next,first=false){
+ if(!first){
+  if(manual===next)return;
+  const time=60*Number($('hours').value)+Number($('mins').value);
+  if(manual)manualTime=time;else presetTime=time
+ }
+ manual=next;
+ $('preset').disabled=!canUseFactor;
+ $('preset').setAttribute('aria-pressed',String(!manual));
+ $('manual').setAttribute('aria-pressed',String(manual));
+ $('presetBox').hidden=manual;$('manualReason').hidden=!manual;
+ $('adjustHelp').textContent=manual?(canUseFactor?'Enter a duration or tap a shortcut. No factor required.':'Enter a duration below. You can add presets in Factors.'):'The factor fills in the time. You can adjust it for this entry.';
+ duration(manual?manualTime:presetTime)
+}
+$('preset').onclick=()=>selectMethod(false);
+$('manual').onclick=()=>selectMethod(true);
 $('factor').onchange=()=>duration($('factor').value==='previous'?old.original:fs.find(f=>f.id===$('factor').value)?.min??15);
 $('who').onchange=()=>{selected.clear();build();preview()};
 $('all').onclick=()=>{$('choices').querySelectorAll('input').forEach(x=>x.checked=true);preview()};
 $('addDate').onclick=()=>{let t=$('pick').value;if(isDate(t)&&!chosen.includes(t))chosen.push(t);preview()};
-$('modeD').value=old?.modeD||'split';$('modeT').value=old?.modeT||'split';build();duration(old?.original??fs[0]?.min??15)
+$('modeD').value=old?.modeD||'split';$('modeT').value=old?.modeT||'split';build();selectMethod(manual,true)
 }
 function entryRow(e){
 let k=kid(e.kid),ds=[...new Set(e.parts.map(x=>dev(x.device).name))],ts=new Set(e.parts.map(x=>x.date));
-return `<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b> <span class="pill">${e.type}</span><div>${esc(e.factor)}</div><small>${ts.size===1?pretty(e.parts[0].date):ts.size+' dates'} · ${esc(ds.join(', '))} ${esc(e.initials)}</small></div></div><button style="white-space:nowrap" class="${e.type==='Reward'?'pos':'neg'}" onclick="entry('${e.id}')">${e.type==='Reward'?'+':'−'}${dur(sum(e.parts.map(x=>x.min)))} ›</button></div>`
+return `<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b> <span class="pill">${e.type}</span><div>${esc(e.factor)}</div><small>${ts.size===1?pretty(e.parts[0].date):ts.size+' dates'} · ${esc(ds.join(', '))}</small></div></div><button style="white-space:nowrap" class="${e.type==='Reward'?'pos':'neg'}" onclick="entry('${e.id}')">${e.type==='Reward'?'+':'−'}${dur(sum(e.parts.map(x=>x.min)))} ›</button></div>`
 }
 function entry(id){
 let e=S.entries.find(x=>x.id===id);
-modal(kid(e.kid).name+' · '+e.type,`<div class="amount">${e.type==='Reward'?'+':'−'}${dur(sum(e.parts.map(x=>x.min)))}</div><h3>${esc(e.factor)}</h3><div class="note">Recorded ${pretty(e.stamp)} ${esc(e.initials)}<br>${esc(e.note||'No remarks')}</div>${e.parts.map(x=>`<div class="line">${pretty(x.date)} · ${esc(dev(x.device).name)}<b>${dur(x.min)}</b></div>`).join('')}${btn('Edit adjustment',`adjust('${e.type}','','','','${id}')`,'primary save')}${btn('Remove adjustment',`removeRecord('entries','${id}')`,'red save')}`)
+modal(kid(e.kid).name+' · '+e.type,`<div class="amount">${e.type==='Reward'?'+':'−'}${dur(sum(e.parts.map(x=>x.min)))}</div><h3>${esc(e.factor)}</h3><div class="note">Recorded ${pretty(e.stamp)}<br>${esc(e.note||'No remarks')}</div>${e.parts.map(x=>`<div class="line">${pretty(x.date)} · ${esc(dev(x.device).name)}<b>${dur(x.min)}</b></div>`).join('')}${btn('Edit adjustment',`adjust('${e.type}','','','','${id}')`,'primary save')}${btn('Remove adjustment',`removeRecord('entries','${id}')`,'red save')}`)
 }
 function historyPage(){return head('History','Review, edit or remove recorded adjustments.',buttons())+tabs()+`<div class="actions">${['','Reward','Penalty'].map(t=>btn(t===''?'All adjustments':t==='Reward'?'Rewards':'Penalties',`kind='${t}';render()`,kind===t?'primary':'')).join('')}</div><div class="panel">${S.entries.filter(e=>(!filter||filter===e.kid)&&(!kind||e.type===kind)).reverse().map(entryRow).join('')||'No matching adjustments.'}</div>`}
-function settings(){return head('Settings','Manage your family, devices and Google Drive connection.')+drivePanel()+
+function settings(){return head('Settings','Manage your family, devices and Google Drive connection.')+
+`<div class="panel"><div class="between"><div><h2>Appearance</h2><p>Theme for this browser</p></div><button type="button" class="themeBtn" onclick="flipTheme()"></button></div></div>`+drivePanel()+
 `<div class="panel"><div class="between"><h2>Children</h2>${btn('＋ Add child','editKid()','soft')}</div>${S.kids.map(k=>`<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b><br><small>${devices(k).length} devices</small></div></div>${btn('Edit',`editKid('${k.id}')`)}</div>`).join('')}</div>
 <div class="panel"><div class="between"><h2>Devices</h2>${btn('＋ Add device','editDevice()','soft')}</div>${S.devices.map(d=>`<div class="line"><div>${ic(d.icon)} <b>${esc(d.name)}</b><br><small>${S.kids.filter(k=>k.base[d.id]).map(k=>esc(k.name)).join(', ')||'No children linked'}</small></div>${btn('Edit',`editDevice('${d.id}')`)}</div>`).join('')}</div>
 <div class="panel"><h2>Shared file</h2><p>Changes apply to everyone. Manage permissions in Google Drive.</p>${btn("Clear family data","clearFamily()","red")}</div>`}
@@ -837,7 +923,7 @@ function editKid(id){person(true,id)}
 function editDevice(id){person(false,id)}
 function person(child,id){
 let x=child?kid(id):dev(id),type=child?'child':'device',list=child?'kids':'devices',other=child?S.devices:S.kids;
-let icons=child?['🦊','🐻','🐰','🐱','🐼','🐶','🐯','🐸','🦁','🦄','🐨','🐵','🐥','🐧','🦖','🚀']:['game','device','phone'];
+let icons=child?['🦊','🐻','🐰','🐱','🐼','🐶','🐯','🐸','🦁','🦄','🐨','🐵','🐥','🐧','🦖','🦋','🚀']:['game','device','phone'];
 form((x?'Edit ':'Add ')+type,nameBox(x)+`<div class="fields"><label>${child?'Avatar':'Device type'}<select id="icon">${icons.map(v=>`<option value="${v}" ${v===(child?x?.avatar:x?.icon)?'selected':''}>${child?v:({game:'Console',device:'Computer',phone:'Phone / Tablet'})[v]}</option>`).join('')}</select></label>${child?`<label>Color<input id="color" type="color" value="${x?.color||'#419a73'}"></label>`:''}</div><label>${child?'Linked devices':'Available to'}</label>${other.map(v=>`<label class="row"><input type="checkbox" name="linked" value="${v.id}" ${(child?x?.base[v.id]:v.base[id])?'checked':''}>${esc(v.name)}</label>`).join('')}<div class="note">New links start at zero minutes. Set recurring time in Playtime Pool. Unlinking removes the schedule and its accrued time. Edit or remove related adjustments first.</div>${x?btn('Remove '+type,`removeRecord('${list}','${id}')`,'red save'):''}`,fd=>{
 let name=$('name').value.trim(),links=fd.getAll('linked'),icon=$('icon').value;if(!name)return error('Enter a name.');
 commit(s=>{
