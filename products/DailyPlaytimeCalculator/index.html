@@ -93,10 +93,24 @@ input[type=color]{height:43px;padding:4px}
 .monthfilter{padding-top:0}.monthfilter select{max-width:185px;width:auto;font-size:12px}
 .daytable{min-width:520px}.yeartable{min-width:1090px}.bank{margin-top:0}
 @media(max-width:950px){.calhead{flex-wrap:wrap}.switches{width:100%}.switches button{flex:1}.calendar h2{font-size:15px}}
-a{color:#21684f;text-underline-offset:3px}footer.wrap{border-top:1px solid var(--line);line-height:2;color:#465e53}</style>
-<header><div class="wrap"><div class="between top"><div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 1v6m10-6v6M2 10h20"/><path fill="white" stroke="none" d="M10 12l6 4-6 4z"/></svg></span>Daily Playtime Calculator</div><div class="actions"><small id="status"></small></div></div><nav id="nav"></nav></div></header>
+a{color:#21684f;text-underline-offset:3px}footer.wrap{border-top:1px solid var(--line);line-height:2;color:#465e53}
+body.gate{min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 20%,#e0f1e8,transparent 68%),#f5f8f6}
+.gate header,.gate footer>div{display:none}
+.gate main{flex:1;display:grid;place-items:center;padding:32px 16px;width:100%}
+.gate footer.wrap{border:0}
+.welcome{width:min(100%,435px);padding:clamp(24px,6vw,44px);border:1px solid #dae9df;border-radius:24px;background:white;text-align:center;box-shadow:0 18px 56px #183c2d0d}
+.emblem{display:grid;place-items:center;border-radius:18px;width:64px;height:64px;background:#21684f;margin:auto}
+.emblem svg{width:36px;height:36px}
+.byline{font-size:11px;font-weight:750;color:#21684f;letter-spacing:2px;margin:23px auto 9px}
+.welcome h1{font-size:clamp(24px,5vw,29px);letter-spacing:-1px}
+.welcome p{font-size:15px;margin:14px 0 25px;color:#50675c}
+.googleBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #747775;color:#1f1f1f;background:#fff;border-radius:24px;min-height:46px;font:500 15px Arial,sans-serif}
+.welcome small{display:block;margin-top:24px;color:#50675c}
+#authNote:empty{display:none}#authNote{font-size:13px;color:#21684f;margin-bottom:0}
+</style>
+<body class="gate"><header><div class="wrap"><div class="between top"><div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 1v6m10-6v6M2 10h20"/><path fill="white" stroke="none" d="M10 12l6 4-6 4z"/></svg></span>Daily Playtime Calculator</div><div class="actions"><small id="status"></small></div></div><nav id="nav"></nav></div></header>
 <main id="app"></main>
-<footer class="wrap" style="padding:16px 24px 32px"><div>Daily Playtime Calculator helps adults plan children’s device schedules, rewards and penalties. Optional Google Drive access lets families save and share a planner.</div><a href="./PrivacyPolicy.html">Privacy Policy</a> &nbsp; · &nbsp; <a href="./Terms.html">Terms of Service</a></footer><dialog id="modal"></dialog><div role="status" id="toast" hidden></div>
+<footer class="wrap" style="padding:16px 24px 32px"><div>Daily Playtime Calculator helps adults plan children’s device schedules, rewards and penalties. Google Drive stores your shared planner.</div><a href="./PrivacyPolicy.html">Privacy Policy</a> &nbsp; · &nbsp; <a href="./Terms.html">Terms of Service</a></footer><dialog id="modal"></dialog><div role="status" id="toast" hidden></div>
 <script src="./google-config.js"></script>
 <script async defer src="https://accounts.google.com/gsi/client"></script>
 <script async defer src="https://apis.google.com/js/api.js"></script>
@@ -232,18 +246,19 @@ try{binding=JSON.parse(localStorage.getItem(linkKey))}catch{}
 const onlineDrive=()=>!!token&&Date.now()<deadline;
 function showStatus(text){status=text;$('status').textContent=text}
 const sessionKey=linkKey+'.tab', accountsKey=linkKey+'.accounts';
-let savedAccounts=[],expiryTimer;
+let expiryTimer;
+const forceChooser=linkKey+'.choose';
 try{
- const list=JSON.parse(localStorage.getItem(accountsKey));
- if(Array.isArray(list))savedAccounts=list.filter(x=>x&&typeof x.user==='string'&&typeof x.email==='string'&&typeof x.id==='string')
+ // Migrate the most recent link without retaining the old email list.
+ localStorage.removeItem(accountsKey);
+ if(binding) localStorage.setItem(linkKey,JSON.stringify(binding={id:binding.id,user:binding.user}))
 }catch{}
-function saveAccounts(){
- try{localStorage.setItem(accountsKey,JSON.stringify(savedAccounts))}catch{toast('This browser could not remember your account.')}
-}
-function forgetAccount(i){
- const old=savedAccounts[i];if(!old)return;
- savedAccounts.splice(i,1);saveAccounts();
- if(binding?.user===old.user)disconnect();else render()
+function expire(){
+ if(onlineDrive())return;
+ if(writing){expiryTimer=setTimeout(expire,500);return}
+ ++generation;clearSession();authPending=searching=false;token='';deadline=0;
+ me=linked=candidates=null;S=check(fresh());ledger=new Map();
+ $('modal').close();$('modal').innerHTML='';signIn('Your session ended. Sign in to continue.')
 }
 function clearSession(){
  clearTimeout(expiryTimer);
@@ -251,17 +266,12 @@ function clearSession(){
 }
 function rememberFile(x){
  binding=x;
- if(x&&me?.emailAddress){
-  x.email=me.emailAddress;
-  savedAccounts=[x,...savedAccounts.filter(a=>a.user!==x.user)];
-  saveAccounts()
- }
  try{if(x)localStorage.setItem(linkKey,JSON.stringify(x));else localStorage.removeItem(linkKey)}catch{}
  clearSession();
  if(x&&onlineDrive()){
   try{sessionStorage.setItem(sessionKey,JSON.stringify({id:x.id,user:x.user,client:cfg.clientId,token,deadline}))}
   catch{toast('This browser requires reconnecting after a refresh.')}
-  expiryTimer=setTimeout(()=>{clearSession();if(!onlineDrive()){token='';showStatus('Reconnect Google');if(page==='Settings'&&!writing)render()}},Math.max(0,deadline-Date.now()))
+  expiryTimer=setTimeout(expire,Math.max(0,deadline-Date.now()))
  }
 }
 async function resumeTab(){
@@ -282,13 +292,23 @@ async function resumeTab(){
   token='';deadline=0;me=null;clearSession();return false
  }
 }
-function accountList(){
- if(!ready)return '';
- return '<div class="section"><b>Accounts on this browser</b><p>Disconnect keeps the account shortcut. Forget removes it from this browser. Anyone using this browser profile can see saved email addresses.</p>'+
- savedAccounts.map((a,i)=>'<div class="between line" style="flex-wrap:wrap"><span style="overflow-wrap:anywhere">'+esc(a.email)+'</span><div class="actions">'+
- (onlineDrive()&&me?.permissionId===a.user?'<small>Connected</small>':btn('Continue','connectGoogle('+i+')','soft'))+
- btn('Forget','forgetAccount('+i+')')+'</div></div>').join('')+
- (savedAccounts.length||binding||me?btn('Use another Google account','connectGoogle(-1)'):'')+'</div>'
+function signIn(message=''){
+ document.body.classList.add('gate');
+ $('nav').innerHTML='';showStatus('');
+ $('app').innerHTML=`<section class="welcome">
+ <div class="emblem" aria-hidden="true">${document.querySelector('.logo').innerHTML}</div>
+ <div class="byline">EXCELTATION</div>
+ <h1>Daily Playtime Calculator</h1>
+ <p>Plan your family’s playtime, set device schedules and keep track of rewards and penalties.</p>
+ <button class="googleBtn" onclick="connectGoogle()" ${ready?'':'disabled'}>
+ <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+ <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+ <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.41 38.01 46.98 31.8 46.98 24.55z"/>
+ <path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56z"/>
+ <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-10.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Sign in with Google</button>
+ <p id="authNote" role="status">${esc(ready?message:'Google sign-in is unavailable. Check google-config.js.')}</p>
+ <small>We use Google to identify your account and save your planner. Drive access is limited to files you create or select with this app.</small>
+ </section>`
 }
 let candidates=null,searching=false;
 async function searchFiles(){
@@ -322,49 +342,54 @@ function fileChoices(){
  let choices=(candidates||[]).map((f,i)=>`<div class="line"><div><b>${esc(f.name)}</b><br><small>${esc(f.owners?.[0]?.displayName||'Drive')} · ${esc(new Date(f.modifiedTime).toLocaleString())}</small></div>${f.capabilities?.canEdit?btn('Use planner','linkFile(candidates['+i+'].id)','soft'):'Editor access needed'}</div>`).join('');
  return choices+btn('Find existing planner','pickPlanner()','primary')+btn('Search again','discover()')+(candidates?.length===0?btn('Create family planner','createDrive()'):'')
 }
-function connectGoogle(index=null){
- const hint=index===null?binding?.email:savedAccounts[index]?.email;
- if(writing||searching||polling)return;
- if(!ready||!window.google?.accounts?.oauth2)return alert('Check google-config.js and allow Google sign-in scripts.');
- if(authPending)return;
+function connectGoogle(){
+ if(authPending||writing)return;
+ if(!ready||!window.google?.accounts?.oauth2)return signIn('Google sign-in hasn’t loaded. Check your connection and try again.');
+ const epoch=++generation;
+ let choose=false;try{choose=sessionStorage.getItem(forceChooser)==='1'}catch{}
+ function fail(msg){
+  if(epoch!==generation)return;
+  authPending=false;token='';deadline=0;me=null;signIn(msg)
+ }
  authPending=true;
+ const note=$('authNote');if(note)note.textContent='Waiting for Google…';
+ try{
  const client=google.accounts.oauth2.initTokenClient({
-  client_id:cfg.clientId,scope:'https://www.googleapis.com/auth/drive.file',
-  include_granted_scopes:false,...(hint?{login_hint:hint}:{}),
-  error_callback:()=>{authPending=false;showStatus('Connection canceled')},
+  client_id:cfg.clientId,scope:'https://www.googleapis.com/auth/drive.file',include_granted_scopes:false,
+  error_callback:e=>fail(e.type==='popup_failed_to_open'?'Allow pop-ups and try again.':'Sign-in canceled.'),
   callback:async r=>{
-   authPending=false;
-   if(!r.access_token){showStatus('Google access declined');return}
-   clearSession();candidates=null;me=null;
-   if(linked){linked=null;S=check(JSON.parse(cached||'null')||fresh(false));me=null;go('Settings')}
-   const epoch=++generation;
+   if(epoch!==generation)return;
+   if(!r.access_token)return fail('Google Drive access is required to open your planner.');
    token=r.access_token;deadline=Date.now()+(Number(r.expires_in||3600)-30)*1000;
+   if(note)note.textContent='Opening your planner…';
    try{
     const a=await request(api+'about?fields=user(permissionId,emailAddress,displayName)');
     if(epoch!==generation)return;
-    me=a.value.user;
-    linked=null;candidates=null;searching=false;
-    binding=savedAccounts.find(x=>x.user===me.permissionId)||(binding?.user===me.permissionId?binding:null);
-    if(binding&&binding.user===me.permissionId){
+    if(!a.value.user?.permissionId)throw Error('Unable to identify this Google account.');
+    me=a.value.user;authPending=false;
+    try{sessionStorage.removeItem(forceChooser)}catch{}
+    expiryTimer=setTimeout(expire,Math.max(0,deadline-Date.now()));
+    if(binding?.user===me.permissionId){
      try{const snap=await readDrive(binding.id);if(epoch===generation)useDrive(snap);return}
-     catch{if(epoch!==generation)return}
+     catch(e){if(epoch!==generation||!onlineDrive())return;if(!/404|not found|Editor access/i.test(e.message)){go('Settings');driveError(e);return}}
     }
     await discover()
-   }catch(e){if(epoch===generation){go('Settings');driveError(e)}}
+   }catch(e){fail(e.message)}
   }
  });
- client.requestAccessToken({prompt:hint?'':'select_account'})
+ client.requestAccessToken({prompt:choose?'select_account':''})
+ }catch{fail('Could not open Google sign-in. Please try again.')}
 }
 function driveError(e){
- showStatus('Drive sync paused');
- modal('Google Drive', '<p>'+esc(e.message)+'</p>'+(!onlineDrive()?btn('Reconnect Google',"$('modal').close();connectGoogle()",'primary save'):''))
+ if(!onlineDrive())return expire();
+ showStatus('Drive sync paused');modal('Google Drive','<p>'+esc(e.message)+'</p>')
 }
 async function request(url,options={}){
  const epoch=generation;
  if(!onlineDrive())throw Error('Reconnect your Google account to continue.');
  const response=await fetch(url,{...options,signal:AbortSignal.timeout(25000),cache:'no-store',headers:{Authorization:'Bearer '+token,...options.headers}});
  if(epoch!==generation)throw Error('Connection changed.');
- if(response.status===401){clearSession();token="";deadline=0;throw Error('Google access expired. Reconnect your account.')}
+ if(response.status===401){clearSession();token="";deadline=0;expire();throw Error('Sign in again.')}
  if([409,412].includes(response.status))throw Error('Another edit arrived. Refresh the shared planner before editing.');
  if(!response.ok)throw Error('Google Drive returned '+response.status+'. Check the connected account, Editor access and Google project setup.');
  return {value:await response.json(),tag:response.headers.get('etag')}
@@ -388,7 +413,7 @@ async function readDrive(id){
  return {meta,data,tag:file.tag}
 }
 function useDrive(snapshot){
- linked=snapshot.meta;S=snapshot.data;
+ if(!linked)page='Planner';linked=snapshot.meta;S=snapshot.data;
  rememberFile({id:linked.id,user:me.permissionId});
  filter=kind='';closed.clear();showStatus('Drive synced');$('modal').close();render()
 }
@@ -397,7 +422,7 @@ async function linkFile(id,resume=false){
  try{
   const snap=await readDrive(id);if(epoch!==generation)return;
   if(resume){useDrive(snap);return}
-  modal('Use shared planner?',`<div class="note">${esc(snap.meta.name)}<br>${snap.data.kids.length} children · ${snap.data.entries.length} adjustments</div><p>This opens the shared copy. Your previous browser planner stays on this device. The two planners will stay separate.</p><button id="join" class="btn primary save">Use shared planner</button>`);
+  modal('Use shared planner?',`<div class="note">${esc(snap.meta.name)}<br>${snap.data.kids.length} children · ${snap.data.entries.length} adjustments</div><p>Everyone with edit access can update this shared planner.</p><button id="join" class="btn primary save">Use shared planner</button>`);
   $('join').onclick=()=>{if(epoch===generation)useDrive(snap)}
  }catch(e){if(epoch===generation){go('Settings');driveError(e)}}
 }
@@ -417,11 +442,11 @@ function pickPlanner(){
 async function busyDrive(work){
  if(writing||polling)return error('Sync in progress. Try again in a moment.');
  writing=true;$('modal').inert=true;showStatus('Syncing…');
- try{return await work()}catch(e){showStatus('Drive change unconfirmed');error(e.message+' Your browser copy has not been overwritten.');}
+ try{return await work()}catch(e){showStatus('Drive change unconfirmed');error(e.message+' Check Drive before trying again.');}
  finally{writing=false;$('modal').inert=false}
 }
 function createDrive(){
- modal('Create your family planner?',`<div class="note">${esc(me.emailAddress||me.displayName)} · ${S.kids.length} children · ${S.entries.length} adjustments</div><p>This copies the planner currently on screen to a new private file in Google Drive. Only one of you should create it. If someone has already shared one, choose that file instead.</p><button id="createDrive" class="btn primary save">Create family planner</button>`);
+ modal('Create your family planner?',`<div class="note">${esc(me.emailAddress||me.displayName)} · ${S.kids.length} children · ${S.entries.length} adjustments</div><p>This creates a new private planner in Google Drive. Only one of you should create it. If someone has already shared one, choose that file instead.</p><button id="createDrive" class="btn primary save">Create family planner</button>`);
  $('createDrive').onclick=()=>busyDrive(async()=>{
   const found=await searchFiles();
   if(found.length){candidates=found;$('modal').close();showStatus('Existing planner found');go('Settings');toast('Choose the existing planner. No copy created.');return}
@@ -444,23 +469,18 @@ function shareDrive(){
 }
 function disconnect(){
  if(writing)return;
- searching=false;candidates=null;++generation;token='';deadline=0;me=linked=null;rememberFile(null);location.reload()
+ ++generation;clearSession();rememberFile(null);
+ try{sessionStorage.setItem(forceChooser,'1')}catch{}
+ token='';deadline=0;me=linked=candidates=null;location.replace(location.href)
 }
 function drivePanel(){
- const label=me?esc(me.emailAddress||me.displayName||'Connected'):binding?.email?esc(binding.email):'Use one planner across your family’s devices.';
- return `<div class="panel"><div class="between heading"><div><h2>Google Drive</h2><p>${label}</p></div><span class="pill">${linked&&onlineDrive()?'Shared storage':binding?'Drive paused':'Browser storage'}</span></div>
- <p>This browser remembers connected email addresses and keeps temporary access for tab refreshes. Connecting lets this app identify your Google account and read or update planner files you create or select. Inviting someone gives them editing access. <a href="./PrivacyPolicy.html">Privacy Policy</a> &nbsp; · &nbsp; <a href="./Terms.html">Terms of Service</a></p>
- ${!ready?'<div class="note">Google Drive setup is pending. The site owner must complete google-config.js. Changes still save in this browser.</div>':
- `<div class="actions section">${!onlineDrive()||!me?btn(binding||linked?'Reconnect Google':'Connect Google','connectGoogle()','primary'):linked?
- (linked.capabilities.canShare?btn('Invite family member','shareDrive()','primary'):'')+btn('Refresh','refreshDrive(true)'):
- fileChoices()}
- ${me||binding?btn('Disconnect','disconnect()'):''}</div>
- <p>${linked?esc(linked.name)+' · Changes save to Drive. Disconnecting returns to the original browser planner.':me?'Already have a planner? Find it in My Drive or Shared with me. Create one only if this is your first setup.':'Connect Google to open your existing planner automatically.'}</p>`}
- ${accountList()}</div>`
+ return `<div class="panel"><div class="between heading"><div><h2>${esc(me.emailAddress||me.displayName||'Google account')}</h2><p>${linked?esc(linked.name)+' · Saved in Google Drive':'Choose a planner in Google Drive.'}</p></div>${btn('Sign out','disconnect()')}</div>
+ <div class="actions section">${linked?(linked.capabilities.canShare?btn('Invite family member','shareDrive()','primary'):'')+btn('Refresh','refreshDrive(true)'):fileChoices()}</div></div>`
 }
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 async function refreshDrive(manual=false){
  if(!linked||writing||polling||$('modal').open||document.hidden)return;
- if(!onlineDrive()){showStatus('Reconnect Google');if(page==='Settings')render();return}
+ if(!onlineDrive())return expire()
  const epoch=generation;polling=true;
  try{
   const meta=await metadata(linked.id);
@@ -493,18 +513,9 @@ window.addEventListener('beforeunload',e=>{if(writing){e.preventDefault();e.retu
 $('modal').oncancel=e=>{if(writing)e.preventDefault()};
 
 async function boot(){
-try{cached=localStorage.getItem(storeKey)}catch{blocked=true;status='Storage unavailable'}
-try{
-if(cached)S=check(JSON.parse(cached));
-else{
-const read=async name=>{const r=await fetch('./data/'+name+'.json',{cache:'no-store'});if(!r.ok)throw Error();return r.json()};
-const [settings,base,rewards,penalties,entries]=await Promise.all(['settings','planner','rewards','penalties','history'].map(read));
-S=check({...settings,kids:settings.kids.map(k=>({...k,base:base[k.id]})),factors:[...rewards,...penalties],entries});
-status=blocked?'Storage unavailable':'Browser autosave on'
-}
-if(binding&&ready){if(await resumeTab())return;page="Settings";status="Reconnect Google"}
-render()
-}catch{$('app').innerHTML='<div class="panel">Unable to load the planner. Check the five files in the data folder and browser storage. <button onclick="location.reload()">Retry</button></div>'}
+ S=check(fresh());
+ if(binding&&ready&&await resumeTab())return;
+ signIn()
 }
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3500)}
 function modal(title,body){let m=$('modal');m.innerHTML=`<div class="between"><h2>${esc(title)}</h2>${btn('✕',"$('modal').close()")}</div>${body}<div id="error" role="alert"></div>`;if(!m.open)m.showModal();m.scrollTop=0}
@@ -512,22 +523,13 @@ function error(s){$('error').textContent=s;$('error').scrollIntoView({block:'nea
 async function commit(change,msg='Saved',replace=false){
 let next=structuredClone(S);
 try{change(next);check(next)}catch(e){return error(e.message)}
-if(linked)return writeDrive(next,msg);
-if(binding&&ready||me)return error('Connect to your shared planner in Settings, or disconnect Google to use browser storage.');
-let raw=JSON.stringify(next);
-if(blocked)return error('Browser storage is unavailable. Enable site storage to save changes.');
-try{
-if(localStorage.getItem(storeKey)!==cached)return error('Another tab changed this planner. Reload before editing.');
-if(replace)localStorage.setItem(prevKey,JSON.stringify(S));
-localStorage.setItem(storeKey,raw);cached=raw;status='Saved in this browser'
-}catch{return error('Unable to save. Check available browser storage.')}
-S=next;$('modal').close();render();toast(msg);return true
+if(!linked||!onlineDrive())return expire();
+return writeDrive(next,msg)
 }
 function replaceData(data,title){
 modal(title,`<div class="note">${data.kids.length} children · ${data.devices.length} devices · ${data.factors.length} factors · ${data.entries.length} adjustments<br>${data.kids.map(k=>esc(k.name)).join(', ')}</div><p>This replaces the current planner. ${linked?'Everyone with access will see the replacement.':'The previous planner will be kept in this browser for recovery.'}</p><button class="btn primary save" id="confirm">Replace planner</button>`);
 $('confirm').onclick=async()=>{if(await commit(s=>{for(let k of Object.keys(s))delete s[k];Object.assign(s,data)},'Planner restored',true)){focusDay=key();start=monday(focusDay);closed.clear();go('Planner')}}
 }
-function previous(){try{replaceData(check(JSON.parse(localStorage.getItem(prevKey))),'Restore previous planner?')}catch{modal('No previous planner','<p>A recovery copy is kept before replacing data when browser storage is available.</p>')}}
 const kid=id=>S.kids.find(k=>k.id===id),dev=id=>S.devices.find(d=>d.id===id),devices=k=>S.devices.filter(d=>k.base[d.id]);
 let ledger;
 function totals(k,ts=dates(),ds=Object.keys(k.base)){
@@ -590,14 +592,16 @@ function yearTable(){
 }
 function go(p){page=p;filter=kind='';render()}
 function render(){
-if(!linked&&(me||binding&&ready)){
- $('status').textContent=status;$('nav').innerHTML='';$('app').innerHTML=head('Settings','Connect to your shared planner or disconnect to use this browser.')+drivePanel();return
+if(!onlineDrive()||!me)return signIn();
+document.body.classList.remove('gate');
+if(!linked){
+ $('status').textContent=status;$('nav').innerHTML='';$('app').innerHTML=head('Family planner','Open your shared planner or create one for your family.')+drivePanel();return
 }
 ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0};v[e.type==='Reward'?'r':'p']+=x.min;ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.4.1 · ${linked?"Google Drive":"Browser planner"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.0 · ${linked?"Google Drive":"Browser planner"}</footer>`
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
 const changes=a=>`<small><span class="pos">+${dur(a.r)}</span> &nbsp; <span class="neg">−${dur(a.p)}</span></small>`;
@@ -708,7 +712,7 @@ function historyPage(){return head('History','Review, edit or remove recorded ad
 function settings(){return head('Settings','Manage your family, devices and Google Drive connection.')+drivePanel()+
 `<div class="panel"><div class="between"><h2>Children</h2>${btn('＋ Add child','editKid()','soft')}</div>${S.kids.map(k=>`<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b><br><small>${devices(k).length} devices</small></div></div>${btn('Edit',`editKid('${k.id}')`)}</div>`).join('')}</div>
 <div class="panel"><div class="between"><h2>Devices</h2>${btn('＋ Add device','editDevice()','soft')}</div>${S.devices.map(d=>`<div class="line"><div>${ic(d.icon)} <b>${esc(d.name)}</b><br><small>${S.kids.filter(k=>k.base[d.id]).map(k=>esc(k.name)).join(', ')||'No children linked'}</small></div>${btn('Edit',`editDevice('${d.id}')`)}</div>`).join('')}</div>
-${linked?`<div class="panel"><h2>Shared planner</h2><p>Changes apply to everyone. Manage permissions in Google Drive.</p>${btn("Clear family data","clearFamily()","red")}</div>`:`<div class="panel"><h2>Planner data</h2><p>Changes are saved on this browser only. Clearing site data removes your planner.</p><div class="actions section">${btn('Recover previous planner','previous()')}</div><div class="actions">${btn('Load examples',"replaceData(fresh(true),'Load examples?')")}${btn('Clear family data','clearFamily()','red')}</div><small>Clearing family data preserves your factor lists.</small></div>`}`}
+<div class="panel"><h2>Shared planner</h2><p>Changes apply to everyone. Manage permissions in Google Drive.</p>${btn("Clear family data","clearFamily()","red")}</div>`}
 function clearFamily(){replaceData({...fresh(),factors:S.factors},'Clear children, devices and history?')}
 function schedule(id,d){
  const k=kid(id),list=scheduleList(k,d),last=list.at(-1);
