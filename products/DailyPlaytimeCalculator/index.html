@@ -145,7 +145,40 @@ function rememberFile(x){
  binding=x;
  try{if(x)localStorage.setItem(linkKey,JSON.stringify(x));else localStorage.removeItem(linkKey)}catch{}
 }
+let candidates=null,searching=false;
+async function searchFiles(){
+ const files=[];
+ let next='';
+ do{
+  const q=new URLSearchParams({q:"trashed = false and (name = 'Family Playtime.json' or appProperties has { key='exceltationPlanner' and value='1' })",spaces:'drive',fields:'nextPageToken,incompleteSearch,files(id,name,modifiedTime,owners(displayName),capabilities(canEdit))',pageSize:'100',orderBy:'modifiedTime desc'});
+  if(next)q.set('pageToken',next);
+  const {value}=await request(api+'files?'+q);
+  if(value.incompleteSearch||!Array.isArray(value.files))throw Error('Google Drive could not complete the search. Try again or choose the file manually.');
+  files.push(...value.files);next=value.nextPageToken;
+ }while(next);
+ return files
+}
+async function discover(){
+ if(searching||!me)return;
+ const epoch=generation;searching=true;candidates=null;
+ showStatus('Checking Google Drive…');go('Settings');
+ try{
+  const files=await searchFiles();
+  if(epoch!==generation)return;
+  candidates=files;searching=false;
+  if(files.length===1&&files[0].capabilities?.canEdit){
+   await linkFile(files[0].id,true);return
+  }
+  showStatus(files.length?'Choose a Drive planner':'Google connected');go('Settings')
+ }catch(e){if(epoch===generation){searching=false;go('Settings');driveError(e)}}
+}
+function fileChoices(){
+ if(searching)return '<p>Looking for your existing planner…</p>';
+ let choices=(candidates||[]).map((f,i)=>`<div class="line"><div><b>${esc(f.name)}</b><br><small>${esc(f.owners?.[0]?.displayName||'Drive')} · ${esc(new Date(f.modifiedTime).toLocaleString())}</small></div>${f.capabilities?.canEdit?btn('Use planner','linkFile(candidates['+i+'].id)','soft'):'Editor access needed'}</div>`).join('');
+ return choices+btn('Find existing planner','pickPlanner()','primary')+btn('Search again','discover()')+(candidates?.length===0?btn('Create family planner','createDrive()'):'')
+}
 function connectGoogle(){
+ if(writing||searching)return;
  if(!ready||!window.google?.accounts?.oauth2)return alert('Check google-config.js and allow Google sign-in scripts.');
  if(authPending)return;
  authPending=true;
@@ -156,14 +189,19 @@ function connectGoogle(){
   callback:async r=>{
    authPending=false;
    if(!r.access_token){showStatus('Google access declined');return}
+   if(linked){linked=null;S=check(JSON.parse(cached||'null')||fresh(false));me=null;go('Settings')}
    const epoch=++generation;
    token=r.access_token;deadline=Date.now()+(Number(r.expires_in||3600)-30)*1000;
    try{
     const a=await request(api+'about?fields=user(permissionId,emailAddress,displayName)');
     if(epoch!==generation)return;
     me=a.value.user;
-    if(binding&&binding.user===me.permissionId){await linkFile(binding.id,true);return}
-    showStatus('Choose a Drive planner');go('Settings')
+    linked=null;candidates=null;searching=false;
+    if(binding&&binding.user===me.permissionId){
+     try{const snap=await readDrive(binding.id);if(epoch===generation)useDrive(snap);return}
+     catch{if(epoch!==generation)return}
+    }
+    await discover()
    }catch(e){if(epoch===generation){go('Settings');driveError(e)}}
   }
  });
@@ -223,7 +261,7 @@ function pickPlanner(){
   const view=()=>new google.picker.DocsView(google.picker.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(google.picker.DocsViewMode.LIST);
   new google.picker.PickerBuilder().setAppId(String(cfg.projectNumber)).setDeveloperKey(cfg.pickerKey).setOAuthToken(token)
   .setOrigin(location.origin).setTitle('Choose Family Playtime.json')
-  .addView(view().setOwnedByMe(false)).addView(view()).setCallback(r=>{
+  .addView(view()).addView(view().setOwnedByMe(false)).setCallback(r=>{
     if(epoch===generation&&r.action===google.picker.Action.PICKED)linkFile(r.docs[0].id)
   }).build().setVisible(true)
  })
@@ -237,8 +275,10 @@ async function busyDrive(work){
 function createDrive(){
  modal('Create your family planner?',`<div class="note">${esc(me.emailAddress||me.displayName)} · ${S.kids.length} children · ${S.entries.length} adjustments</div><p>This copies the planner currently on screen to a new private file in Google Drive. Only one of you should create it. If someone has already shared one, choose that file instead.</p><button id="createDrive" class="btn primary save">Create family planner</button>`);
  $('createDrive').onclick=()=>busyDrive(async()=>{
+  const found=await searchFiles();
+  if(found.length){candidates=found;$('modal').close();showStatus('Existing planner found');go('Settings');toast('Choose the existing planner. No copy created.');return}
   const boundary='playtime_'+uid();
-  const body=['--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify({name:titleFile,mimeType:'application/json'}),'--'+boundary,'Content-Type: application/json; charset=UTF-8','',serialize(S),'--'+boundary+'--',''].join('\r\n');
+  const body=['--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify({name:titleFile,mimeType:'application/json',appProperties:{exceltationPlanner:'1'}}),'--'+boundary,'Content-Type: application/json; charset=UTF-8','',serialize(S),'--'+boundary+'--',''].join('\r\n');
   const {value}=await request(upload+'?uploadType=multipart&fields='+metaFields,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
   rememberFile({id:value.id,user:me.permissionId});
   useDrive(await readDrive(value.id));toast('Family planner created')
@@ -256,7 +296,7 @@ function shareDrive(){
 }
 function disconnect(){
  if(writing)return;
- ++generation;token='';deadline=0;me=linked=null;rememberFile(null);location.reload()
+ searching=false;candidates=null;++generation;token='';deadline=0;me=linked=null;rememberFile(null);location.reload()
 }
 function drivePanel(){
  const label=me?esc(me.emailAddress||me.displayName||'Connected'):'Use one planner across your family’s devices.';
@@ -264,9 +304,9 @@ function drivePanel(){
  ${!ready?'<div class="note">Google Drive setup is pending. The site owner must complete google-config.js. Changes still save in this browser.</div>':
  `<div class="actions section">${!onlineDrive()||!me?btn(binding||linked?'Reconnect Google':'Connect Google','connectGoogle()','primary'):linked?
  (linked.capabilities.canShare?btn('Invite family member','shareDrive()','primary'):'')+btn('Refresh','refreshDrive(true)'):
- btn('Create family planner','createDrive()','primary')+btn('Choose shared planner','pickPlanner()')}
+ fileChoices()}
  ${me||binding?btn('Disconnect','disconnect()'):''}</div>
- <p>${linked?esc(linked.name)+' · Changes save to Drive. Disconnecting returns to the original browser planner.':binding?'Reconnect the same account to resume your family planner.':'One person creates the planner and invites the other. Everyone else chooses the shared file.'}</p>`}
+ <p>${linked?esc(linked.name)+' · Changes save to Drive. Disconnecting returns to the original browser planner.':me?'Already have a planner? Find it in My Drive or Shared with me. Create one only if this is your first setup.':'Connect Google to open your existing planner automatically.'}</p>`}
  </div>`
 }
 async function refreshDrive(manual=false){
@@ -359,7 +399,7 @@ ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0};v[e.type==='Reward'?'r':'p']+=x.min;ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.3.0 · ${linked?"Google Drive":"Browser planner"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.3.1 · ${linked?"Google Drive":"Browser planner"}</footer>`
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
 const changes=a=>`<small><span class="pos">+${dur(a.r)}</span> &nbsp; <span class="neg">−${dur(a.p)}</span></small>`;
