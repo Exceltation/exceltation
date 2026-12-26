@@ -373,6 +373,14 @@ dialog .pickHead{display:grid;grid-template-columns:36px 36px minmax(0,1fr) 36px
 .activityPie{width:min(164px,75%);aspect-ratio:1;border-radius:50%;margin:18px auto;background:var(--bg);display:grid;place-items:center;color:var(--muted);font-size:13px}
 .pieName{display:flex;gap:8px;align-items:baseline}
 .pieName i{width:10px;height:10px;flex:none;border-radius:50%}
+.cellActions{padding-top:16px}
+svg.activityPie{display:block;width:min(216px,100%);background:transparent;overflow:visible}
+.slice,.activityBar{cursor:help}
+.slice:hover,.slice:focus-visible{filter:brightness(1.09)}
+.slice:focus-visible{outline:none;stroke:currentColor;stroke-width:2}
+.pieTimes{font:700 15px system-ui,sans-serif;pointer-events:none;fill:white;text-anchor:middle}
+.activityBar:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.activityBar:hover i{filter:brightness(1.09)}
 </style><script>
 function chooseTheme(mode){
  document.documentElement.dataset.theme=mode;
@@ -1281,7 +1289,7 @@ ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0,moved:0};v[e.transfer?'moved':e.type==='Reward'?'r':'p']+=x.min;if(e.assignment&&e.note?.trim())(v.notes??=new Set()).add(e.note.trim());ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.16 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.17 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
 if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
@@ -1306,7 +1314,7 @@ function dayAdjustment(e,d,t){
 let showRecurring=false;
 function detail(id,d,t){
 let k=kid(id),a=totals(k,[t],d?[d]:undefined);
-modal(k.name+' · '+pretty(t),`<div class="amount">${dur(a.total)}</div><small>${d?esc(dev(d).name):'All devices'}</small>${breakdown(a)}${d?'':devices(k).map(v=>`<div class="line"><button onclick="detail('${id}','${v.id}','${t}')">${esc(v.name)}</button>${dur(totals(k,[t],[v.id]).total)}</div>`).join('')}${t<key()&&S.allowPast===true?`<div class="backNotice">Backdate an adjustment for ${pretty(t)}</div>`:''}${buttons(id,d,t)}<div class="section">${balance(S,id)&&(t>=key()||S.allowPast===true)?btn(balance(S,id)>0?'Assign extra time':'Assign deficit',`allocate('${id}','','${d}','${t}')`,'primary'):''} ${btn('Manage pool',`managePool('${id}','pool','${d}','${t}')`)}</div>${S.entries.filter(e=>e.kid===id&&e.parts.some(x=>x.date===t&&(!d||x.device===d))).map(e=>dayAdjustment(e,d,t)).join('')}`,'day')
+modal(k.name+' · '+pretty(t),`<div class="amount">${dur(a.total)}</div><small>${d?esc(dev(d).name):'All devices'}</small>${breakdown(a)}${d?'':devices(k).map(v=>`<div class="line"><button onclick="detail('${id}','${v.id}','${t}')">${esc(v.name)}</button>${dur(totals(k,[t],[v.id]).total)}</div>`).join('')}${t<key()&&S.allowPast===true?`<div class="backNotice">Backdate an adjustment for ${pretty(t)}</div>`:''}<div class="cellActions">${buttons(id,d,t)}</div><div class="section">${balance(S,id)&&(t>=key()||S.allowPast===true)?btn(balance(S,id)>0?'Assign extra time':'Assign deficit',`allocate('${id}','','${d}','${t}')`,'primary'):''} ${btn('Manage pool',`managePool('${id}','pool','${d}','${t}')`)}</div>${S.entries.filter(e=>e.kid===id&&e.parts.some(x=>x.date===t&&(!d||x.device===d))).map(e=>dayAdjustment(e,d,t)).join('')}`,'day')
 }
 const tabs=()=>`<div class="actions section">${btn('Everyone',"filter='';render()",filter?'':'primary')}${S.kids.map(k=>btn(esc(k.name),`filter='${k.id}';render()`,filter===k.id?'primary':'')).join('')}</div>`;
 function recurringWeek(k,d){
@@ -1325,16 +1333,35 @@ function recurringTotals(k,d){
  return [dur(daily(t))+' today',dur(total(week))+' / week',dur(total(monthDates(t)))+' / month',dur(annual)+' / year']
 }
 let chartView='bar',chartOpen=false,chartMode='all',chartFrom='',chartTo='';
+function share(n,total){
+ return (total?100*n/total:0).toLocaleString('en-US',{maximumFractionDigits:1})+'%'
+}
+function chartAttrs(name,n,total){
+ const label=name+' · '+dur(n)+' · '+share(n,total);
+ return `tabindex="0" role="img" aria-label="${label}" data-remarks="${label}"`
+}
 function activityPie(values,categories,colors){
- const total=sum(values);
- let start=0;
- const slices=total&&values.map((n,i)=>{
-  const end=start+n;
-  const segment=colors[i]+' '+100*start/total+'% '+100*end/total+'%';
-  start=end;return segment
- });
- const graphic=total?`<div class="activityPie" aria-hidden="true" style="background:conic-gradient(${slices.join(',')})"></div>`:'<div class="activityPie">No activity</div>';
- return graphic+values.map((n,i)=>`<div class="barLabel"><span class="pieName"><i style="background:${colors[i]}"></i>${categories[i]}</span><b>${dur(n)}${total?' · '+(100*n/total).toLocaleString('en-US',{maximumFractionDigits:1})+'%':''}</b></div>`).join('')
+ const total=sum(values),labels=[];
+ let angle=-Math.PI/2;
+ const point=(a,r)=>[120+r*Math.cos(a),120+r*Math.sin(a)];
+ const slices=values.map((n,i)=>{
+  if(!n)return '';
+  const fraction=n/total,end=angle+2*Math.PI*fraction,mid=(angle+end)/2;
+  const shape=n===total?'circle cx="120" cy="120" r="116"':`path d="M120 120 L${point(angle,116)} A116 116 0 ${fraction>.5?1:0} 1 ${point(end,116)} Z"`;
+  angle=end;
+  const text=dur(n),width=Math.min(108,text.length*8.7+12);
+  let [x,y]=point(mid,n===total?0:fraction<.15?83:62);
+  // Stagger adjoining thin slices so their times stay legible.
+  for(const p of labels){
+   if(Math.abs(x-p.x)<(width+p.width)/2+2&&Math.abs(y-p.y)<28){
+    [x,y]=point(mid,42)
+   }
+  }
+  labels.push({x,y,width,text});
+  return `<${shape} fill="${colors[i]}" class="slice" ${chartAttrs(categories[i],n,total)}/>`
+ }).join('');
+ const graphic=total?`<svg class="activityPie" viewBox="0 0 240 240" role="group" aria-label="Activity by time">${slices}<g class="pieTimes">${labels.map(({x,y,width,text})=>`<rect x="${x-width/2}" y="${y-13}" width="${width}" height="26" rx="8" fill="#102434" fill-opacity=".78"/><text x="${x}" y="${y+5}">${text}</text>`).join('')}</g></svg>`:'<div class="activityPie">No activity</div>';
+ return graphic+values.map((n,i)=>`<div class="barLabel"><span class="pieName"><i style="background:${colors[i]}"></i>${categories[i]}</span><b>${dur(n)}${total?' · '+share(n,total):''}</b></div>`).join('')
 }
 function activityBars(){
  if(chartMode==='range'&&(!chartFrom||!chartTo||chartFrom>chartTo))return '<p>Choose a start date on or before the end date.</p>';
@@ -1347,9 +1374,10 @@ function activityBars(){
  }
  const peak=Math.max(1,...[...rows.values()].flat());
  const categories=['Rewards','Penalties','Recurring playtime transfers'],colors=['#259963','#d85a5a','#4187dc'];
- return '<div class="barGrid">'+[...rows].map(([id,values])=>`<section class="barGroup"><div class="row">${avatar(kid(id))}<strong>${esc(kid(id).name)}</strong></div>${chartView==="pie"?activityPie(values,categories,colors):values.map((n,i)=>`<div class="barLabel"><span>${categories[i]}</span><b>${dur(n)}</b></div><div class="track" aria-hidden="true"><i style="width:${100*n/peak}%;background:${colors[i]}"></i></div>`).join('')}</section>`).join('')+'</div>'
+ return '<div class="barGrid">'+[...rows].map(([id,values])=>`<section class="barGroup"><div class="row">${avatar(kid(id))}<strong>${esc(kid(id).name)}</strong></div>${chartView==="pie"?activityPie(values,categories,colors):values.map((n,i)=>`<div class="activityBar" ${chartAttrs(categories[i],n,sum(values))}><div class="barLabel"><span>${categories[i]}</span><b>${dur(n)}</b></div><div class="track" aria-hidden="true"><i style="width:${100*n/peak}%;background:${colors[i]}"></i></div></div>`).join('')}</section>`).join('')+'</div>'
 }
 function changeChart(){
+ closeTip();
  chartView=$('chartView').value;
  $('chartNote').textContent=chartNote();
  chartMode=$('chartMode').value;
@@ -1651,6 +1679,12 @@ document.addEventListener('pointerdown',e=>{
  holdTarget=cell;point=[e.clientX,e.clientY];
  holdTimer=setTimeout(()=>{openTip(cell);blockTarget=cell;tipTimer=setTimeout(closeTip,5500)},500)
 },true);
+document.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'&&tip.hidden){
+  const chart=e.target.closest?.('.slice,.activityBar');
+  if(chart)openTip(chart)
+ }
+});
 document.addEventListener('pointermove',e=>{if(holdTarget&&Math.hypot(e.clientX-point[0],e.clientY-point[1])>10)closeTip()});
 document.addEventListener('pointerup',()=>{clearTimeout(holdTimer);holdTarget=null});
 document.addEventListener('pointercancel',closeTip);
