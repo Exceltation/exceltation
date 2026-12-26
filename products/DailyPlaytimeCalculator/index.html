@@ -363,6 +363,16 @@ dialog h2{min-width:0;overflow-wrap:anywhere}
 .recRow>div:first-child{grid-column:1/-1}
 .recRow .btn{grid-row:3;grid-column:1/-1}
 }
+dialog .pickHead{display:grid;grid-template-columns:36px 36px minmax(0,1fr) 36px;gap:2px}
+.pickHead button{width:100%;padding:4px;min-height:40px}
+#pickToday{display:grid;place-items:center;color:var(--green);background:var(--bg)}
+#pickToday svg{width:20px;height:20px}
+#pickGrid [aria-current=date]{box-shadow:inset 0 0 0 2px var(--green)}
+#pickGrid [aria-current=date][aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--green),inset 0 0 0 3px white}
+@media(max-width:390px){#pickTitle{font-size:13px;padding:0}}
+.activityPie{width:min(164px,75%);aspect-ratio:1;border-radius:50%;margin:18px auto;background:var(--bg);display:grid;place-items:center;color:var(--muted);font-size:13px}
+.pieName{display:flex;gap:8px;align-items:baseline}
+.pieName i{width:10px;height:10px;flex:none;border-radius:50%}
 </style><script>
 function chooseTheme(mode){
  document.documentElement.dataset.theme=mode;
@@ -531,7 +541,7 @@ function moveRecurring(id='',device='',date=''){
  <section class="balanceHero transferHero"><div><span>Add to pool</span><strong id="moveAmount" aria-live="polite">+0m</strong></div><div class="used"><span>Pool after</span><b id="afterMove"></b></div></section>
  <p>Move available recurring time from the selected dates once. The weekly schedule stays the same.</p>
  <div id="moveDevices"></div>
- <div class="between pickHead"><button type="button" aria-label="Previous month" id="prevPick">‹</button><button id="pickTitle" type="button" aria-expanded="false" aria-controls="jumpPanel"></button><button type="button" aria-label="Next month" id="nextPick">›</button></div>
+ <div class="between pickHead"><button type="button" id="pickToday" title="Jump to today" aria-label="Jump to today">${ic("Planner")}</button><button type="button" aria-label="Previous month" id="prevPick">‹</button><button id="pickTitle" type="button" aria-expanded="false" aria-controls="jumpPanel"></button><button type="button" aria-label="Next month" id="nextPick">›</button></div>
  <div id="jumpPanel" hidden><select id="jumpMonth" aria-label="Month">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${new Date(2020,i,1).toLocaleDateString('en-US',{month:'long'})}</option>`).join('')}</select>
  <input type="number" aria-label="Year" id="jumpYear" inputmode="numeric" min="1000" max="9999"><button type="button" class="btn soft" id="jumpGo">Go</button></div>
  <div id="pickGrid"></div><div class="between"><small id="pickCount"></small>${btn('Clear dates','','link clearDates')}</div>
@@ -601,11 +611,16 @@ function moveRecurring(id='',device='',date=''){
   jump(false);
   const ts=monthDates(month);
   $('pickTitle').textContent=dt(month).toLocaleDateString('en-US',{month:'long',year:'numeric'});
-  $('pickGrid').innerHTML=days.map(d=>'<small>'+d+'</small>').join('')+ts.map((t,i)=>`<button type="button" style="${i?'':'grid-column:'+(weekday(t)+1)}" data-date="${t}" class="${t<key()?'prior':''}" aria-label="${pretty(t)}" aria-pressed="${datesChosen.has(t)}" ${t<key()&&S.allowPast!==true?'disabled':''}>${i+1}</button>`).join('');
+  $('pickGrid').innerHTML=days.map(d=>'<small>'+d+'</small>').join('')+ts.map((t,i)=>`<button type="button" style="${i?'':'grid-column:'+(weekday(t)+1)}" data-date="${t}" ${t===key()?'aria-current="date"':''} class="${t<key()?'prior':''}" aria-label="${pretty(t)}" aria-pressed="${datesChosen.has(t)}" ${t<key()&&S.allowPast!==true?'disabled':''}>${i+1}</button>`).join('');
   $('prevPick').disabled=month<=(S.allowPast===true?'0001-01-01':key().slice(0,7)+'-01');
   $('nextPick').disabled=month==='9999-12-01';
   preview()
  }
+ $('pickToday').onclick=()=>{
+  month=key().slice(0,7)+'-01';draw();
+  const today=$('pickGrid').querySelector('[aria-current="date"]');
+  if(today&&!today.disabled)today.focus({preventScroll:true})
+ };
  $('prevPick').onclick=()=>{month=shift(month,-1).slice(0,7)+'-01';draw()};
  $('nextPick').onclick=()=>{month=shift(month,32).slice(0,7)+'-01';draw()};
  $('form').querySelector('.clearDates').onclick=()=>{datesChosen.clear();draw()};
@@ -637,7 +652,7 @@ function allocate(id,editId='',device='',date=''){
  <button type="button" id="less${i}" aria-label="Decrease ${esc(d.name)}" data-index="${i}" data-dir="-1">−5m</button>
  <output id="take${i}" aria-label="${esc(d.name)} duration">0m</output>
  <button type="button" id="more${i}" aria-label="Increase ${esc(d.name)}" data-index="${i}" data-dir="1">+5m</button></div>`).join('')}</div>
- <div class="between pickHead"><button type="button" aria-label="Previous month" id="prevPick">‹</button><button id="pickTitle" type="button" aria-expanded="false" aria-controls="jumpPanel"></button><button type="button" aria-label="Next month" id="nextPick">›</button></div>
+ <div class="between pickHead"><button type="button" id="pickToday" title="Jump to today" aria-label="Jump to today">${ic("Planner")}</button><button type="button" aria-label="Previous month" id="prevPick">‹</button><button id="pickTitle" type="button" aria-expanded="false" aria-controls="jumpPanel"></button><button type="button" aria-label="Next month" id="nextPick">›</button></div>
  <div id="jumpPanel" hidden><select id="jumpMonth" aria-label="Month">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${new Date(2020,i,1).toLocaleDateString('en-US',{month:'long'})}</option>`).join('')}</select>
  <input type="number" aria-label="Year" id="jumpYear" inputmode="numeric" min="1000" max="9999"><button type="button" class="btn soft" id="jumpGo">Go</button></div>
  <div id="pickGrid"></div><div class="between"><small id="pickCount"></small>${btn('Clear dates','','link clearDates')}</div>
@@ -696,11 +711,16 @@ function allocate(id,editId='',device='',date=''){
   jump(false);buildSlots();
   const ts=monthDates(month);
   $('pickTitle').textContent=dt(month).toLocaleDateString('en-US',{month:'long',year:'numeric'});
-  $('pickGrid').innerHTML=days.map(d=>'<small>'+d+'</small>').join('')+ts.map((t,i)=>`<button type="button" style="${i?'':'grid-column:'+(weekday(t)+1)}" data-date="${t}" class="${t<key()?'prior':''}" aria-label="${pretty(t)}" aria-pressed="${datesChosen.has(t)}" ${t<key()&&S.allowPast!==true?'disabled':''}>${i+1}</button>`).join('');
+  $('pickGrid').innerHTML=days.map(d=>'<small>'+d+'</small>').join('')+ts.map((t,i)=>`<button type="button" style="${i?'':'grid-column:'+(weekday(t)+1)}" data-date="${t}" ${t===key()?'aria-current="date"':''} class="${t<key()?'prior':''}" aria-label="${pretty(t)}" aria-pressed="${datesChosen.has(t)}" ${t<key()&&S.allowPast!==true?'disabled':''}>${i+1}</button>`).join('');
   $('prevPick').disabled=month<=(S.allowPast===true?'0001-01-01':key().slice(0,7)+'-01');
   $('nextPick').disabled=month==='9999-12-01';
   preview()
  }
+ $('pickToday').onclick=()=>{
+  month=key().slice(0,7)+'-01';draw();
+  const today=$('pickGrid').querySelector('[aria-current="date"]');
+  if(today&&!today.disabled)today.focus({preventScroll:true})
+ };
  $('prevPick').onclick=()=>{month=shift(month,-1).slice(0,7)+'-01';draw()};
  $('nextPick').onclick=()=>{month=shift(month,32).slice(0,7)+'-01';draw()};
  $('form').querySelector('.clearDates').onclick=()=>{datesChosen.clear();changed=true;notice='';draw()};
@@ -1261,7 +1281,7 @@ ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0,moved:0};v[e.transfer?'moved':e.type==='Reward'?'r':'p']+=x.min;if(e.assignment&&e.note?.trim())(v.notes??=new Set()).add(e.note.trim());ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.15 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.16 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
 if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
@@ -1286,7 +1306,7 @@ function dayAdjustment(e,d,t){
 let showRecurring=false;
 function detail(id,d,t){
 let k=kid(id),a=totals(k,[t],d?[d]:undefined);
-modal(k.name+' · '+pretty(t),`<div class="amount">${dur(a.total)}</div><small>${d?esc(dev(d).name):'All devices'}</small>${breakdown(a)}${d?'':devices(k).map(v=>`<div class="line"><button onclick="detail('${id}','${v.id}','${t}')">${esc(v.name)}</button>${dur(totals(k,[t],[v.id]).total)}</div>`).join('')}${t<key()&&S.allowPast===true?`<div class="backNotice">Backdate an adjustment for ${pretty(t)}</div>${buttons(id,d,t)}`:`<div class="actions">${transferButton(id,d,t)}</div>`}<div class="section">${balance(S,id)&&(t>=key()||S.allowPast===true)?btn(balance(S,id)>0?'Assign extra time':'Assign deficit',`allocate('${id}','','${d}','${t}')`,'primary'):''} ${btn('Manage pool',`managePool('${id}','pool','${d}','${t}')`)}</div>${S.entries.filter(e=>e.kid===id&&e.parts.some(x=>x.date===t&&(!d||x.device===d))).map(e=>dayAdjustment(e,d,t)).join('')}`,'day')
+modal(k.name+' · '+pretty(t),`<div class="amount">${dur(a.total)}</div><small>${d?esc(dev(d).name):'All devices'}</small>${breakdown(a)}${d?'':devices(k).map(v=>`<div class="line"><button onclick="detail('${id}','${v.id}','${t}')">${esc(v.name)}</button>${dur(totals(k,[t],[v.id]).total)}</div>`).join('')}${t<key()&&S.allowPast===true?`<div class="backNotice">Backdate an adjustment for ${pretty(t)}</div>`:''}${buttons(id,d,t)}<div class="section">${balance(S,id)&&(t>=key()||S.allowPast===true)?btn(balance(S,id)>0?'Assign extra time':'Assign deficit',`allocate('${id}','','${d}','${t}')`,'primary'):''} ${btn('Manage pool',`managePool('${id}','pool','${d}','${t}')`)}</div>${S.entries.filter(e=>e.kid===id&&e.parts.some(x=>x.date===t&&(!d||x.device===d))).map(e=>dayAdjustment(e,d,t)).join('')}`,'day')
 }
 const tabs=()=>`<div class="actions section">${btn('Everyone',"filter='';render()",filter?'':'primary')}${S.kids.map(k=>btn(esc(k.name),`filter='${k.id}';render()`,filter===k.id?'primary':'')).join('')}</div>`;
 function recurringWeek(k,d){
@@ -1304,7 +1324,18 @@ function recurringTotals(k,d){
  const annual=sum(Array.from({length:12},(_,i)=>total(monthDates(year+'-'+String(i+1).padStart(2,'0')+'-01'))));
  return [dur(daily(t))+' today',dur(total(week))+' / week',dur(total(monthDates(t)))+' / month',dur(annual)+' / year']
 }
-let chartOpen=false,chartMode='all',chartFrom='',chartTo='';
+let chartView='bar',chartOpen=false,chartMode='all',chartFrom='',chartTo='';
+function activityPie(values,categories,colors){
+ const total=sum(values);
+ let start=0;
+ const slices=total&&values.map((n,i)=>{
+  const end=start+n;
+  const segment=colors[i]+' '+100*start/total+'% '+100*end/total+'%';
+  start=end;return segment
+ });
+ const graphic=total?`<div class="activityPie" aria-hidden="true" style="background:conic-gradient(${slices.join(',')})"></div>`:'<div class="activityPie">No activity</div>';
+ return graphic+values.map((n,i)=>`<div class="barLabel"><span class="pieName"><i style="background:${colors[i]}"></i>${categories[i]}</span><b>${dur(n)}${total?' · '+(100*n/total).toLocaleString('en-US',{maximumFractionDigits:1})+'%':''}</b></div>`).join('')
+}
 function activityBars(){
  if(chartMode==='range'&&(!chartFrom||!chartTo||chartFrom>chartTo))return '<p>Choose a start date on or before the end date.</p>';
  const rows=new Map(S.kids.filter(k=>!filter||k.id===filter).map(k=>[k.id,[0,0,0]]));
@@ -1316,20 +1347,25 @@ function activityBars(){
  }
  const peak=Math.max(1,...[...rows.values()].flat());
  const categories=['Rewards','Penalties','Recurring playtime transfers'],colors=['#259963','#d85a5a','#4187dc'];
- return '<div class="barGrid">'+[...rows].map(([id,values])=>`<section class="barGroup"><div class="row">${avatar(kid(id))}<strong>${esc(kid(id).name)}</strong></div>${values.map((n,i)=>`<div class="barLabel"><span>${categories[i]}</span><b>${dur(n)}</b></div><div class="track" aria-hidden="true"><i style="width:${100*n/peak}%;background:${colors[i]}"></i></div>`).join('')}</section>`).join('')+'</div>'
+ return '<div class="barGrid">'+[...rows].map(([id,values])=>`<section class="barGroup"><div class="row">${avatar(kid(id))}<strong>${esc(kid(id).name)}</strong></div>${chartView==="pie"?activityPie(values,categories,colors):values.map((n,i)=>`<div class="barLabel"><span>${categories[i]}</span><b>${dur(n)}</b></div><div class="track" aria-hidden="true"><i style="width:${100*n/peak}%;background:${colors[i]}"></i></div>`).join('')}</section>`).join('')+'</div>'
 }
 function changeChart(){
+ chartView=$('chartView').value;
+ $('chartNote').textContent=chartNote();
  chartMode=$('chartMode').value;
  chartFrom=$('chartFrom').value;chartTo=$('chartTo').value;
  $('chartRange').hidden=chartMode!=='range';
  $('chartBars').innerHTML=activityBars()
 }
+function chartNote(){
+ return chartView==='pie'?'Each pie shows the share of each activity in the child’s total minutes.':'All bars use the same scale.'
+}
 function activityChart(){
  return `<details class="panel" id="activity" ${chartOpen?'open':''} ontoggle="if(this.isConnected)chartOpen=this.open">
  <summary>Pool activity</summary>
- <div class="chartTools"><select aria-label="Activity period" id="chartMode" onchange="changeChart()"><option value="all">All time</option><option value="range" ${chartMode==='range'?'selected':''}>Date range</option></select></div>
+ <div class="chartTools"><select aria-label="Chart view" id="chartView" onchange="changeChart()"><option value="bar">Bar</option><option value="pie" ${chartView==='pie'?'selected':''}>Pie</option></select><select aria-label="Activity period"  id="chartMode" onchange="changeChart()"><option value="all">All time</option><option value="range" ${chartMode==='range'?'selected':''}>Date range</option></select></div>
  <div id="chartRange" ${chartMode==='range'?'':'hidden'}><div class="chartTools"><label>From<input id="chartFrom" type="date" value="${chartFrom||key().slice(0,7)+'-01'}" onchange="changeChart()"></label><label>Through<input id="chartTo" type="date" value="${chartTo||key()}" onchange="changeChart()"></label></div></div>
- <small>Time by date recorded, including both dates. Assignments from the pool are excluded. All bars use the same scale.</small>
+ <small>Time by date recorded, including both dates. Assignments from the pool are excluded. <span id="chartNote">${chartNote()}</span></small>
  <div id="chartBars" aria-live="polite">${activityBars()}</div></details>`
 }
 function pools(){
