@@ -984,6 +984,7 @@ async function finish(ctx,plan,tag){
   if(!same(file.value,plan.pending[r]))await put(ctx,r,plan.pending[r],file.tag)
  }
  const head=await readPart(ctx,'planner');
+ if(head.value.revision===plan.revision&&!head.value.pending)return meta(ctx.ids.planner);
  if(!same(head.value,plan))throw Object.assign(Error('Drive changed.'),{retry:true});
  const {pending,...done}=plan;
  return put(ctx,'planner',done,head.tag||tag)
@@ -1001,7 +1002,7 @@ async function snapshot(ctx){
    combine(repaired);
    await finish(ctx,plan,head.tag);continue
   }
-  return {revision:plan.revision,data:combine(docs),version:files.planner.version,tag:head.tag}
+  return {clocks:plan.clocks||{},revision:plan.revision,data:combine(docs),version:files.planner.version,tag:head.tag}
  }
  throw Error('Drive is busy. Try again shortly.')
 }
@@ -1105,28 +1106,50 @@ async function request(url,options={}){
 // Reapply only this dialog's changes to the newest file. Stable IDs keep
 // additions, removals and edits independent of Drive's revision counter.
 const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
-function applyEdit(before,after,current,replace){
- if(replace)return structuredClone(after);
+function applyEdit(before,after,current,replace,clocks,at){
+ // Record only changed fields so a slow upload cannot replace a later edit.
+ function claim(key){
+  if(at<Math.max(clocks.reset||0,clocks[key]||0))return false;
+  clocks[key]=at;return true
+ }
+ if(replace){
+  if(Object.values(clocks).some(t=>t>at))return current;
+  for(const key of Object.keys(clocks))delete clocks[key];
+  clocks.reset=at;return structuredClone(after)
+ }
+ if(at<(clocks.reset||0))return current;
  const out=structuredClone(current);
- for(const field of ['theme','view','poolView'])if(!same(before[field],after[field]))out[field]=after[field];
- if(after.allowPast!==before.allowPast)out.allowPast=after.allowPast===true;
+ for(const field of ['theme','view','allowPast'])if(!same(before[field],after[field])&&claim(field))out[field]=after[field];
+ for(const field of Object.keys(after.poolView||{})){
+  if(!same(before.poolView?.[field],after.poolView[field])&&claim('pool.'+field))(out.poolView??={})[field]=after.poolView[field]
+ }
  for(const name of ['kids','devices','factors','entries']){
   const old=new Map(before[name].map(x=>[x.id,x]));
   const edits=new Map(after[name].map(x=>[x.id,x]));
   const rows=new Map(out[name].map(x=>[x.id,x]));
-  for(const id of old.keys())if(!edits.has(id))rows.delete(id);
+  for(const id of old.keys())if(!edits.has(id)){
+   const prefix=name+'.'+id+'.';
+   if(!Object.keys(clocks).some(k=>k.startsWith(prefix)&&clocks[k]>at)&&claim(prefix+'removed'))rows.delete(id)
+  }
   for(const [id,x] of edits){
    const base=old.get(id),row=rows.get(id);
    if(same(x,base))continue;
-   if(!base||!row||name==='entries'){rows.set(id,structuredClone(x));continue}
+   const prefix=name+'.'+id+'.';
+   if(at<(clocks[prefix+'removed']||0))continue;
+   if(!base||!row||name==='entries'){
+    if(claim(prefix+'record'))rows.set(id,structuredClone(x));
+    continue
+   }
    for(const field of Object.keys(x)){
     if(same(base[field],x[field])||field==='periods'||field==='base')continue;
-    row[field]=structuredClone(x[field])
+    if(claim(prefix+field))row[field]=structuredClone(x[field])
    }
    if(name!=='kids')continue;
-   for(const d of Object.keys(base.base))if(!(d in x.base)){delete row.base[d];delete row.periods[d]}
+   for(const d of Object.keys(base.base))if(!(d in x.base)&&claim(prefix+"schedule."+d)){delete row.base[d];delete row.periods[d]}
    for(const d of Object.keys(x.base)){
     if(same(base.base[d],x.base[d])&&same(base.periods[d],x.periods[d]))continue;
+    const scheduleKey=prefix+'schedule.'+d;
+    if(!claim(scheduleKey))continue;
     const periods=structuredClone(x.periods[d]), last=periods.at(-1);
     if(last&&row.base[d]&&base.base[d]){
      // Concurrent edits to distinct weekdays can coexist.
@@ -1150,19 +1173,19 @@ function applyEdit(before,after,current,replace){
 }
 // Keep edits visible immediately. Only one writer may publish a batch at a time.
 const saveQueue=[];
-let dirtyPrefs=false,prefTimer;
+let dirtyPrefs=false,prefTimer,prefTime;
 function queuePrefs(){
  if(!linked)return;
- showStatus('Saving…');dirtyPrefs=true;clearTimeout(prefTimer);
+ showStatus('Saving…');dirtyPrefs=true;prefTime=Date.now();clearTimeout(prefTimer);
  prefTimer=setTimeout(flushPrefs,450)
 }
 function flushPrefs(){
  if(dirtyPrefs&&linked)writeDrive(structuredClone(S),'',false,true)
 }
 function writeDrive(next,msg,replace,prefsOnly=false){
- clearTimeout(prefTimer);dirtyPrefs=false;
+ clearTimeout(prefTimer);dirtyPrefs=false;if($('toast').textContent==='Saved to Google Drive')$('toast').hidden=true;
  next.poolView=preferences();next.view=view;
- if(!same(S,next)||replace)saveQueue.push({before:S,after:next,replace});
+ if(!same(S,next)||replace)saveQueue.push({before:S,after:next,replace,at:prefsOnly?prefTime:Date.now()});
  S=next;
  if(!prefsOnly){
   $('modal').close();chooseTheme(S.theme);render()
@@ -1176,10 +1199,11 @@ async function publishBatch(ctx,batch){
   try{
     const remote=await snapshot(ctx);
     if(remote.revision===revision)return remote;
+    const clocks={...remote.clocks};
     let data=remote.data;
     // Preserve distinct actions and validate dependent edits in their original order.
     for(const edit of batch){
-     const updated=applyEdit(edit.before,edit.after,data,edit.replace);
+     const updated=applyEdit(edit.before,edit.after,data,edit.replace,clocks,edit.at);
      guardChanges(data,updated);data=updated
     }
     const docs=splitFiles(data),prior=splitFiles(remote.data);
@@ -1190,15 +1214,17 @@ async function publishBatch(ctx,batch){
     }
     let version=remote.version;
     const multi=Object.keys(pending).length>0;
-    if(multi||!same(docs.planner,prior.planner)){
-     const plan={...docs.planner,files,revision};
+    if(multi||!same(docs.planner,prior.planner)||!same(clocks,remote.clocks)){
+     const plan={...docs.planner,files,revision,clocks};
      if(multi)plan.pending=pending;
      if((await meta(ctx.ids.planner)).version!==remote.version)continue;
      let result=await put(ctx,'planner',plan,remote.tag);
      if(multi)result=await finish(ctx,plan);
      version=result.version
     }
-    return {data,version}
+    const confirmed=await readPart(ctx,'planner');
+    if(confirmed.value.revision!==(version===remote.version?remote.revision:revision))continue;
+    return {data,version,wrote:version!==remote.version}
   }catch(e){
    if(attempt===3||!(e.retry||e.name==='TimeoutError'||e.name==='TypeError'))throw e;
    await new Promise(resolve=>setTimeout(resolve,500*2**attempt))
@@ -1209,6 +1235,7 @@ async function publishBatch(ctx,batch){
 async function drainSaves(){
  if(writing||!linked)return;
  const ctx=linked,user=me.permissionId;
+ let wrote=false;
  writing=true;
  try{
   while(saveQueue.length&&ctx===linked){
@@ -1216,7 +1243,7 @@ async function drainSaves(){
    const batch=saveQueue.slice();
    const result=await locked(user,()=>publishBatch(ctx,batch));
    if(ctx!==linked)return;
-   saveQueue.splice(0,batch.length);
+   wrote ||= result.wrote!==false;saveQueue.splice(0,batch.length);
    ctx.version=result.version;
    if(!saveQueue.length){
     const changed=!same(S,result.data);
@@ -1224,7 +1251,8 @@ async function drainSaves(){
     if(changed&&!dirtyPrefs&&!$('modal').open)useState(S)
    }
   }
-  showStatus(dirtyPrefs?'Saving…':'Drive synced')
+  showStatus(dirtyPrefs?'Saving…':'Drive synced');
+  if(wrote&&!dirtyPrefs)toast('Saved to Google Drive')
  }catch(e){
   if(ctx===linked){
    showStatus('Save unconfirmed ');
