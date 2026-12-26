@@ -292,6 +292,24 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .durationField.typing input{padding-right:28px}
 .durationField.typing:after{content:"min";pointer-events:none;position:absolute;right:72px;font-size:12px;color:var(--muted)}
 @media(max-width:380px){.durationField{grid-template-columns:47px minmax(0,1fr) 47px;gap:3px}.durationField.typing:after{right:54px}}
+.balanceHero{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 12px;background:#156448;color:white;padding:15px 17px;border-radius:14px;position:sticky;top:0;z-index:2;box-shadow:0 3px 10px #0001}
+.balanceHero.loss{background:#923d46}
+.balanceHero span{font-weight:600;font-size:13px;opacity:.92}
+.balanceHero strong{display:block;font-size:32px;line-height:1.2;letter-spacing:-1px;margin-top:3px;font-variant-numeric:tabular-nums}
+.balanceHero .used{text-align:right}
+.balanceHero .used b{display:block;font-size:15px;margin-top:4px}
+.poolTrack{grid-column:1/-1;background:#ffffff40;height:5px;border-radius:8px;overflow:hidden}
+#poolFill{height:100%;background:white;border-radius:8px}
+#deviceList{margin:8px 0}
+.deviceStep{display:grid;grid-template-columns:minmax(0,1fr) 55px 74px 55px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0;gap:3px}
+.deviceStep button{background:var(--bg);border:1px solid var(--line);color:var(--green);height:42px;font-size:14px}
+.deviceStep button:disabled{opacity:.32;cursor:default;filter:none}
+.deviceStep output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+#pickTitle{width:auto;font-size:16px;min-height:40px}
+#pickTitle:after{content:' ▾';color:var(--green)}
+#jumpPanel{display:grid;grid-template-columns:1fr 88px auto;align-items:center;gap:6px;margin-bottom:12px}
+#jumpPanel>*{margin:0;min-width:0}
+@media(max-width:390px){.deviceStep{grid-template-columns:minmax(0,1fr) 46px 61px 46px;font-size:13px}.balanceHero{padding:12px}.balanceHero strong{font-size:27px}.balanceHero .used b{font-size:13px}}
 </style><script>
 function chooseTheme(mode){
  document.documentElement.dataset.theme=mode;
@@ -443,30 +461,75 @@ function allocate(id,editId='',device='',date=''){
  if(!n||old&&(old.type==='Reward')!==(n>0))return modal('Balance changed','<p>Undo this assignment before redistributing the current balance.</p>'+btn('Undo assignment',`removeRecord('entries','${editId}')`,'red save'));
  const reward=n>0,cap=Math.abs(n),label=reward?'Assign extra time':'Apply deficit';
  const datesChosen=new Set(old?old.splitRequest?.dates||old.parts.map(p=>p.date):date?[date]:[]);
- const linkedDevices=new Set(old?old.splitRequest?.devices||old.parts.map(p=>p.device):device?[device]:ds.length===1?[ds[0].id]:[]);
- let month=([...datesChosen].sort()[0]||key()).slice(0,7)+'-01',parts=[],changed=false;
- let requestInfo;
- const original=Math.min(cap,old?.splitRequest?.minutes|| (old?amountOf(old):cap));
- const splitMenu=(axis,unit)=>`<label hidden id="by${axis}">Across ${unit}s<select id="split${axis}"><option value="split">Split evenly</option><option value="each">Full time per ${unit}</option></select></label>`;
- form(label,`<div class="note between"><b>${esc(k.name)} · Pool</b><b class="${reward?'pos':'neg'}">${signedTime(n)}</b></div>
- <label>Devices</label><div class="pickDevices">${ds.map(d=>`<label class="choice"><input type="checkbox" value="${d.id}" ${linkedDevices.has(d.id)?'checked':''}>${esc(d.name)}</label>`).join('')}</div>
- <div class="between pickHead"><button type="button" aria-label="Previous month" id="prevPick">‹</button><b id="pickTitle"></b><button type="button" aria-label="Next month" id="nextPick">›</button></div>
+ const amounts=ds.map(d=>old?sum(old.parts.filter(p=>p.device===d.id).map(p=>p.min)):0);
+ let month=([...datesChosen].sort()[0]||key()).slice(0,7)+'-01',parts=[],changed=false,notice='';
+ const sign=reward?1:-1;
+ form(label,`<section class="balanceHero ${reward?'gain':'loss'}">
+ <div><span>${esc(k.name)} · ${reward?'Extra time left':'Deficit left'}</span><strong id="balanceLeft" aria-live="polite"></strong></div>
+ <div class="used"><span>Assigned</span><b id="usedTime"></b></div>
+ <div class="poolTrack"><div id="poolFill"></div></div></section>
+ <div id="deviceList">${ds.map((d,i)=>`<div class="deviceStep">
+ <strong>${esc(d.name)}</strong>
+ <button type="button" id="less${i}" aria-label="Decrease ${esc(d.name)}" data-index="${i}" data-dir="-1">−5m</button>
+ <output id="take${i}" aria-label="${esc(d.name)} duration">0m</output>
+ <button type="button" id="more${i}" aria-label="Increase ${esc(d.name)}" data-index="${i}" data-dir="1">+5m</button></div>`).join('')}</div>
+ <div class="between pickHead"><button type="button" aria-label="Previous month" id="prevPick">‹</button><button id="pickTitle" type="button" aria-expanded="false" aria-controls="jumpPanel"></button><button type="button" aria-label="Next month" id="nextPick">›</button></div>
+ <div id="jumpPanel" hidden><select id="jumpMonth" aria-label="Month">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${new Date(2020,i,1).toLocaleDateString('en-US',{month:'long'})}</option>`).join('')}</select>
+ <input type="number" aria-label="Year" id="jumpYear" inputmode="numeric" min="1000" max="9999"><button type="button" class="btn soft" id="jumpGo">Go</button></div>
  <div id="pickGrid"></div><div class="between"><small id="pickCount"></small>${btn('Clear dates','','link clearDates')}</div>
- <div class="backNotice" id="backWarning" hidden></div><div id="splitOptions">${splitMenu('D','device')}${splitMenu('T','date')}</div>
- <label id="amountLabel"></label>${timeField('amount',original,'Total',cap)}
+ <div class="backNotice" id="backWarning" hidden></div>
  <div id="planTotal" role="status"></div><details id="review"><summary>Preview</summary><div id="planRows"></div></details>
  <label>Remarks (optional)<input id="assignmentNote" maxlength="180" value="${esc(old?.note||'')}"></label>`,async()=>{
   if(!preview())return;
-  const e={...old,id:editId||uid(),kid:id,type:reward?'Reward':'Penalty',assignment:true,parts,original:sum(parts.map(p=>p.min)),factor:old?.factor||(reward?'Extra time':'Pool penalty'),note:$('assignmentNote').value.trim(),stamp:old?.stamp||key(),modeD:$('splitD').value,modeT:$('splitT').value,splitRequest:requestInfo,initials:''};
+  const e={...old,id:editId||uid(),kid:id,type:reward?'Reward':'Penalty',assignment:true,parts,original:sum(parts.map(p=>p.min)),factor:old?.factor||(reward?'Extra time':'Pool penalty'),note:$('assignmentNote').value.trim(),stamp:old?.stamp||key(),modeD:'split',modeT:'split',splitRequest:{dates:[...datesChosen].sort()},initials:''};
   await commit(s=>{if(old)s.entries[s.entries.findIndex(x=>x.id===editId)]=e;else s.entries.push(e)},'Calendar updated')
  },label);
  const save=$('form').querySelector('.save');
-
- if(old?.splitRequest){
-  $('splitD').value=old.modeD;$('splitT').value=old.modeT;
-  
+ let slots=[];
+ function jump(open){
+  $('jumpPanel').hidden=!open;$('pickTitle').setAttribute('aria-expanded',String(open));
+  $('jumpMonth').value=+month.slice(5,7);$('jumpYear').value=month.slice(0,4);
+  $('jumpYear').disabled=!open;
+ }
+ jump(false);
+ $('pickTitle').onclick=()=>jump($('jumpPanel').hidden);
+ $('jumpYear').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('jumpGo').click()}};
+ $('jumpGo').onclick=()=>{
+  const y=Number($('jumpYear').value);
+  if(!Number.isInteger(y)||y<1000||y>9999){$('jumpYear').focus();return}
+  const next=y+'-'+$('jumpMonth').value.padStart(2,'0')+'-01';
+  month=S.allowPast!==true&&next<key().slice(0,7)+'-01'?key().slice(0,7)+'-01':next;
+  jump(false);draw()
+ };
+ $('deviceList').onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const i=+b.dataset.index;
+  amounts[i]+=Number(b.dataset.change);changed=true;notice='';preview()
+ };
+ function buildSlots(){
+  const dates=[...datesChosen].sort();
+  slots=ds.map((d,i)=>{
+   const days=[];
+   function add(t){
+    const limit=reward?10139:Math.max(0,Math.min(10139,available(S,id,d.id,t,editId)));
+    if(limit)days.push({date:t,device:d.id,limit})
+   }
+   dates.forEach(add);
+   const roll=!reward&&dates.length===1&&dates[0]>=key();
+   if(roll){
+    let capacity=sum(days.map(p=>p.limit));
+    for(let j=1;j<=365&&capacity<cap;j++){
+     const t=shift(dates[0],j);if(!isDate(t))break;
+     const prev=days.length;add(t);if(days.length>prev)capacity+=days.at(-1).limit
+    }
+   }
+   const max=dates.length?sum(days.map(p=>p.limit)):cap;
+   if(changed&&amounts[i]>max){amounts[i]=max;notice='Amounts adjusted to fit the selected dates.'}
+   return {days,max,roll}
+  })
  }
  function draw(){
+  jump(false);buildSlots();
   const ts=monthDates(month);
   $('pickTitle').textContent=dt(month).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   $('pickGrid').innerHTML=days.map(d=>'<small>'+d+'</small>').join('')+ts.map((t,i)=>`<button type="button" style="${i?'':'grid-column:'+(weekday(t)+1)}" data-date="${t}" class="${t<key()?'prior':''}" aria-label="${pretty(t)}" aria-pressed="${datesChosen.has(t)}" ${t<key()&&S.allowPast!==true?'disabled':''}>${i+1}</button>`).join('');
@@ -477,75 +540,56 @@ function allocate(id,editId='',device='',date=''){
  }
  $('prevPick').onclick=()=>{month=shift(month,-1).slice(0,7)+'-01';draw()};
  $('nextPick').onclick=()=>{month=shift(month,32).slice(0,7)+'-01';draw()};
- $('form').querySelector('.clearDates').onclick=()=>{datesChosen.clear();changed=true;draw()};
+ $('form').querySelector('.clearDates').onclick=()=>{datesChosen.clear();changed=true;notice='';draw()};
  $('pickGrid').onclick=e=>{
   const t=e.target.dataset.date;if(!t)return;
   datesChosen.has(t)?datesChosen.delete(t):datesChosen.add(t);
-  changed=true;draw();$('pickGrid').querySelector('[data-date="'+t+'"]').focus({preventScroll:true})
+  changed=true;notice='';draw();$('pickGrid').querySelector('[data-date="'+t+'"]').focus({preventScroll:true})
  };
- $('form').oninput=e=>{if(e.target.id!=='assignmentNote'){changed=true;preview()}};
  function preview(){
-  const dates=[...datesChosen].sort(),devices=[...$('form').querySelectorAll('.pickDevices input:checked')].map(x=>x.value);
+  const dates=[...datesChosen].sort(),used=sum(amounts),left=cap-used;
+  $('balanceLeft').textContent=signedTime(sign*left);
+  $('usedTime').textContent=dur(used)+' / '+dur(cap);
+  $('poolFill').style.width=Math.max(0,100*left/cap)+'%';
+  const past=dates.filter(t=>t<key()),locked=past.length&&S.allowPast!==true;
+  $('backWarning').hidden=!past.length;
+  $('backWarning').textContent=locked?'Enable backdating in Settings to edit past dates.':'Backdating · '+past.map(pretty).join(', ');
+  amounts.forEach((v,i)=>{
+   const minus=Math.min(5,v),plus=Math.max(0,Math.min(5,left,slots[i].max-v));
+   $('take'+i).textContent=dur(v);
+   for(const [key,delta] of [['less',-minus],['more',plus]]){
+    const b=$(key+i);b.disabled=!delta||!!locked;b.dataset.change=delta;
+    b.textContent=(key==='less'?'−':'+')+(Math.abs(delta)||5)+'m';
+    b.setAttribute('aria-label',(key==='less'?'Decrease ':'Increase ')+ds[i].name+' by '+(Math.abs(delta)||5)+' minutes')
+   }
+  });
   save.disabled=true;save.textContent=old?'Save changes':label;
   $('review').hidden=true;
-  const pastDates=dates.filter(t=>t<key());
-  $('backWarning').hidden=!pastDates.length;
-  $('backWarning').textContent='Backdating · '+(pastDates.length===1?pretty(pastDates[0]):pastDates.length+' past dates')+'. This changes the calendar and the pool balance.';
-  const hint=text=>{$('planTotal').textContent=text;return false};
-  $('byD').hidden=devices.length<2;$('byT').hidden=dates.length<2;
-  if(devices.length<2)$('splitD').value='split';
-  if(dates.length<2)$('splitT').value='split';
-  const perD=$('splitD').value==='each',perT=$('splitT').value==='each';
-  const copies=(perD?devices.length:1)*(perT?dates.length:1);
-  const limit=Math.floor(cap/copies),field=$('amount');
-  field.dataset.limit=limit;field.setAttribute('aria-valuemax',limit);
-  if(readTime('amount')>limit)setTime('amount',limit);
-  const amount=readTime('amount');
-  $('amountLabel').textContent=perD&&perT?'Time per device on each date':perD?'Time per device':perT?'Time per date':reward?'Total to add':'Total to deduct';
-  if(!devices.length||!dates.length)return hint('Choose devices and dates.');
-  if(!limit)return hint('Choose Split evenly. There is less than one minute per selection.');
-  const unchanged=old&&!changed;
-  if(S.allowPast!==true&&pastDates.length&&!unchanged)return hint('Enable backdating in Settings to change past dates.');
-  const requested=unchanged?amountOf(old):amount*copies;
-  if(!Number.isSafeInteger(amount)||amount<1||!$('amount').validity.valid)return hint('Enter a valid duration up to '+dur(cap)+'.');
-  if(requested>cap)return hint('That takes '+dur(requested)+'. The pool has '+dur(cap)+'. Reduce the time or split evenly.');
-  requestInfo=unchanged?old.splitRequest:{dates,devices,minutes:amount,carry:!reward&&dates.length===1&&dates[0]>=key()};
-  let left=requested;
+  const hint=text=>{$('planTotal').textContent=[notice,text].filter(Boolean).join(' ');return false};
+  if(!dates.length)return hint('Choose one or more dates.');
+  if(locked&&changed)return hint('Choose current or future dates.');
+  if(!used)return hint(slots.some(x=>x.max)?'Use +5m to assign time to a device.':'No time available. Choose another date.');
+  if(left<0)return hint('Reduce the assigned time to fit the pool.');
   parts=[];
-  function distribute(ts,targets,budget){
-   let left=budget;
-   let open=[];
-   for(const date of ts)for(const device of targets){
-    const limit=reward?10139:Math.min(10139,Math.max(0,available(S,id,device,date,editId)));
-    if(limit)open.push({device,date,limit,min:0})
-   }
-   const all=open;
-   while(left&&open.length){
-    const share=Math.floor(left/open.length),extra=left%open.length;
-    open.forEach((p,i)=>{const m=Math.min(share+(i<extra?1:0),p.limit-p.min);p.min+=m;left-=m});
+  if(old&&!changed)parts=structuredClone(old.parts);
+  else slots.forEach(({days,roll},i)=>{
+   let pending=amounts[i];if(!pending)return;
+   const rows=days.map(p=>({...p,min:0}));let open=rows;
+   while(pending&&open.length){
+    const share=Math.floor(pending/open.length),extra=pending%open.length;
+    open.forEach((p,j)=>{
+     const m=Math.min(p.limit-p.min,roll?pending:share+(j<extra?1:0));
+     p.min+=m;pending-=m
+    });
     open=open.filter(p=>p.min<p.limit)
    }
-   for(const {device,date,min} of all)if(min)parts.push({device,date,min})
-   return left
-  }
-  if(unchanged){parts=structuredClone(old.parts);left=0}
-  else{
-   left=0;
-   for(const targets of (perD?devices.map(d=>[d]):[devices])){
-    let pending=0;
-    for(const group of (perT?dates.map(t=>[t]):[dates]))pending+=distribute(group,targets,amount);
-    if(requestInfo.carry)for(let i=1;i<=365&&pending;i++){
-     const t=shift(dates.at(-1),i);if(!isDate(t))break;
-     if(t>=key()||S.allowPast===true)pending=distribute([t],targets,pending)
-    }
-    left+=pending
-   }
-   parts.sort((a,b)=>a.date.localeCompare(b.date))
-  }
-  if(!parts.length)return hint('No time available. Select another device or date. The deficit stays in the pool.');
-  const total=requested-left,end=parts.at(-1).date,count=new Set(parts.map(p=>p.date)).size;
-  const spill=end>dates.at(-1);
-  $('planTotal').textContent=(spill?'Continues through '+pretty(end)+'. ':'')+(left?'Only '+dur(total)+' fits. ':'')+'Pool after assignment · '+signedTime(reward?cap-total:total-cap);
+   for(const {device,date,min} of rows)if(min)parts.push({device,date,min})
+  });
+  parts.sort((a,b)=>a.date.localeCompare(b.date));
+  const total=sum(parts.map(p=>p.min));
+  if(total!==used)return hint('Choose dates with enough available time.');
+  const end=parts.at(-1).date,count=new Set(parts.map(p=>p.date)).size;
+  hint(end>dates.at(-1)?'Continues through '+pretty(end)+'.':dates.length>1?(reward?'Each device’s total is split evenly across selected dates.':'Split across selected dates, up to each day’s allowance.'):'');
   $('review').hidden=false;
   $('review').querySelector('summary').textContent='Preview · '+count+(count===1?' day':' days')+' · '+dur(total);
   $('planRows').innerHTML=parts.map(p=>{
@@ -1022,7 +1066,7 @@ ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0};v[e.type==='Reward'?'r':'p']+=x.min;if(e.assignment&&e.note?.trim())(v.notes??=new Set()).add(e.note.trim());ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.10 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.11 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
 if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
