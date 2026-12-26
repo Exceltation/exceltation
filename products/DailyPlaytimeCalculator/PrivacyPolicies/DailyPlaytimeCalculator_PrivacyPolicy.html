@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Privacy Policy - Daily Playtime Calculator</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #333;
+      max-width: 600px;
+      margin: 4rem auto;
+      padding: 0 1.5rem;
+      line-height: 1.6;
+    }
+    a {
+      color: #0b57d0;
+    }
+    .error {
+      color: #b3261e;
+    }
+  </style>
+  <script>
+    (async function () {
+      const owner = "Exceltation";
+      const repo = "exceltation";
+      const folderPath = "products/DailyPlaytimeCalculator/PrivacyPolicies";
+      const currentFile = decodeURIComponent(window.location.pathname.split("/").pop() || "").toLowerCase();
+
+      try {
+        const contentsRes = await fetch(
+          `https://api.github.com/repos/${owner}/${repo}/contents/${folderPath}`,
+          {
+            cache: "no-store",
+            headers: {
+              "Accept": "application/vnd.github+json"
+            }
+          }
+        );
+        if (!contentsRes.ok) throw new Error("Failed to list files: " + contentsRes.status);
+
+        const items = await contentsRes.json();
+        const candidateFiles = items.filter(item => {
+          if (item.type !== "file") return false;
+          const lower = item.name.toLowerCase();
+          return (
+            lower.endsWith(".html") &&
+            lower !== currentFile &&
+            lower !== "privacypolicy.html" &&
+            lower !== "dailyplaytimecalculator_privacypolicy.html" &&
+            lower !== "index.html"
+          );
+        });
+
+        if (candidateFiles.length === 0) {
+          document.getElementById("status").innerHTML =
+            '<span class="error">No privacy policy files were found in this folder.</span>';
+          return;
+        }
+
+        const filesWithDates = await Promise.all(
+          candidateFiles.map(async (file) => {
+            const commitRes = await fetch(
+              `https://api.github.com/repos/${owner}/${repo}/commits?path=${encodeURIComponent(file.path)}&per_page=1`,
+              {
+                cache: "no-store",
+                headers: {
+                  "Accept": "application/vnd.github+json"
+                }
+              }
+            );
+            if (!commitRes.ok) return { name: file.name, date: 0 };
+            const commits = await commitRes.json();
+            const commitDate = commits[0]?.commit?.committer?.date || commits[0]?.commit?.author?.date;
+            return {
+              name: file.name,
+              date: commitDate ? new Date(commitDate).getTime() : 0
+            };
+          })
+        );
+
+        filesWithDates.sort((a, b) => b.date - a.date);
+        window.location.replace(filesWithDates[0].name);
+      } catch (err) {
+        document.getElementById("status").innerHTML =
+          '<span class="error">Unable to load the latest privacy policy automatically.</span> ' +
+          'Please visit the <a href="https://github.com/Exceltation/exceltation/tree/main/products/DailyPlaytimeCalculator/PrivacyPolicies">repository folder</a> to view the latest file.';
+      }
+    })();
+  </script>
+</head>
+<body>
+  <p id="status">Loading the latest Privacy Policy for Daily Playtime Calculator...</p>
+</body>
+</html>
