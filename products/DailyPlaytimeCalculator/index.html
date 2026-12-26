@@ -310,6 +310,22 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #jumpPanel{display:grid;grid-template-columns:1fr 88px auto;align-items:center;gap:6px;margin-bottom:12px}
 #jumpPanel>*{margin:0;min-width:0}
 @media(max-width:390px){.deviceStep{grid-template-columns:minmax(0,1fr) 46px 61px 46px;font-size:13px}.balanceHero{padding:12px}.balanceHero strong{font-size:27px}.balanceHero .used b{font-size:13px}}
+.poolActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.poolActions .blueBtn{grid-column:1/-1;background:#e2efff;color:#1659a6}
+.blueTime{color:#1559a6!important}
+.calendar .movedCell{background:#e2efff!important}
+[data-theme=dark] .blueTime{color:#9dceff!important}
+[data-theme=dark] .calendar .movedCell,[data-theme=dark] .poolActions .blueBtn{background:#203b58!important;color:#a6d3ff}
+.transferHero,dialog .btn.primary.moveSave{background:#205fa9;color:white}
+.transferHero{margin-bottom:12px}
+#moveDevices label{margin:0;padding:9px 2px;cursor:pointer;min-height:42px}
+#moveDevices input{width:19px;height:19px;accent-color:#205fa9}
+#moveDevices span{flex:1}
+#moveDevices b{white-space:nowrap}
+#moveReview summary{cursor:pointer;font-weight:600}
+#moveHint:empty{display:none}
+.daytable{min-width:650px}
+.calendar .past .delta span.blueTime{color:#1559a6!important} [data-theme=dark] .calendar .past .delta span.blueTime{color:#9dceff!important}
 </style><script>
 function chooseTheme(mode){
  document.documentElement.dataset.theme=mode;
@@ -394,14 +410,14 @@ function poolCards(){
 }
 function managePool(id,view='pool',d='',t=''){
  const k=kid(id),n=balance(S,id);
- const items=S.entries.filter(e=>e.kid===id&&(view==='pool'?e.pool:!e.pool)).reverse();
+ const items=S.entries.filter(e=>e.kid===id&&(view==='pool'?e.pool||e.transfer:!e.pool&&!e.transfer)).reverse();
  modal(k.name+' · Playtime pool',`${t?btn('‹ Back to '+pretty(t),`detail('${id}','${d}','${t}')`,'link backToDate'):''}<div class="note"><div class="between"><b>${poolLabel(n)}</b><b>${signedTime(n)}</b></div>Rewards and penalties offset each other. The balance shows what still needs to be assigned.</div>
  ${n?btn(n>0?'Assign extra time':'Apply deficit',`allocate('${id}')`,'primary save'):''}
  <div class="section">${buttons(id)}</div>
  <div class="switches method">${['pool','calendar'].map((v,i)=>`<button aria-pressed="${v===view}" onclick="managePool('${id}','${v}','${d}','${t}')">${i?'Assigned time':'Pool activity'}</button>`).join('')}</div>
- ${items.map(e=>`<article class="poolItem"><div class="between"><strong>${esc(e.factor)}</strong><b class="${e.type==='Reward'?'pos':'neg'}">${e.type==='Reward'?'+':'−'}${dur(amountOf(e))}</b></div>
+ ${items.map(e=>`<article class="poolItem"><div class="between"><strong>${esc(e.factor)}</strong><b class="${e.transfer?'blueTime':e.type==='Reward'?'pos':'neg'}">${e.transfer||e.type==='Reward'?'+':'−'}${dur(amountOf(e))}</b></div>
  <small>${e.pool?pretty(e.stamp):e.parts.map(p=>pretty(p.date)+' · '+esc(dev(p.device).name)+' · '+dur(p.min)).join('<br>')}</small>${remarks(e)}
- <div class="actions">${btn('Edit',e.assignment?`allocate('${id}','${e.id}')`:`adjust('${e.type}','','','','${e.id}')`,'soft')}${btn(e.assignment?'Undo assignment':'Remove',`removeRecord('entries','${e.id}')`,'red')}</div></article>`).join('')||'<p>No entries yet.</p>'}`)
+ <div class="actions">${e.transfer?'':btn('Edit',e.assignment?`allocate('${id}','${e.id}')`:`adjust('${e.type}','','','','${e.id}')`,'soft')}${btn(e.transfer?'Undo transfer':e.assignment?'Undo assignment':'Remove',`removeRecord('entries','${e.id}')`,'red')}</div></article>`).join('')||'<p>No entries yet.</p>'}`)
 }
 function available(s,id,d,t,omit=''){
  const k=s.kids.find(k=>k.id===id);
@@ -411,7 +427,12 @@ function available(s,id,d,t,omit=''){
  return n
 }
 function guardChanges(previous,next){
- for(const e of next.entries)if(e.assignment&&!same(previous.entries.find(v=>v.id===e.id),e)){
+ for(const e of next.entries)if(e.transfer&&!same(previous.entries.find(x=>x.id===e.id),e)){
+  const k=next.kids.find(x=>x.id===e.kid);
+  for(const p of e.parts)if(p.min>transferable(next,k,p.device,p.date,e.id)||p.date<key()&&next.allowPast!==true)
+   throw Error('The available recurring time changed. Check the selected dates again.')
+ }
+ for(const e of next.entries)if(e.assignment&&!e.transfer&&!same(previous.entries.find(v=>v.id===e.id),e)){
   const room=balance(previous,e.kid,e.id)*(e.type==='Reward'?1:-1);
   if(amountOf(e)>room)throw Error('This exceeds the unassigned balance. Choose a smaller amount.');
  }
@@ -455,6 +476,100 @@ function recoverDeficits(s){
  }
  s.entries=out;return check(s)
 }
+// A transfer moves minutes from calendar to pool in a single reversible record.
+function transferable(s,k,d,t,omit=''){
+ let remaining=allowance(k,d,t);
+ for(const e of s.entries)if(e.kid===k.id&&e.id!==omit&&e.type==='Penalty')
+  for(const p of e.parts)if(p.device===d&&p.date===t)remaining-=p.min;
+ return Math.max(0,remaining)
+}
+function moveRecurring(id){
+ const k=kid(id),ds=devices(k),datesChosen=new Set();
+ if(!ds.length)return modal('Link a device','<p>Add a device for '+esc(k.name)+' in Settings first.</p>'+btn('Settings',"$('modal').close();go('Settings')",'primary save'));
+ let month=key().slice(0,7)+'-01',parts=[];
+ form('Recurring playtime',`<section class="balanceHero transferHero"><div><span>${esc(k.name)} · Add to pool</span><strong id="moveAmount" aria-live="polite">+0m</strong></div><div class="used"><span>Pool after</span><b id="afterMove"></b></div></section>
+ <p>Move available recurring time from the selected dates once. The weekly schedule stays the same.</p>
+ <div id="moveDevices">${ds.map((d,i)=>`<label class="line"><input type="checkbox" value="${d.id}"><span>${esc(d.name)}</span><b id="room${i}"></b></label>`).join('')}</div>
+ <div class="between pickHead"><button type="button" aria-label="Previous month" id="prevPick">‹</button><button id="pickTitle" type="button" aria-expanded="false" aria-controls="jumpPanel"></button><button type="button" aria-label="Next month" id="nextPick">›</button></div>
+ <div id="jumpPanel" hidden><select id="jumpMonth" aria-label="Month">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${new Date(2020,i,1).toLocaleDateString('en-US',{month:'long'})}</option>`).join('')}</select>
+ <input type="number" aria-label="Year" id="jumpYear" inputmode="numeric" min="1000" max="9999"><button type="button" class="btn soft" id="jumpGo">Go</button></div>
+ <div id="pickGrid"></div><div class="between"><small id="pickCount"></small>${btn('Clear dates','','link clearDates')}</div>
+
+ <div class="backNotice" hidden id="pastMove"></div><p id="moveHint"></p>
+ <details id="moveReview"><summary>Review transfer</summary><div id="planRows"></div></details>
+ <label>Remarks (optional)<input id="moveNote" maxlength="180"></label>`,async()=>{
+  preview();if(!parts.length)return;
+  const total=sum(parts.map(p=>p.min));
+  const e={id:uid(),kid:id,type:'Penalty',factor:'Recurring playtime',assignment:true,transfer:true,original:total,parts,stamp:key(),initials:'',note:$('moveNote').value.trim(),modeD:'split',modeT:'split'};
+  await commit(s=>s.entries.push(e),dur(total)+' moved to the pool')
+ },'Add to pool');
+ const save=$('form').querySelector('.save');
+ save.classList.add('moveSave');
+ $('moveDevices').onchange=preview;
+ function preview(){
+  const dates=[...datesChosen].sort(),checked=[...$('moveDevices').querySelectorAll('input:checked')].map(el=>el.value);
+  parts=[];
+  let skipped=0;
+  ds.forEach((d,i)=>{
+   let amount=0;
+   for(const date of dates){
+    const min=transferable(S,k,d.id,date);
+    amount+=min;
+    if(checked.includes(d.id)){
+     if(min)parts.push({date,device:d.id,min});else skipped++
+    }
+   }
+   $('room'+i).textContent=dates.length?dur(amount):'—'
+  });
+  parts.sort((a,b)=>a.date.localeCompare(b.date));
+  const total=sum(parts.map(p=>p.min));
+  $('pickCount').textContent=dates.length?dates.length+(dates.length===1?' date':' dates')+' selected':'Select one or more dates';
+  $('moveAmount').textContent='+'+dur(total);
+  $('afterMove').textContent=signedTime(balance(S,id)+total);
+  $('pastMove').hidden=!dates.some(t=>t<key());
+  $('pastMove').textContent='Backdating · This transfer changes past allowances.';
+  $('moveHint').textContent=!dates.length?'Choose dates to see available time per device.':!checked.length?'Check the devices to take time from.':!total?'No recurring time left for this selection.':skipped?'Devices and dates with no available time are skipped.':'';
+  $('moveReview').hidden=!total;
+  $('planRows').innerHTML=parts.map(p=>`<div class="between planLine"><span>${pretty(p.date)} · ${esc(dev(p.device).name)}</span><b class="blueTime">−${dur(p.min)}</b></div>`).join('');
+  save.disabled=!total;save.textContent=total?'Add '+dur(total)+' to pool':'Add to pool'
+ }
+  function jump(open){
+  $('jumpPanel').hidden=!open;$('pickTitle').setAttribute('aria-expanded',String(open));
+  $('jumpMonth').value=+month.slice(5,7);$('jumpYear').value=month.slice(0,4);
+  $('jumpYear').disabled=!open;
+ }
+ jump(false);
+ $('pickTitle').onclick=()=>jump($('jumpPanel').hidden);
+ $('jumpYear').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('jumpGo').click()}};
+ $('jumpGo').onclick=()=>{
+  const y=Number($('jumpYear').value);
+  if(!Number.isInteger(y)||y<1000||y>9999){$('jumpYear').focus();return}
+  const next=y+'-'+$('jumpMonth').value.padStart(2,'0')+'-01';
+  month=S.allowPast!==true&&next<key().slice(0,7)+'-01'?key().slice(0,7)+'-01':next;
+  jump(false);draw()
+ };
+ function draw(){
+  jump(false);
+  const ts=monthDates(month);
+  $('pickTitle').textContent=dt(month).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  $('pickGrid').innerHTML=days.map(d=>'<small>'+d+'</small>').join('')+ts.map((t,i)=>`<button type="button" style="${i?'':'grid-column:'+(weekday(t)+1)}" data-date="${t}" class="${t<key()?'prior':''}" aria-label="${pretty(t)}" aria-pressed="${datesChosen.has(t)}" ${t<key()&&S.allowPast!==true?'disabled':''}>${i+1}</button>`).join('');
+  $('prevPick').disabled=month<=(S.allowPast===true?'0001-01-01':key().slice(0,7)+'-01');
+  $('nextPick').disabled=month==='9999-12-01';
+  preview()
+ }
+ $('prevPick').onclick=()=>{month=shift(month,-1).slice(0,7)+'-01';draw()};
+ $('nextPick').onclick=()=>{month=shift(month,32).slice(0,7)+'-01';draw()};
+ $('form').querySelector('.clearDates').onclick=()=>{datesChosen.clear();draw()};
+ $('pickGrid').onclick=e=>{
+  const t=e.target.dataset.date;if(!t)return;
+
+  datesChosen.has(t)?datesChosen.delete(t):datesChosen.add(t);
+  draw();$('pickGrid').querySelector('[data-date="'+t+'"]').focus({preventScroll:true})
+ };
+
+ draw()
+}
+
 function allocate(id,editId='',device='',date=''){
  const k=kid(id),old=S.entries.find(e=>e.id===editId),n=balance(S,id,editId),ds=devices(k);
  if(!ds.length)return modal('Link a device','<p>Add a device for '+esc(k.name)+' in Settings first. The balance will stay in the pool.</p>'+btn('Settings',"$('modal').close();go('Settings')",'primary save'));
@@ -644,6 +759,7 @@ for(const k of s.kids)for(const [d,list] of Object.entries(k.periods)){
 for(let e of s.entries){
 let k=s.kids.find(x=>x.id===e.kid);
 assert(k&&validType(e.type)&&str(e.factor)&&str(e.note)&&str(e.initials)&&isDate(e.stamp)&&Number.isSafeInteger(e.original)&&e.original>0&&Array.isArray(e.parts)&&(e.pool?e.parts.length===0&&!e.assignment:e.parts.length>0)&&[e.modeD,e.modeT].every(m=>['split','each'].includes(m)));
+if(e.transfer)assert(e.assignment&&e.type==='Penalty'&&!e.pool);
 const seen=new Set();
 for(let x of e.parts){
 assert(typeof x.device==='string'&&Object.hasOwn(k.base,x.device)&&isDate(x.date)&&num(x.min)&&x.min>0);
@@ -1002,13 +1118,13 @@ $('confirm').onclick=async()=>{if(await commit(s=>{for(let k of Object.keys(s))d
 const kid=id=>S.kids.find(k=>k.id===id),dev=id=>S.devices.find(d=>d.id===id),devices=k=>S.devices.filter(d=>k.base[d.id]);
 let ledger;
 function totals(k,ts=dates(),ds=Object.keys(k.base)){
-const notes=new Set();let base=0,r=0,p=0;
-for(let d of ds)for(let t of ts){base+=allowance(k,d,t);let a=ledger.get([k.id,d,t].join('/'));if(a){a.notes?.forEach(x=>notes.add(x));r+=a.r;p+=Math.min(a.p,allowance(k,d,t)+a.r)}}
-return {base,r,p,total:base+r-p,notes}
+const notes=new Set();let base=0,r=0,p=0,moved=0;
+for(let d of ds)for(let t of ts){base+=allowance(k,d,t);let a=ledger.get([k.id,d,t].join('/'));if(a){a.notes?.forEach(x=>notes.add(x));r+=a.r;moved+=a.moved;p+=Math.min(a.p,allowance(k,d,t)+a.r-a.moved)}}
+return {base,r,p,moved,total:base+r-p-moved,notes}
 }
 const avatar=k=>`<span class="avatar" style="background:${k.color}22">${esc(k.avatar)}</span>`;
 const head=(title,sub,actions='')=>`<div class="between heading"><div><h1>${title}</h1><p>${sub}</p></div>${actions}</div>`;
-const buttons=(k='',d='',t='')=>`<div class="actions">${['Reward','Penalty'].map((v,i)=>btn(ic(i?'minus':'plus')+v,`adjust('${v}','${k}','${d}','${t}')`,i?'red':'soft')).join('')}</div>`;
+const buttons=(k='',d='',t='')=>`<div class="actions ${k&&!t?'poolActions':''}">${['Reward','Penalty'].map((v,i)=>btn(ic(i?'minus':'plus')+v,`adjust('${v}','${k}','${d}','${t}')`,i?'red':'soft')).join('')}${k&&!t?btn('Recurring playtime',`moveRecurring('${k}')`,'blueBtn'):''}</div>`;
 let view='Week',focusDay=key(),monthKid='',monthDevice='';
 function chooseView(v,t=focusDay){
  if(!isDate(t))return;
@@ -1034,19 +1150,19 @@ function personRow(k){
 }
 function deviceName(d){return `<td><span class="device">${ic(d.icon)} ${esc(d.name)}</span></td>`}
 function shade(t,a){
- return (t===key()?'today ':'')+(t<key()?'past':a.total>a.base?'above':a.total<a.base?'below':'')
+ return (t===key()?'today ':'')+(t<key()?'past':a.moved&&a.total<a.base?'movedCell':a.total>a.base?'above':a.total<a.base?'below':'')
 }
 function delta(a){
- return a.r||a.p?`<small class="delta">${a.r?'<span class="pos">+'+dur(a.r)+'</span>':''} ${a.p?'<span class="neg">−'+dur(a.p)+'</span>':''}</small>`:''
+ return a.r||a.p||a.moved?`<small class="delta">${a.r?'<span class="pos">+'+dur(a.r)+'</span>':''} ${a.p?'<span class="neg">−'+dur(a.p)+'</span>':''} ${a.moved?'<span class="blueTime">−'+dur(a.moved)+'</span>':''}</small>`:''
 }
 function dayTable(){
  const t=focusDay;
  function values(k,d){
   const a=totals(k,[t],d?[d.id]:undefined);
   const past=t<key()?'past':'';
-  return `<td class="${past}">${dur(a.base)}</td><td class="pos ${past||(a.r?'above':'')}">+${dur(a.r)}</td><td class="neg ${past||(a.p?'below':'')}">−${dur(a.p)}</td><td ${noteAttrs(a)} class="${shade(t,a)}"><button class="cell" onclick="detail('${k.id}','${d?.id||''}','${t}')">${dur(a.total)} ›</button></td>`
+  return `<td class="${past}">${dur(a.base)}</td><td class="pos ${past||(a.r?'above':'')}">+${dur(a.r)}</td><td class="neg ${past||(a.p?'below':'')}">−${dur(a.p)}</td><td class="${past||(a.moved?'movedCell':'')} blueTime">−${dur(a.moved)}</td><td ${noteAttrs(a)} class="${shade(t,a)}"><button class="cell" onclick="detail('${k.id}','${d?.id||''}','${t}')">${dur(a.total)} ›</button></td>`
  }
- return `<div class="scroll"><table class="daytable"><thead><tr><th>CHILD / DEVICE</th><th>RECURRING</th><th>REWARDS</th><th>PENALTIES</th><th class="${t===key()?'today':t<key()?'past':''}">TOTAL</th></tr></thead><tbody>${S.kids.map(k=>`<tr class="group" style="--c:${k.color}">${personRow(k)}${values(k)}</tr>${closed.has(k.id)?'':devices(k).map(d=>`<tr>${deviceName(d)}${values(k,d)}</tr>`).join('')}`).join('')}</tbody></table></div><div class="calhead"><small>Select a total to review or adjust this day.</small></div>`
+ return `<div class="scroll"><table class="daytable"><thead><tr><th>CHILD / DEVICE</th><th>RECURRING</th><th>REWARDS</th><th>PENALTIES</th><th>TO POOL</th><th class="${t===key()?'today':t<key()?'past':''}">TOTAL</th></tr></thead><tbody>${S.kids.map(k=>`<tr class="group" style="--c:${k.color}">${personRow(k)}${values(k)}</tr>${closed.has(k.id)?'':devices(k).map(d=>`<tr>${deviceName(d)}${values(k,d)}</tr>`).join('')}`).join('')}</tbody></table></div><div class="calhead"><small>Select a total to review or adjust this day.</small></div>`
 }
 function monthTable(){
  const ts=monthDates(focusDay),k=kid(monthKid);
@@ -1056,7 +1172,7 @@ function monthTable(){
  const total=sum(kids.map(c=>totals(c,ts,ids).total));
  return `<div class="between calhead monthfilter"><div class="actions"><select aria-label="Child" onchange="monthKid=this.value;monthDevice='';render()"><option value="">All children</option>${S.kids.map(c=>`<option value="${c.id}" ${c.id===monthKid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
  ${k?`<select aria-label="Device" onchange="monthDevice=this.value;render()"><option value="">All devices</option>${devices(k).map(d=>`<option value="${d.id}" ${d.id===monthDevice?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`:''}</div><b>Month · ${dur(total)}</b></div>
- <div class="scroll"><div class="monthgrid">${days.map(n=>`<small>${n}</small>`).join('')}${ts.map((t,i)=>`<button class="datecell ${shade(t,{base:0,total:sum(kids.map(c=>{const a=totals(c,[t],ids);return a.total-a.base}))})}" style="${i?'':'grid-column-start:'+(weekday(t)+1)}" onclick="chooseView('Day','${t}')"><b>${i+1}</b>${kids.map(c=>{const a=totals(c,[t],ids);return `<span ${noteAttrs(a)} class="${shade(t,a)}" style="--accent:${c.color}"><span>${esc(c.name)}</span><strong>${dur(a.total)}</strong>${delta(a)}</span>`}).join('')}</button>`).join('')}</div></div><div class="calhead"><small>Select a day for the child and device breakdown.</small></div>`
+ <div class="scroll"><div class="monthgrid">${days.map(n=>`<small>${n}</small>`).join('')}${ts.map((t,i)=>`<button class="datecell ${shade(t,{base:0,moved:kids.some(c=>totals(c,[t],ids).moved),total:sum(kids.map(c=>{const a=totals(c,[t],ids);return a.total-a.base}))})}" style="${i?'':'grid-column-start:'+(weekday(t)+1)}" onclick="chooseView('Day','${t}')"><b>${i+1}</b>${kids.map(c=>{const a=totals(c,[t],ids);return `<span ${noteAttrs(a)} class="${shade(t,a)}" style="--accent:${c.color}"><span>${esc(c.name)}</span><strong>${dur(a.total)}</strong>${delta(a)}</span>`}).join('')}</button>`).join('')}</div></div><div class="calhead"><small>Select a day for the child and device breakdown.</small></div>`
 }
 function yearTable(){
  const months=Array.from({length:12},(_,i)=>monthDates(focusDay.slice(0,4)+'-'+String(i+1).padStart(2,'0')+'-01'));
@@ -1075,10 +1191,10 @@ if(!linked){
  $('status').textContent=status;$('nav').innerHTML='';$('app').innerHTML=head('Daily Playtime Calculator','Open your shared file or create one for your family.')+drivePanel();return
 }
 ledger=new Map();
-for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0};v[e.type==='Reward'?'r':'p']+=x.min;if(e.assignment&&e.note?.trim())(v.notes??=new Set()).add(e.note.trim());ledger.set(id,v)}
+for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0,moved:0};v[e.transfer?'moved':e.type==='Reward'?'r':'p']+=x.min;if(e.assignment&&e.note?.trim())(v.notes??=new Set()).add(e.note.trim());ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.12 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.13 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
 if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
@@ -1088,17 +1204,17 @@ return head('Planner','Allowances by child and device.',buttons())+
 `<div class="between section"><h2>Playtime pools</h2><button class="link" onclick="go('Pool')">View details ›</button></div>${poolCards()}
 <div class="calendar">${viewBar()}${view==='Day'?dayTable():view==='Month'?monthTable():view==='Year'?yearTable():`<div class="scroll"><table><thead><tr><th>CHILD / DEVICE</th>${dates().map((t,i)=>`<th class="${t<key()?'past':t===key()?'today':''}">${days[i].toUpperCase()}<b>${dt(t).getDate()}</b></th>`).join('')}<th>WEEK</th></tr></thead><tbody>
 ${S.kids.map(k=>`<tr class="group" style="--c:${k.color}"><td><button class="row" onclick="toggle('${k.id}')">${closed.has(k.id)?'›':'⌄'} ${avatar(k)} ${esc(k.name)}</button></td>${dates().map(t=>`<td ${noteAttrs(totals(k,[t]))} class="${shade(t,totals(k,[t]))}"><button onclick="detail('${k.id}','','${t}')">${dur(totals(k,[t]).total)}</button></td>`).join('')}<td>${dur(totals(k).total)}</td></tr>
-${closed.has(k.id)?'':devices(k).map(d=>`<tr><td><button class="device" onclick="filter='${k.id}';page='Pool';render()">${ic(d.icon)} ${esc(d.name)}</button></td>${dates().map(t=>{let a=totals(k,[t],[d.id]);return `<td ${noteAttrs(a)} class="${shade(t,a)}"><button class="cell" onclick="detail('${k.id}','${d.id}','${t}')">${dur(a.total)}${a.r||a.p?`<small>${a.r?`<span class="pos">+${dur(a.r)}</span>`:''} ${a.p?`<span class="neg">−${dur(a.p)}</span>`:''}</small>`:''}</button></td>`}).join('')}<td>${dur(totals(k,dates(),[d.id]).total)}</td></tr>`).join('')}`).join('')}</tbody></table></div><div class="actions calhead"><small class="pos">● Above recurring</small><small class="neg">● Below recurring</small><small>● Past</small><small>Select a time to view details. Edit recurring schedules in Playtime Pool.</small></div>`}</div>
+${closed.has(k.id)?'':devices(k).map(d=>`<tr><td><button class="device" onclick="filter='${k.id}';page='Pool';render()">${ic(d.icon)} ${esc(d.name)}</button></td>${dates().map(t=>{let a=totals(k,[t],[d.id]);return `<td ${noteAttrs(a)} class="${shade(t,a)}"><button class="cell" onclick="detail('${k.id}','${d.id}','${t}')">${dur(a.total)}${delta(a)}</button></td>`}).join('')}<td>${dur(totals(k,dates(),[d.id]).total)}</td></tr>`).join('')}`).join('')}</tbody></table></div><div class="actions calhead"><small class="pos">● Above recurring</small><small class="neg">● Below recurring</small><small class="blueTime">● To pool</small><small>● Past</small><small>Select a time to view details. Edit recurring schedules in Playtime Pool.</small></div>`}</div>
 <div class="between section"><h2>Recent adjustments</h2><button class="link" onclick="go('History')">View all ›</button></div><div class="panel">${S.entries.slice(-4).reverse().map(entryRow).join('')||'No adjustments yet.'}</div>${S.demo?`<div class="note">This calculator includes fictional example data. ${btn('Start with my family','clearFamily()')}</div>`:''}`
 }
-function breakdown(a){return `<div class="line"><small>Recurring<br><b>${dur(a.base)}</b></small><small>Rewards<br><b class="pos">+${dur(a.r)}</b></small><small>Penalties<br><b class="neg">−${dur(a.p)}</b></small></div>`}
+function breakdown(a){return `<div class="line"><small>Recurring<br><b>${dur(a.base)}</b></small>${a.moved?`<small>To pool<br><b class="blueTime">−${dur(a.moved)}</b></small>`:''}<small>Rewards<br><b class="pos">+${dur(a.r)}</b></small><small>Penalties<br><b class="neg">−${dur(a.p)}</b></small></div>`}
 function remarks(e){
  return e.note?.trim()?`<div class="remarks"><b>Remarks</b> ${esc(e.note.trim())}</div>`:''
 }
 function dayAdjustment(e,d,t){
  const reward=e.type==='Reward';
  const value=sum(e.parts.filter(x=>x.date===t&&(!d||x.device===d)).map(x=>x.min));
- return `<button type="button" class="dayAdjustment" onclick="entry('${e.id}')"><span class="between"><strong>${esc(e.factor)}</strong><span class="${reward?'pos':'neg'}">${reward?'+':'−'}${dur(value)} ›</span></span>${remarks(e)}</button>`
+ return `<button type="button" class="dayAdjustment" onclick="entry('${e.id}')"><span class="between"><strong>${esc(e.factor)}</strong><span class="${e.transfer?'blueTime':reward?'pos':'neg'}">${reward?'+':'−'}${dur(value)} ›</span></span>${remarks(e)}</button>`
 }
 let showRecurring=false;
 function detail(id,d,t){
@@ -1123,7 +1239,7 @@ function pools(){
  }).join('')||'<p>Link a device in Settings.</p>'}<div class="note deviceTotal"><b>All devices · ${esc(k.name)}</b><small class="recTotals">${recurringTotals(k).map(v=>'<span>'+v+'</span>').join(' • ')}</small></div>`).join('')||'<p>Add a child and device in Settings to get started.</p>'}</details>`
 }
 function factors(){
-return head('Factors','Choose default durations for rewards and penalties.',btn('＋ Add factor','editFactor()','primary'))+`<div class="actions section">${['Reward','Penalty'].map(t=>btn(t==='Reward'?'Rewards':'Penalties',`tab='${t}';render()`,t===tab?'primary':'')).join('')}</div><div class="panel"><h2>${tab} factors</h2>${S.factors.filter(f=>f.type===tab).map(f=>`<div class="line"><div><b>${esc(f.name)}</b>${f.sample?'<br><small>Example</small>':''}</div><div class="row"><b class="${tab==='Reward'?'pos':'neg'}">${tab==='Reward'?'+':'−'}${dur(f.min)}</b>${btn('Edit',`editFactor('${f.id}')`)}${btn('×',`removeRecord('factors','${f.id}')`,'red')}</div></div>`).join('')}</div><div class="note">A zero-minute factor prompts you to enter a duration. Changes preserve past adjustments.</div>`
+return head('Factors','Choose default durations for rewards and penalties.',btn('＋ Add factor','editFactor()','primary'))+`<div class="actions section">${['Reward','Penalty'].map(t=>btn(t==='Reward'?'Rewards':t==='Transfer'?'Transfers':'Penalties',`tab='${t}';render()`,t===tab?'primary':'')).join('')}</div><div class="panel"><h2>${tab} factors</h2>${S.factors.filter(f=>f.type===tab).map(f=>`<div class="line"><div><b>${esc(f.name)}</b>${f.sample?'<br><small>Example</small>':''}</div><div class="row"><b class="${tab==='Reward'?'pos':'neg'}">${tab==='Reward'?'+':'−'}${dur(f.min)}</b>${btn('Edit',`editFactor('${f.id}')`)}${btn('×',`removeRecord('factors','${f.id}')`,'red')}</div></div>`).join('')}</div><div class="note">A zero-minute factor prompts you to enter a duration. Changes preserve past adjustments.</div>`
 }
 function form(title,body,onSave,label='Save'){
 modal(title,`<form id="form">${body}<button class="btn primary save">${label}</button></form>`);
@@ -1289,13 +1405,14 @@ $('modeD').value=old?.modeD||'split';$('modeT').value=old?.modeT||'split';build(
 }
 function entryRow(e){
 let k=kid(e.kid),ds=[...new Set(e.parts.map(x=>dev(x.device).name))],ts=new Set(e.parts.map(x=>x.date));
-return `<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b> <span class="pill">${e.assignment?"Assignment":e.type}</span><div>${esc(e.factor)}</div><small>${e.parts.some(p=>p.date<e.stamp)?'Backdated · ':''}${e.pool?'Pool · '+pretty(e.stamp):(ts.size===1?pretty(e.parts[0].date):ts.size+' dates')+' · '+esc(ds.join(', '))}</small>${remarks(e)}</div></div><button style="white-space:nowrap" class="${e.type==='Reward'?'pos':'neg'}" onclick="entry('${e.id}')">${e.type==='Reward'?'+':'−'}${dur(amountOf(e))} ›</button></div>`
+return `<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b> <span class="pill">${e.transfer?'Transfer':e.assignment?'Assignment':e.type}</span><div>${esc(e.factor)}</div><small>${e.parts.some(p=>p.date<e.stamp)?'Backdated · ':''}${e.pool?'Pool · '+pretty(e.stamp):(ts.size===1?pretty(e.parts[0].date):ts.size+' dates')+' · '+esc(ds.join(', '))}</small>${remarks(e)}</div></div><button style="white-space:nowrap" class="${e.transfer?'blueTime':e.type==='Reward'?'pos':'neg'}" onclick="entry('${e.id}')">${e.transfer||e.type==='Reward'?'+':'−'}${dur(amountOf(e))} ›</button></div>`
 }
 function entry(id){
 let e=S.entries.find(x=>x.id===id);
-modal(kid(e.kid).name+' · '+e.type,`<div class="amount">${e.type==='Reward'?'+':'−'}${dur(amountOf(e))}</div><h3>${esc(e.factor)}</h3><div class="note">${e.parts.some(p=>p.date<e.stamp)?'Backdated · ':''}Recorded ${pretty(e.stamp)}<br>${esc(e.note||'No remarks')}</div>${e.parts.map(x=>`<div class="line">${pretty(x.date)} · ${esc(dev(x.device).name)}<b>${dur(x.min)}</b></div>`).join('')}${e.pool?btn('Manage pool',`managePool('${e.kid}')`,'soft save'):''}${btn(e.assignment?'Edit assignment':'Edit adjustment',e.assignment?`allocate('${e.kid}','${e.id}')`:`adjust('${e.type}','','','','${id}')`,'primary save')}${btn(e.assignment?'Undo assignment':'Remove adjustment',`removeRecord('entries','${id}')`,'red save')}`)
+if(e.transfer)return modal(kid(e.kid).name+' · Recurring playtime',`<div class="amount blueTime">+${dur(amountOf(e))} to pool</div><small>Recorded ${pretty(e.stamp)}</small>${remarks(e)}${e.parts.map(p=>`<div class="line">${pretty(p.date)} · ${esc(dev(p.device).name)}<b class="blueTime">−${dur(p.min)}</b></div>`).join('')}${btn('Undo transfer',`removeRecord('entries','${id}')`,'red save')}`);
+modal(kid(e.kid).name+' · '+e.type,`<div class="amount">${e.transfer||e.type==='Reward'?'+':'−'}${dur(amountOf(e))}</div><h3>${esc(e.factor)}</h3><div class="note">${e.parts.some(p=>p.date<e.stamp)?'Backdated · ':''}Recorded ${pretty(e.stamp)}<br>${esc(e.note||'No remarks')}</div>${e.parts.map(x=>`<div class="line">${pretty(x.date)} · ${esc(dev(x.device).name)}<b>${dur(x.min)}</b></div>`).join('')}${e.pool?btn('Manage pool',`managePool('${e.kid}')`,'soft save'):''}${btn(e.assignment?'Edit assignment':'Edit adjustment',e.assignment?`allocate('${e.kid}','${e.id}')`:`adjust('${e.type}','','','','${id}')`,'primary save')}${btn(e.transfer?'Undo transfer':e.assignment?'Undo assignment':'Remove adjustment',`removeRecord('entries','${id}')`,'red save')}`)
 }
-function historyPage(){return head('History','Review, edit or remove recorded adjustments.',buttons())+tabs()+`<div class="actions">${['','Reward','Penalty'].map(t=>btn(t===''?'All adjustments':t==='Reward'?'Rewards':'Penalties',`kind='${t}';render()`,kind===t?'primary':'')).join('')}</div><div class="panel">${S.entries.filter(e=>(!filter||filter===e.kid)&&(!kind||e.type===kind)).reverse().map(entryRow).join('')||'No matching adjustments.'}</div>`}
+function historyPage(){return head('History','Review, edit or remove recorded adjustments.',buttons())+tabs()+`<div class="actions">${['','Reward','Penalty','Transfer'].map(t=>btn(t===''?'All adjustments':t==='Reward'?'Rewards':t==='Transfer'?'Transfers':'Penalties',`kind='${t}';render()`,kind===t?'primary':'')).join('')}</div><div class="panel">${S.entries.filter(e=>(!filter||filter===e.kid)&&(!kind||(e.transfer?'Transfer':e.type)===kind)).reverse().map(entryRow).join('')||'No matching adjustments.'}</div>`}
 async function changeBackdating(el){
  const value=el.checked;el.disabled=true;
  try{await commit(s=>s.allowPast=value,'Backdating '+(value?'enabled':'disabled'))}
@@ -1348,7 +1465,7 @@ if(s.entries.some(e=>e.parts.some(p=>!s.kids.find(k=>k.id===e.kid).base[p.device
 }
 function removeRecord(list,id){
 let x=S[list].find(v=>v.id===id);
-form('Remove '+(x.name||x.factor)+'?',`<div class="note">${({kids:'This removes the child, schedules and all their history.',devices:'This removes the device and its recurring schedules.',entries:list==='entries'?esc(kid(x.kid).name)+' · '+x.type+' · '+dur(amountOf(x))+'<br>'+(x.pool?'This changes the pool balance. Assigned time stays on the calendar.':x.assignment?'This returns the adjustment to the pool and reverses all included dates and devices.':'This removes all dates and devices in this adjustment.')+remarks(x):'',factors:'Past adjustments keep the original name and duration.'})[list]}</div>`,()=>commit(s=>{
+form('Remove '+(x.name||x.factor)+'?',`<div class="note">${({kids:'This removes the child, schedules and all their history.',devices:'This removes the device and its recurring schedules.',entries:list==='entries'?esc(kid(x.kid).name)+' · '+(x.transfer?'Transfer':x.type)+' · '+dur(amountOf(x))+'<br>'+(x.transfer?'This restores time to the original devices and dates and subtracts it from the pool. The pool can become negative.':x.pool?'This changes the pool balance. Assigned time stays on the calendar.':x.assignment?'This returns the adjustment to the pool and reverses all included dates and devices.':'This removes all dates and devices in this adjustment.')+remarks(x):'',factors:'Past adjustments keep the original name and duration.'})[list]}</div>`,()=>commit(s=>{
 s[list]=s[list].filter(v=>v.id!==id);
 if(list==='kids')s.entries=s.entries.filter(e=>e.kid!==id);
 if(list==='devices'){if(s.entries.some(e=>e.parts.some(p=>p.device===id)))throw Error('Remove or edit related adjustments first.');s.kids.forEach(k=>delete k.base[id])}
