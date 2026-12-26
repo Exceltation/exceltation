@@ -134,7 +134,14 @@ html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
 [data-theme=dark] .googleBtn{background:white;color:#202124}
 .method{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 0}
 .method button{padding:10px 4px;font-size:14px}
-#adjustHelp{font-size:12px;margin:8px 0}
+.calendar{--past-grid:#b8c1c6}
+[data-theme=dark] .calendar{--past-grid:#607078}
+.calendar :is(td,th).past{border-right:1px solid var(--past-grid);border-bottom:1px solid var(--past-grid)}
+.calendar .datecell.past{outline:1px solid var(--past-grid);outline-offset:-1px}
+.calendar .datecell.past:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
+#splitOptions{display:flex;gap:8px;flex-wrap:wrap}
+#splitOptions label{flex:1 1 145px;min-width:0}
+#splitOptions select{width:100%;font-size:14px;padding-inline:6px}
 .choice{overflow-wrap:anywhere;max-width:100%}
 .choice input{flex-shrink:0}
 .panel .between>*,.between>.row,form,dialog .between>*{min-width:0;overflow-wrap:anywhere}
@@ -398,24 +405,31 @@ function allocate(id,editId='',device='',date=''){
  if(!ds.length)return modal('Link a device','<p>Add a device for '+esc(k.name)+' in Settings first. The balance will stay in the pool.</p>'+btn('Settings',"$('modal').close();go('Settings')",'primary save'));
  if(!n||old&&(old.type==='Reward')!==(n>0))return modal('Balance changed','<p>Undo this assignment before redistributing the current balance.</p>'+btn('Undo assignment',`removeRecord('entries','${editId}')`,'red save'));
  const reward=n>0,cap=Math.abs(n),label=reward?'Assign extra time':'Apply deficit';
- const datesChosen=new Set(old?old.parts.map(p=>p.date):date?[date]:[]);
- const linkedDevices=new Set(old?old.parts.map(p=>p.device):device?[device]:ds.length===1?[ds[0].id]:[]);
+ const datesChosen=new Set(old?old.splitRequest?.dates||old.parts.map(p=>p.date):date?[date]:[]);
+ const linkedDevices=new Set(old?old.splitRequest?.devices||old.parts.map(p=>p.device):device?[device]:ds.length===1?[ds[0].id]:[]);
  let month=([...datesChosen].sort()[0]||key()).slice(0,7)+'-01',parts=[],changed=false;
- const original=old?amountOf(old):cap;
+ let requestInfo;
+ const original=old?.splitRequest?.minutes|| (old?amountOf(old):cap);
+ const splitMenu=(axis,unit)=>`<label hidden id="by${axis}">Across ${unit}s<select id="split${axis}"><option value="split">Split evenly</option><option value="each">Full time per ${unit}</option></select></label>`;
  form(label,`<div class="note between"><b>${esc(k.name)} · Pool</b><b class="${reward?'pos':'neg'}">${signedTime(n)}</b></div>
  <label>Devices</label><div class="pickDevices">${ds.map(d=>`<label class="choice"><input type="checkbox" value="${d.id}" ${linkedDevices.has(d.id)?'checked':''}>${esc(d.name)}</label>`).join('')}</div>
  <div class="between pickHead"><button type="button" aria-label="Previous month" id="prevPick">‹</button><b id="pickTitle"></b><button type="button" aria-label="Next month" id="nextPick">›</button></div>
  <div id="pickGrid"></div><div class="between"><small id="pickCount"></small>${btn('Clear dates','','link clearDates')}</div>
  ${reward?'':'<label class="row" id="autoLine"><input type="checkbox" id="carry" '+(old?'':'checked')+'>Continue on later days if needed</label>'}
- <label>${reward?'Total to add':'Total to deduct'}</label>${timePair('amount',original,'Total')}
+ <div id="splitOptions">${splitMenu('D','device')}${splitMenu('T','date')}</div>
+ <label id="amountLabel"></label>${timePair('amount',original,'Total')}
  <div id="planTotal" role="status"></div><details id="review"><summary>Preview</summary><div id="planRows"></div></details>
  <label>Remarks (optional)<input id="assignmentNote" maxlength="180" value="${esc(old?.note||'')}"></label>`,async()=>{
   if(!preview())return;
-  const e={...old,id:editId||uid(),kid:id,type:reward?'Reward':'Penalty',assignment:true,parts,original:sum(parts.map(p=>p.min)),factor:old?.factor||(reward?'Extra time':'Pool penalty'),note:$('assignmentNote').value.trim(),stamp:old?.stamp||key(),modeD:'split',modeT:'split',initials:''};
+  const e={...old,id:editId||uid(),kid:id,type:reward?'Reward':'Penalty',assignment:true,parts,original:sum(parts.map(p=>p.min)),factor:old?.factor||(reward?'Extra time':'Pool penalty'),note:$('assignmentNote').value.trim(),stamp:old?.stamp||key(),modeD:$('splitD').value,modeT:$('splitT').value,splitRequest:requestInfo,initials:''};
   await commit(s=>{if(old)s.entries[s.entries.findIndex(x=>x.id===editId)]=e;else s.entries.push(e)},'Calendar updated')
  },label);
  const save=$('form').querySelector('.save');
- $('amountH').max=Math.floor(cap/60);
+ $('amountH').max=Math.floor(Math.max(cap,original)/60);
+ if(old?.splitRequest){
+  $('splitD').value=old.modeD;$('splitT').value=old.modeT;
+  if(!reward)$('carry').checked=old.splitRequest.carry
+ }
  function draw(){
   const ts=monthDates(month);
   $('pickTitle').textContent=dt(month).toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -439,13 +453,24 @@ function allocate(id,editId='',device='',date=''){
   save.disabled=true;save.textContent=old?'Save changes':label;
   $('review').hidden=true;
   const hint=text=>{$('planTotal').textContent=text;return false};
-  if(!devices.length||!dates.length)return hint('Choose devices and dates to split the total.');
-  if(!Number.isSafeInteger(amount)||amount<1||amount>cap||!$('amountH').validity.valid||!$('amountM').validity.valid)return hint('Enter a duration up to '+dur(cap)+'.');
-  let left=amount;
+  $('byD').hidden=devices.length<2;$('byT').hidden=dates.length<2;
+  if(devices.length<2)$('splitD').value='split';
+  if(dates.length<2)$('splitT').value='split';
+  const perD=$('splitD').value==='each',perT=$('splitT').value==='each';
+  const copies=(perD?devices.length:1)*(perT?dates.length:1);
+  $('amountLabel').textContent=perD&&perT?'Time per device on each date':perD?'Time per device':perT?'Time per date':reward?'Total to add':'Total to deduct';
+  if(!devices.length||!dates.length)return hint('Choose devices and dates.');
+  const unchanged=old&&!changed;
+  const requested=unchanged?amountOf(old):amount*copies;
+  if(!Number.isSafeInteger(amount)||amount<1||!$('amountH').validity.valid||!$('amountM').validity.valid)return hint('Enter a valid duration up to '+dur(cap)+'.');
+  if(requested>cap)return hint('That takes '+dur(requested)+'. The pool has '+dur(cap)+'. Reduce the time or split evenly.');
+  requestInfo=unchanged?old.splitRequest:{dates,devices,minutes:amount,carry:!reward&&$('carry').checked};
+  let left=requested;
   parts=[];
-  function distribute(ts){
+  function distribute(ts,targets,budget){
+   let left=budget;
    let open=[];
-   for(const date of ts)for(const device of devices){
+   for(const date of ts)for(const device of targets){
     const limit=reward?10139:Math.min(10139,Math.max(0,available(S,id,device,date,editId)));
     if(limit)open.push({device,date,limit,min:0})
    }
@@ -456,17 +481,24 @@ function allocate(id,editId='',device='',date=''){
     open=open.filter(p=>p.min<p.limit)
    }
    for(const {device,date,min} of all)if(min)parts.push({device,date,min})
+   return left
   }
-  if(old&&!changed){parts=structuredClone(old.parts);left=0}
+  if(unchanged){parts=structuredClone(old.parts);left=0}
   else{
-   distribute(dates);
-   if(!reward&&$('carry').checked)for(let i=1;i<=365&&left;i++){
-    const t=shift(dates.at(-1),i);if(!isDate(t))break;
-    if(t>=key())distribute([t])
+   left=0;
+   for(const targets of (perD?devices.map(d=>[d]):[devices])){
+    let pending=0;
+    for(const group of (perT?dates.map(t=>[t]):[dates]))pending+=distribute(group,targets,amount);
+    if(requestInfo.carry)for(let i=1;i<=365&&pending;i++){
+     const t=shift(dates.at(-1),i);if(!isDate(t))break;
+     if(t>=key())pending=distribute([t],targets,pending)
+    }
+    left+=pending
    }
+   parts.sort((a,b)=>a.date.localeCompare(b.date))
   }
   if(!parts.length)return hint('No time available. Select another device or date. The deficit stays in the pool.');
-  const total=amount-left,end=parts.at(-1).date,count=new Set(parts.map(p=>p.date)).size;
+  const total=requested-left,end=parts.at(-1).date,count=new Set(parts.map(p=>p.date)).size;
   const spill=end>dates.at(-1);
   $('planTotal').textContent=(spill?'Continues through '+pretty(end)+'. ':'')+(left?'Only '+dur(total)+' fits. ':'')+'Pool after assignment · '+signedTime(reward?cap-total:total-cap);
   $('review').hidden=false;
@@ -940,7 +972,7 @@ ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0};v[e.type==='Reward'?'r':'p']+=x.min;ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.6 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.7 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
 if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
@@ -1013,10 +1045,8 @@ form(title,`<label>Child</label><select id="who">${S.kids.map(k=>`<option value=
 <div class="method switches" role="group" aria-label="Time entry method">
 <button type="button" id="preset">Choose a factor</button>
 <button type="button" id="manual">Set time manually</button></div>
-<div id="presetBox"><label for="factor">${type} factor</label><select id="factor">${old&&!old.manual?`<option value="previous">${esc(old.factor)} · recorded</option>`:''}${fs.map(f=>`<option value="${f.id}">${esc(f.name)} · ${dur(f.min)}</option>`).join('')}</select></div>
-<p id="adjustHelp"></p>
-<div id="manualReason"><label for="reasonText">Reason (optional)</label><input id="reasonText" maxlength="90" value="${esc(old?.manual?old.reason||'':'')}"></div>
-<div class="fields"><label>Hours<input required inputmode="numeric" type="number" min="0" max="168" id="hours"></label><label>Minutes<input required inputmode="numeric" type="number" min="0" max="59" id="mins"></label></div><div class="quick">${[5,15,30,45,60,120].map(n=>`<button type="button" data-time="${n}">${dur(n)}</button>`).join('')}</div>
+<div id="presetBox"><label for="factor">${type} factor</label><select id="factor">${old&&!old.manual?`<option value="previous">${esc(old.factor)} · ${dur(old.original)} (recorded)</option>`:''}${fs.map(f=>`<option value="${f.id}">${esc(f.name)} · ${dur(f.min)}</option>`).join('')}</select></div>
+<div id="manualBox"><div class="fields"><label>Hours<input required inputmode="numeric" type="number" min="0" max="168" id="hours"></label><label>Minutes<input required inputmode="numeric" type="number" min="0" max="59" id="mins"></label></div></div>
 <div id="targetFields"><div class="between"><label>Devices</label><button type="button" id="all" class="link">Select all</button></div><div id="choices" class="actions"></div>${mode('D','device')}
 <label>Dates</label><select id="dateMode"><option value="pick">Choose individual dates</option><option value="range">Choose a date range</option></select>
 <div id="pickBox"><div class="row" style="margin:8px 0"><input type="date" id="pick" value="${initial}"><button type="button" id="addDate" class="btn soft">＋ Add</button></div><div id="chips" class="actions"></div></div>
@@ -1024,7 +1054,7 @@ form(title,`<label>Child</label><select id="who">${S.kids.map(k=>`<option value=
 </div>
 <div class="fields"><label>Remarks (optional)<input id="remarks" maxlength="180" value="${esc(old?.note)}"></label></div><div id="preview" class="note"></div>`,async()=>{
 let {parts,m,problem}=compute();if(problem)return error(problem);
-let reason=manual?$('reasonText').value.trim():'';
+let reason=manual&&old?.manual?old.reason||'':'';
 let factor=manual?(reason||'Manual '+type.toLowerCase()):$('factor').value==='previous'?old.factor:fs.find(f=>f.id===$('factor').value).name;
 let e={pool:pooled,id:editId||uid(),kid:$('who').value,type,factor,parts,original:m,stamp:old?.stamp||key(),note:$('remarks').value.trim(),initials:old?.initials||'',manual,reason,modeD:$('modeD').value,modeT:$('modeT').value};
 if(await commit(s=>{if(old)s.entries[s.entries.findIndex(x=>x.id===editId)]=e;else s.entries.push(e)},'Adjustment saved')){if(!pooled&&page==='Planner')chooseView(view,parts[0].date)}
@@ -1036,7 +1066,8 @@ $('choices').innerHTML=devices(kid($('who').value)).map((d,i)=>`<label class="ch
 }
 function compute(){
 let ds=new FormData($('form')).getAll('devices'),ts=chosen.slice().sort(),m=60*Number($('hours').value)+Number($('mins').value);
-if(pooled)return {ds:[],ts:[],m,parts:[],problem:m>0?'':'Enter at least one minute.'};
+if(!manual)m=$('factor').value==='previous'?old.original:fs.find(f=>f.id===$('factor').value)?.min??0;
+if(pooled)return {ds:[],ts:[],m,parts:[],problem:m>0?'':manual?'Enter at least one minute.':'This factor has no time. Choose another factor or set time manually.'};
 if($('dateMode').value==='range'){
 let a=$('from').value,b=$('until').value;ts=[];
 if(isDate(a)&&isDate(b))for(let t=a;t<=b&&ts.length<=366;t=shift(t,1))ts.push(t)
@@ -1072,8 +1103,9 @@ function selectMethod(next,first=false){
  $('preset').disabled=!canUseFactor;
  $('preset').setAttribute('aria-pressed',String(!manual));
  $('manual').setAttribute('aria-pressed',String(manual));
- $('presetBox').hidden=manual;$('manualReason').hidden=!manual;
- $('adjustHelp').textContent=manual?(canUseFactor?'Enter a duration or tap a shortcut. No factor required.':'Enter a duration below. You can add presets in Factors.'):'The factor fills in the time. You can adjust it for this entry.';
+ $('presetBox').hidden=manual;$('manualBox').hidden=!manual;
+ $('hours').disabled=$('mins').disabled=!manual;
+ $('factor').disabled=manual;
  duration(manual?manualTime:presetTime)
 }
 $('preset').onclick=()=>selectMethod(false);
