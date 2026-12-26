@@ -533,7 +533,6 @@ function allocate(id,editId='',device='',date=''){
   const ts=monthDates(month);
   $('pickTitle').textContent=dt(month).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   $('pickGrid').innerHTML=days.map(d=>'<small>'+d+'</small>').join('')+ts.map((t,i)=>`<button type="button" style="${i?'':'grid-column:'+(weekday(t)+1)}" data-date="${t}" class="${t<key()?'prior':''}" aria-label="${pretty(t)}" aria-pressed="${datesChosen.has(t)}" ${t<key()&&S.allowPast!==true?'disabled':''}>${i+1}</button>`).join('');
-  $('pickCount').textContent=datesChosen.size?datesChosen.size+(datesChosen.size===1?' date':' dates')+' selected'+([...datesChosen].some(t=>t.slice(0,7)!==month.slice(0,7))?' · Includes other months':''):'Select one or more dates';
   $('prevPick').disabled=month<=(S.allowPast===true?'0001-01-01':key().slice(0,7)+'-01');
   $('nextPick').disabled=month==='9999-12-01';
   preview()
@@ -543,11 +542,18 @@ function allocate(id,editId='',device='',date=''){
  $('form').querySelector('.clearDates').onclick=()=>{datesChosen.clear();changed=true;notice='';draw()};
  $('pickGrid').onclick=e=>{
   const t=e.target.dataset.date;if(!t)return;
+  if(!datesChosen.has(t)&&datesChosen.size>=(sum(amounts)||cap))return;
   datesChosen.has(t)?datesChosen.delete(t):datesChosen.add(t);
   changed=true;notice='';draw();$('pickGrid').querySelector('[data-date="'+t+'"]').focus({preventScroll:true})
  };
  function preview(){
   const dates=[...datesChosen].sort(),used=sum(amounts),left=cap-used;
+  const dayLimit=used||cap;
+  for(const b of $('pickGrid').querySelectorAll('[data-date]')){
+   const t=b.dataset.date;
+   b.disabled=!datesChosen.has(t)&&((t<key()&&S.allowPast!==true)||dates.length>=dayLimit)
+  }
+  $('pickCount').textContent=dates.length+' of '+dayLimit+' date'+(dayLimit===1?'':'s')+' selected'+(dates.some(t=>t.slice(0,7)!==month.slice(0,7))?' · Other months included':'');
   $('balanceLeft').textContent=signedTime(sign*left);
   $('usedTime').textContent=dur(used)+' / '+dur(cap);
   $('poolFill').style.width=Math.max(0,100*left/cap)+'%';
@@ -569,12 +575,16 @@ function allocate(id,editId='',device='',date=''){
   if(!dates.length)return hint('Choose one or more dates.');
   if(locked&&changed)return hint('Choose current or future dates.');
   if(!used)return hint(slots.some(x=>x.max)?'Use +5m to assign time to a device.':'No time available. Choose another date.');
+  if(dates.length>used)return hint('Each date needs at least 1m. Add time or deselect '+(dates.length-used)+' date'+(dates.length-used===1?'':'s')+'.');
   if(left<0)return hint('Reduce the assigned time to fit the pool.');
   parts=[];
   if(old&&!changed)parts=structuredClone(old.parts);
-  else slots.forEach(({days,roll},i)=>{
+  else slots.map((slot,i)=>({...slot,i})).sort((a,b)=>a.days.length-b.days.length).forEach(({days,roll,i})=>{
    let pending=amounts[i];if(!pending)return;
-   const rows=days.map(p=>({...p,min:0}));let open=rows;
+   const covered=new Set(parts.map(p=>p.date));
+   const rows=days.map(p=>({...p,min:0}));
+   if(!roll)rows.sort((a,b)=>Number(covered.has(a.date))-Number(covered.has(b.date)));
+   let open=rows;
    while(pending&&open.length){
     const share=Math.floor(pending/open.length),extra=pending%open.length;
     open.forEach((p,j)=>{
@@ -588,6 +598,8 @@ function allocate(id,editId='',device='',date=''){
   parts.sort((a,b)=>a.date.localeCompare(b.date));
   const total=sum(parts.map(p=>p.min));
   if(total!==used)return hint('Choose dates with enough available time.');
+  const assignedDates=new Set(parts.map(p=>p.date));
+  if(dates.length>1&&dates.some(t=>!assignedDates.has(t)))return hint('Some dates have no available time on the chosen devices. Change devices or deselect those dates.');
   const end=parts.at(-1).date,count=new Set(parts.map(p=>p.date)).size;
   hint(end>dates.at(-1)?'Continues through '+pretty(end)+'.':dates.length>1?(reward?'Each device’s total is split evenly across selected dates.':'Split across selected dates, up to each day’s allowance.'):'');
   $('review').hidden=false;
@@ -1066,7 +1078,7 @@ ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0};v[e.type==='Reward'?'r':'p']+=x.min;if(e.assignment&&e.note?.trim())(v.notes??=new Set()).add(e.note.trim());ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.11 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.5.12 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
 if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
