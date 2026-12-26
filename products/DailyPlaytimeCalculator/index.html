@@ -385,6 +385,9 @@ a.manageLink{font-weight:600;color:#155eb4;text-decoration:underline;text-underl
 [data-theme=dark] a.manageLink{color:#94caff}
 a.device{display:inline-block;text-decoration:none;padding:6px 4px}
 a.device:hover,a.device:focus-visible{text-decoration:underline;text-underline-offset:3px}
+body .googleBtn:disabled{background:#e4e6e7;color:#656a6e;border-color:#c7cbcd;cursor:wait;filter:grayscale(1)}
+body .googleBtn:disabled svg{opacity:.55}
+[data-theme=dark] body .googleBtn:disabled{background:#36413e;color:#b7bfbc;border-color:#56605e}
 </style><script>
 function chooseTheme(mode){
  document.documentElement.dataset.theme=mode;
@@ -858,12 +861,13 @@ const roles=['settings','playtimepool','factors','history','planner'],fields='id
 function showStatus(text){status=text;$('status').textContent=text}
 function clearSession(){try{sessionStorage.removeItem(sessionKey)}catch{}}
 function disconnect(message=''){
- if(dirtyPrefs&&!writing&&onlineDrive()&&linked&&status!=='Save unconfirmed'){clearTimeout(prefTimer);flushPrefs()}
+ if(!writing&&saveQueue.length&&onlineDrive()&&!confirm('Some edits have not synced. Sign out and discard those unsaved changes?'))return;
+ if(dirtyPrefs&&!writing&&onlineDrive()&&linked&&!saveQueue.length){clearTimeout(prefTimer);flushPrefs()}
  if(writing||polling){
   const current=generation;
   setTimeout(()=>{if(current===generation)disconnect(message)},150);return
  }
- generation++;dirtyPrefs=false;clearTimeout(prefTimer);clearTimeout(expiryTimer);clearSession();authPending=false;token='';deadline=0;
+ generation++;saveQueue.length=0;dirtyPrefs=false;clearTimeout(prefTimer);clearTimeout(expiryTimer);clearSession();authPending=false;token='';deadline=0;
  linked=me=null;S=check(fresh());ledger=new Map();closed.clear();page='Planner';tab='Reward';
  filter=kind=monthKid=monthDevice='';focusDay=key();start=monday(focusDay);
  $('modal').close();$('modal').innerHTML='';$('modal').back=null;closeTip();$('toast').hidden=true;
@@ -997,7 +1001,7 @@ async function snapshot(ctx){
    combine(repaired);
    await finish(ctx,plan,head.tag);continue
   }
-  return {data:combine(docs),version:files.planner.version,tag:head.tag}
+  return {revision:plan.revision,data:combine(docs),version:files.planner.version,tag:head.tag}
  }
  throw Error('Drive is busy. Try again shortly.')
 }
@@ -1029,7 +1033,7 @@ function drivePanel(){
  <div class="actions">${btn('Sign out','disconnect()')}</div></div>`
 }
 async function refreshDrive(){
- if(!linked||writing||polling||$('modal').open||document.hidden||!onlineDrive()||dirtyPrefs)return;
+ if(!linked||writing||saveQueue.length||polling||$('modal').open||document.hidden||!onlineDrive()||dirtyPrefs)return;
  const ctx=linked;
  polling=true;
  try{
@@ -1049,7 +1053,7 @@ function signIn(message=''){
  <div class="byline">EXCELTATION</div>
  <h1>Daily Playtime Calculator</h1>
  <p>Plan your family’s playtime, set device schedules and keep track of rewards and penalties.</p>
- <button class="googleBtn" onclick="connectGoogle()" ${ready?'':'disabled'}>
+ <button class="googleBtn" onclick="connectGoogle()" aria-busy="${authPending}" ${ready&&!authPending?'':'disabled'}>
  <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.41 38.01 46.98 31.8 46.98 24.55z"/>
@@ -1068,6 +1072,8 @@ function connectGoogle(){
   authPending=false;token='';deadline=0;me=null;signIn(msg)
  }
  authPending=true;
+ const button=document.querySelector('.googleBtn');
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
  const note=$('authNote');if(note)note.textContent='Waiting for Google…';
  try{
  const client=google.accounts.oauth2.initTokenClient({
@@ -1092,7 +1098,7 @@ async function request(url,options={}){
  const response=await fetch(url,{...options,signal:AbortSignal.timeout(25000),cache:'no-store',headers:{Authorization:'Bearer '+token,...options.headers}});
  if(epoch!==generation)throw Error('Connection changed.');
  if(response.status===401){clearSession();token="";deadline=0;expire();throw Error('Sign in again.')}
- if([409,412].includes(response.status))throw Object.assign(Error('Drive is updating. Please try again.'),{retry:true});
+ if([409,412,429,500,502,503,504].includes(response.status))throw Object.assign(Error('Drive is updating. Please try again.'),{retry:true});
  if(!response.ok)throw Error('Google Drive returned '+response.status+'. Check your account, available Drive space and app access.');
  const value=await response.json();if(epoch!==generation)throw Error('Account changed.');return {value,tag:response.headers.get('etag')}
 }
@@ -1142,28 +1148,40 @@ function applyEdit(before,after,current,replace){
  for(const k of out.kids)for(const d of Object.keys(k.base))if(!ds.has(d)&&before.devices.some(x=>x.id===d)&&!after.devices.some(x=>x.id===d))delete k.base[d];
  return check(out)
 }
-let dirtyPrefs=false,prefTimer,prefVersion=0;
+// Keep edits visible immediately. Only one writer may publish a batch at a time.
+const saveQueue=[];
+let dirtyPrefs=false,prefTimer;
 function queuePrefs(){
  if(!linked)return;
- showStatus('Saving…');dirtyPrefs=true;prefVersion++;clearTimeout(prefTimer);
+ showStatus('Saving…');dirtyPrefs=true;clearTimeout(prefTimer);
  prefTimer=setTimeout(flushPrefs,450)
 }
 function flushPrefs(){
- if(!dirtyPrefs||!linked)return;
- if(writing){prefTimer=setTimeout(flushPrefs,300);return}
- writeDrive(structuredClone(S),'',false,true)
+ if(dirtyPrefs&&linked)writeDrive(structuredClone(S),'',false,true)
 }
-async function writeDrive(next,msg,replace,prefsOnly=false){
- if(writing)return error('Finishing the previous save. Please try again in a moment.');
- const original=S,ctx=linked,serial=prefVersion,user=me.permissionId;
- clearTimeout(prefTimer);
+function writeDrive(next,msg,replace,prefsOnly=false){
+ clearTimeout(prefTimer);dirtyPrefs=false;
  next.poolView=preferences();next.view=view;
- const save=async()=>{
-  for(let attempt=0;attempt<3;attempt++){
-   try{
+ if(!same(S,next)||replace)saveQueue.push({before:S,after:next,replace});
+ S=next;
+ if(!prefsOnly){
+  $('modal').close();chooseTheme(S.theme);render()
+ }
+ showStatus('Saving…');drainSaves();
+ return true
+}
+async function publishBatch(ctx,batch){
+ const revision=crypto.randomUUID();
+ for(let attempt=0;attempt<4;attempt++){
+  try{
     const remote=await snapshot(ctx);
-    const data=applyEdit(original,next,remote.data,replace);
-    guardChanges(remote.data,data);
+    if(remote.revision===revision)return remote;
+    let data=remote.data;
+    // Preserve distinct actions and validate dependent edits in their original order.
+    for(const edit of batch){
+     const updated=applyEdit(edit.before,edit.after,data,edit.replace);
+     guardChanges(data,updated);data=updated
+    }
     const docs=splitFiles(data),prior=splitFiles(remote.data);
     const pending={},files={};
     for(const r of roles.slice(0,-1)){
@@ -1173,41 +1191,54 @@ async function writeDrive(next,msg,replace,prefsOnly=false){
     let version=remote.version;
     const multi=Object.keys(pending).length>0;
     if(multi||!same(docs.planner,prior.planner)){
-     const plan={...docs.planner,files,revision:crypto.randomUUID()};
+     const plan={...docs.planner,files,revision};
      if(multi)plan.pending=pending;
      if((await meta(ctx.ids.planner)).version!==remote.version)continue;
      let result=await put(ctx,'planner',plan,remote.tag);
      if(multi)result=await finish(ctx,plan);
      version=result.version
     }
-    if(ctx!==linked)return false;
-    if(serial===prefVersion)dirtyPrefs=false;
-    if(!prefsOnly){
-     ctx.version=version;
-     $('modal').close();
-     if(dirtyPrefs){S=data;chooseTheme(data.theme);render()}else useState(data);
-     toast(msg)
-    }else{
-     // Do not replace a dialog or rerender while the user is changing filters.
-     if(remote.version===ctx.version){
-      ctx.version=version;S.poolView=data.poolView;S.view=data.view
-     }
-    }
-    showStatus(dirtyPrefs?'Saving…':'Drive synced');return true
-   }catch(e){if(!e.retry)throw e}
+    return {data,version}
+  }catch(e){
+   if(attempt===3||!(e.retry||e.name==='TimeoutError'||e.name==='TypeError'))throw e;
+   await new Promise(resolve=>setTimeout(resolve,500*2**attempt))
   }
-  throw Error('Drive is busy. Check your changes before retrying.')
- };
- writing=true;if(!prefsOnly)$('modal').inert=true;showStatus('Saving…');
- try{return await locked(user,save)}
- catch(e){showStatus('Save unconfirmed');error(e.message+' Reload to check Drive before retrying.');return false}
- finally{writing=false;$('modal').inert=false;if(!onlineDrive())expire()}
+ }
+ throw Error('Drive changed repeatedly during the save.')
 }
+async function drainSaves(){
+ if(writing||!linked)return;
+ const ctx=linked,user=me.permissionId;
+ writing=true;
+ try{
+  while(saveQueue.length&&ctx===linked){
+   showStatus('Saving…');
+   const batch=saveQueue.slice();
+   const result=await locked(user,()=>publishBatch(ctx,batch));
+   if(ctx!==linked)return;
+   saveQueue.splice(0,batch.length);
+   ctx.version=result.version;
+   if(!saveQueue.length){
+    const changed=!same(S,result.data);
+    S=result.data;
+    if(changed&&!dirtyPrefs&&!$('modal').open)useState(S)
+   }
+  }
+  showStatus(dirtyPrefs?'Saving…':'Drive synced')
+ }catch(e){
+  if(ctx===linked){
+   showStatus('Save unconfirmed ');
+   $('status').insertAdjacentHTML('beforeend',btn('Retry','drainSaves()','link'));
+   toast(e.message)
+  }
+ }finally{writing=false;if(!onlineDrive())expire()}
+}
+window.addEventListener('online',()=>{if(saveQueue.length)drainSaves()});
 setInterval(refreshDrive,30000);
 window.addEventListener('focus',refreshDrive);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirtyPrefs){clearTimeout(prefTimer);flushPrefs()}});
-window.addEventListener('beforeunload',e=>{if(writing||dirtyPrefs){e.preventDefault();e.returnValue=''}});
-$('modal').oncancel=e=>{if(writing&&$('modal').inert)e.preventDefault()};
+window.addEventListener('beforeunload',e=>{if(writing||dirtyPrefs||saveQueue.length){e.preventDefault();e.returnValue=''}});
+
 async function boot(){
  S=check(fresh());let t;
  try{
@@ -1340,7 +1371,7 @@ ledger=new Map();
 for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0,moved:0};v[e.transfer?'moved':e.type==='Reward'?'r':'p']+=x.min;if(e.assignment&&e.note?.trim())(v.notes??=new Set()).add(e.note.trim());ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.6.0 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.6.1 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
 if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
