@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="./favicon.ico" type="image/x-icon">
-<title>Daily Playtime Calculator</title>
+<title>Daily Playtime Calculator · Exceltation</title>
 <style>
 *{box-sizing:border-box}
 :root{--green:#21684f;--line:#dfe8e2;--muted:#657970;--bg:#f4f7f5}
@@ -80,335 +79,9 @@ input[type=color]{height:43px;padding:4px}
 [hidden]{display:none!important}
 @media(max-width:850px){.pools{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.wrap,main{padding-inline:14px}nav{gap:19px}.card,.panel{padding:13px}.heading,.calhead{flex-wrap:wrap}.amount{font-size:24px}.top .actions{gap:4px}.top .btn{padding:8px}}
 @media(max-width:520px){.pools{gap:8px}.card .avatar{width:29px;height:29px;font-size:18px}.card h3{font-size:13px}.card .actions{gap:3px}.card .btn{font-size:11px;gap:1px}.card .btn svg{display:none}.row{gap:6px}td:first-child,th:first-child{width:128px}.top .actions{width:100%}#status{margin-right:auto}.schedule input{font-size:11px}.card{padding:10px}}
- 
-.switches{display:flex;gap:3px;background:#eff4f1;padding:4px;border-radius:11px}
-.switches button{font-size:12px;color:#516b60;padding:8px 13px}
-.switches [aria-pressed=true]{background:var(--green);color:white}
-.monthgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-width:630px;background:var(--line);gap:1px}
-.monthgrid>small{text-align:center;padding:8px;background:#f5f8f6}
-.datecell{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:96px;border-radius:0;background:white;padding:8px;text-align:left}
-.datecell b{align-self:flex-start;padding:3px 6px}
-.datecell.today{background:#eff9f3}
-.datecell>span{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap;background:color-mix(in srgb,var(--accent) 9%,white);border-left:3px solid var(--accent);padding:4px;border-radius:4px;font-size:11px}
-.datecell>span>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.monthfilter{padding-top:0}.monthfilter select{max-width:185px;width:auto;font-size:12px}
-.daytable{min-width:520px}.yeartable{min-width:1090px}.bank{margin-top:0}
-@media(max-width:950px){.calhead{flex-wrap:wrap}.switches{width:100%}.switches button{flex:1}.calendar h2{font-size:15px}}
-a{color:#21684f;text-underline-offset:3px}footer.wrap{border-top:1px solid var(--line);line-height:2;color:#465e53}
-body.gate{min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 20%,#e0f1e8,transparent 68%),#f5f8f6}
-.gate header,.gate footer>div{display:none}
-.gate main{flex:1;display:grid;place-items:center;padding:32px 16px;width:100%}
-.gate footer.wrap{border:0}
-.welcome{width:min(100%,435px);padding:clamp(24px,6vw,44px);border:1px solid #dae9df;border-radius:24px;background:white;text-align:center;box-shadow:0 18px 56px #183c2d0d}
-.emblem{display:grid;place-items:center;border-radius:18px;width:64px;height:64px;background:#21684f;margin:auto}
-.emblem svg{width:36px;height:36px}
-.byline{font-size:11px;font-weight:750;color:#21684f;letter-spacing:2px;margin:23px auto 9px}
-.welcome h1{font-size:clamp(24px,5vw,29px);letter-spacing:-1px}
-.welcome p{font-size:15px;margin:14px 0 25px;color:#50675c}
-.googleBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #747775;color:#1f1f1f;background:#fff;border-radius:24px;min-height:46px;font:500 15px Arial,sans-serif}
-.welcome small{display:block;margin-top:24px;color:#50675c}
-#authNote:empty{display:none}#authNote{font-size:13px;color:#21684f;margin-bottom:0}
-.wrap,main{max-width:none;width:100%;padding-inline:clamp(14px,3.6vw,104px)}
-.themeBtn{display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:36px;background:white;border:1px solid var(--line);border-radius:20px;color:#275542;font:600 13px system-ui;padding:7px 13px}
-.timePair,.dayEntry{display:grid;align-items:center;gap:12px;grid-template-columns:1fr 1fr}
-.dayEntry{grid-template-columns:minmax(72px,1fr) 2fr;border-bottom:1px solid var(--line);padding:5px 0}
-.timePair label{margin:0;display:flex;gap:5px;align-items:center;min-width:0;font-variant-numeric:tabular-nums}
-.timePair input{padding:8px;min-width:0;font-size:15px;font-variant-numeric:tabular-nums}
-.dayEntry strong{font-size:13px}.timePair span{min-width:24px}
-.quick{flex-wrap:wrap}.quick button{flex:1 1 60px}.timePair{margin:3px 0}
-@media(max-width:520px){.wrap,main{padding-inline:12px}.dayEntry{grid-template-columns:58px 1fr}.timePair{gap:5px}.timePair input{padding:8px 5px}.dayEntry strong{font-size:12px}.brand{font-size:17px}.heading,.actions{flex-wrap:wrap}}
-@media(min-width:1400px){table{font-size:14px}.cell{min-height:48px}.datecell{min-height:115px}.top{padding-top:21px}}
-:root[data-theme=dark]{color-scheme:dark;--green:#83dfb9;--muted:#afc6bb;--line:#344940;--bg:#101b17;--panel:#192822;--ink:#e5f3ec}
-html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
-[data-theme=dark] :is(header,dialog,.panel,.card,.calendar,.welcome,.btn,.datecell,td:first-child,.themeBtn,main.legal){background:var(--panel);color:var(--ink);border-color:var(--line)}
-[data-theme=dark] :is(.note,.pill,.switches,th,td:last-child,.monthgrid>small,.quick button,input,select,textarea,aside,button:hover){background:#233a31;color:#d5eae0;border-color:var(--line)}
-[data-theme=dark] :is(.device,label,.welcome p,.welcome small,footer.wrap,.switches button,small,footer,p){color:var(--muted)}
-[data-theme=dark] :is(a,nav a:first-child,.byline,#authNote){color:var(--green)}
-[data-theme=dark] :is(.line,td,.card .actions,section+section){border-color:var(--line)}
-[data-theme=dark] :is(.primary,.logo,.switches [aria-pressed=true],.today b){background:#217755;color:white}
-[data-theme=dark] :is(.soft,.today,.datecell.today,.choice:has(:checked)){background:#204b39;color:#aff1d1}
-[data-theme=dark] .red{background:#49282d;color:#ffb7b7}
-[data-theme=dark] .group td{background:color-mix(in srgb,var(--c) 22%,#17251f)}
-[data-theme=dark] .datecell>span{background:color-mix(in srgb,var(--accent) 18%,#17251f)}
-[data-theme=dark] .pos{color:#91eabf!important}[data-theme=dark] :is(.neg,#error){color:#ffaaaa!important}
-[data-theme=dark] .googleBtn{background:white;color:#202124}
-.method{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 0}
-.method button{padding:10px 4px;font-size:14px}
-.calendar{--past-grid:#b8c1c6}
-[data-theme=dark] .calendar{--past-grid:#607078}
-.calendar :is(td,th).past{border-right:1px solid var(--past-grid);border-bottom:1px solid var(--past-grid)}
-.calendar .datecell.past{outline:1px solid var(--past-grid);outline-offset:-1px}
-.calendar .datecell.past:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
-#splitOptions{display:flex;gap:8px;flex-wrap:wrap}
-#splitOptions label{flex:1 1 145px;min-width:0}
-#splitOptions select{width:100%;font-size:14px;padding-inline:6px}
-.choice{overflow-wrap:anywhere;max-width:100%}
-.choice input{flex-shrink:0}
-.panel .between>*,.between>.row,form,dialog .between>*{min-width:0;overflow-wrap:anywhere}
-dialog{overflow-y:auto;overscroll-behavior:contain;max-height:92dvh}
-body:has(dialog[open]){overflow:hidden}
-@media(max-width:700px){
- .top{padding:12px 0 6px;gap:6px}.brand{font-size:18px;gap:7px}
- .logo{padding:6px}.top .actions{width:auto}#status{font-size:11px}
- nav{display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr 1fr;gap:0;margin-inline:-8px}
- nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 0;font-size:clamp(10px,2.85vw,13px)}
- nav svg{width:18px;height:18px}
- .between.heading{gap:10px}
- main{padding-block:16px}h1{font-size:22px}
- .heading>.actions,.heading>.actions .btn,.calhead>.actions{flex:1 1 auto}
- .heading>.actions{width:100%}
- .calhead{padding:12px;gap:10px;justify-content:center}
- .calhead>.actions{width:100%;justify-content:center}
- .calhead>.actions button:nth-child(2){flex:1}
- .calhead h2{text-align:center;width:100%}
- .monthfilter select{flex:1;min-width:0}
- .btn,.choice,.themeBtn,.switches button,.quick button,#chips button,.link{min-height:42px}
- .btn,.themeBtn{padding:9px 10px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
- .line>.btn,.bank .line>.row{flex-shrink:0}
- .bank .row .btn{width:40px;font-size:18px}
- .panel,.card{padding:12px}
- .pools{grid-template-columns:repeat(2,minmax(0,1fr))}
- .card .btn{font-size:12px;padding-inline:4px}
- .card .actions{gap:4px}
- .card .btn svg{display:none}
- .card .row{min-width:0}
- .card .avatar{flex-shrink:0}
- dialog{width:calc(100vw - 16px);max-width:485px;max-height:95dvh;padding:15px;border-radius:16px}
- dialog .between>button:first-of-type{flex-shrink:0}
- input,textarea,select,.timePair input{font-size:16px;max-width:100%;min-height:42px}
- input[type=checkbox]{min-height:0;width:18px;height:18px;flex-shrink:0}
- input[type=date]{appearance:none;width:100%;display:block}
- input[type=date]::-webkit-date-and-time-value{text-align:left}
- .quick{display:grid;grid-template-columns:repeat(3,1fr)}
- .quick button{font-size:13px}
- dialog .save{min-height:46px}
- .fields>label{min-width:0}
- #addDate{white-space:nowrap;flex-shrink:0}
- #choices label{flex:1 1 122px}
- .scroll{overscroll-behavior-x:contain}
- .scroll td:first-child,.scroll th:first-child{width:110px;overflow-wrap:anywhere}
- .scroll td:first-child button{white-space:normal;overflow-wrap:anywhere;text-align:left}
- .scroll .row{gap:3px;max-width:100%}
- .scroll .avatar{display:none}
- .line button{min-height:40px}
- #toast{width:max-content;max-width:90vw}
-}
-@media(max-width:365px){
- .pools{grid-template-columns:1fr}.top{justify-content:center}
- #rangeBox{display:block}.bank .line{flex-wrap:wrap}
- .line{gap:5px}.btn{padding-inline:8px}
-}
-
-.remarks{display:block;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55;font-weight:400;margin-top:6px}
-.remarks b{font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
-.dayAdjustment{display:block;text-align:left;width:100%;padding:14px 4px;border-top:1px solid var(--line);border-radius:0}
-.dayAdjustment .between,.poolItem .between{gap:12px}
-.dayAdjustment strong,.poolItem strong{overflow-wrap:anywhere;min-width:0}
-.dayAdjustment .between>span,.poolItem .between>b{white-space:nowrap;flex-shrink:0}
-.bank{align-self:start}
-.manageHead{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
-.manageTabs{width:auto;max-width:100%;flex:1 1 285px}
-.manageTabs button{flex:1 1 auto;padding:9px 4px;min-width:0}
-.adjustList{max-height:min(55dvh,450px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}
-.adjustList>p{padding:12px 0}
-.poolItem{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.poolItem:last-child{border:0;padding-bottom:3px}
-.poolItem small{display:block;margin:4px 0}
-.poolItem .actions{margin-top:10px}
-.poolItem button{padding:8px 13px}
-@media(max-width:700px){.manageTabs{width:100%}.poolItem button{flex:1}.manageTabs button{font-size:12px}.poolItem .actions{gap:5px}}
-.poolDate{font-size:12px;padding:11px 0 6px;color:var(--muted);border-bottom:1px solid var(--line)}
-#activity>summary,#recurring summary{font-weight:700;cursor:pointer;font-size:16px;padding:6px 0}
-.bank .line>.pos,.bank .line>.neg{font-size:13px}
-.bankLink{display:block;text-align:left;width:100%;padding:0 0 8px}
-.bankLink .amount,.bankLink small{display:block}
-.bankLink .row{min-width:0;overflow-wrap:anywhere}
-.bankLink .link{flex-shrink:0;display:flex;align-items:center}
-.balanceCard{display:flex;flex-direction:column}
-.balanceCard .actions{margin-top:auto}
-.balanceCard .assignBtn{width:100%;margin:6px 0 14px;flex:none}
-.slot{margin-top:15px;border-bottom:1px solid var(--line);padding:0 0 12px}
-.slot select,.slot input[type=date]{margin:6px 0}
-button:disabled{opacity:.55;cursor:not-allowed}
-@media(max-width:700px){.pools:has(.balanceCard){grid-template-columns:1fr}.balanceCard .actions button{font-size:14px}.balanceCard .assignBtn{font-size:14px}}
-.pickDevices{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.pickDevices .choice{margin:0;display:flex;align-items:center;gap:7px;min-height:40px}
-.pickDevices .choice:has(:checked){border-color:var(--green);color:var(--green)}
-#planRows{max-height:23vh;overflow:auto;margin:8px 0 12px}
-.planLine{padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
-.planLine>div:last-child{text-align:right;white-space:nowrap}
-.planLine>div:first-child{overflow-wrap:anywhere}
-#pickGrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px}
-#pickGrid button{min-height:38px;padding:2px;background:var(--bg)}
-#pickGrid button:disabled,.pickHead button:disabled{opacity:.4;cursor:default}
-#pickGrid [aria-pressed=true]{background:#21684f;color:white}
-.pickHead{margin:12px 0 4px}.pickHead button{width:42px;font-size:21px}
-#autoLine{display:flex;align-items:center;margin:6px 0}
-#autoLine input{width:18px;height:18px;margin:0;accent-color:var(--green)}
-#planTotal{margin:10px 0;font-size:13px;color:var(--green);font-weight:600}
-#review summary{cursor:pointer;font-weight:600;padding:6px 0}
-:root{--more:#d5f4df;--less:#ffdfdf;--past:#e5e7e9}
-[data-theme=dark]{--more:#174e34;--less:#57292e;--past:#333a40}
-.calendar .above{background:var(--more)!important}
-.calendar .below{background:var(--less)!important}
-.calendar .past{background:var(--past)!important}
-.calendar td.today,.calendar .datecell.today{box-shadow:inset 0 -2px var(--green)}
-.calendar td.today:not(.above,.below),.calendar .datecell.today:not(.above,.below){background:var(--panel,white);color:inherit}
-.calendar .past :is(.pos,.neg){color:inherit!important}
-
-.calendar{--grid:#cfdad5;--child-bg:white;--tint:13%}
-[data-theme=dark] .calendar{--grid:#445d53;--child-bg:#17251f;--tint:26%}
-.calendar :is(td,th):not(.past){border-right:1px solid var(--grid);border-bottom:1px solid var(--grid)}
-.calendar .group td button{font-weight:700}
-.calendar .group td.today,.calendar .datecell.today>span{
- background:color-mix(in srgb,var(--c,var(--accent)) var(--tint),var(--child-bg))!important;
- font-weight:700;color:inherit}
-.calendar .group td.today.above,.calendar .datecell.today>span.above{box-shadow:inset 0 -3px #32a568}
-.calendar .group td.today.below,.calendar .datecell.today>span.below{box-shadow:inset 0 -3px #d66464}
-.calendar .monthgrid{background:var(--grid)}
-.calendar .datecell{gap:5px}
-.calendar .datecell>span{border-block:1px solid var(--grid);border-right:1px solid var(--grid)}
-.calendar .datecell.past>span{border-color:var(--past-grid);border-left-color:var(--accent)}
-.calendar .delta{display:block;width:100%;font-size:11px;line-height:1.4;font-weight:650}
-.calendar .datecell .delta{font-size:10px;white-space:normal}
-.calendar .past .delta span{color:inherit!important}
-.calendar th.today button{background:#21684f;color:white}
-.calendar .yeartable{min-width:1300px}
-.backLabel{display:flex;align-items:center;gap:8px;margin:12px 0}
-.backLabel input{width:18px;height:18px;margin:0}
-.backNotice{background:#fff2d7;color:#774700;border-left:3px solid #cc8c24;border-radius:6px;padding:10px;font-size:13px;margin:10px 0}
-[data-theme=dark] .backNotice{background:#44361d;color:#ffe4ae}
-#pickGrid .prior:not([aria-pressed=true]){background:var(--past);color:inherit}
-.recTotals{display:flex;flex-wrap:wrap;gap:4px 7px;margin:4px 0}
-.recTotals span{white-space:nowrap}
-#remarkTip{position:fixed;z-index:9999;pointer-events:none;max-width:min(320px,calc(100vw - 16px));padding:10px 14px;background:#152f27;color:white;border-radius:10px;font-size:14px;line-height:1.45;box-shadow:0 4px 18px #0003;white-space:pre-line;overflow-wrap:anywhere;border:1px solid #ffffff45}
-[data-remarks]{-webkit-touch-callout:none;user-select:none}
-[data-remarks] .cell,[data-remarks]>button,[data-remarks]>strong{text-decoration:underline dotted;text-underline-offset:4px}
-.deviceTotal{margin-top:8px}
-.backToDate{margin:0 0 10px;padding-left:0}
-.durationField{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;gap:6px;margin:6px 0;position:relative}
-.durationField button{min-height:44px;background:var(--bg);color:var(--green);border:1px solid var(--line);font-size:14px}
-.durationField input{min-width:0;width:100%;min-height:44px;text-align:center;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;padding:8px 4px;margin:0}
-.durationField.typing input{padding-right:28px}
-.durationField.typing:after{content:"min";pointer-events:none;position:absolute;right:72px;font-size:12px;color:var(--muted)}
-@media(max-width:380px){.durationField{grid-template-columns:47px minmax(0,1fr) 47px;gap:3px}.durationField.typing:after{right:54px}}
-.balanceHero{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 12px;background:#156448;color:white;padding:15px 17px;border-radius:14px;position:sticky;top:0;z-index:2;box-shadow:0 3px 10px #0001}
-.balanceHero.loss{background:#923d46}
-.balanceHero span{font-weight:600;font-size:13px;opacity:.92}
-.balanceHero strong{display:block;font-size:32px;line-height:1.2;letter-spacing:-1px;margin-top:3px;font-variant-numeric:tabular-nums}
-.balanceHero .used{text-align:right}
-.balanceHero .used b{display:block;font-size:15px;margin-top:4px}
-.poolTrack{grid-column:1/-1;background:#ffffff40;height:5px;border-radius:8px;overflow:hidden}
-#poolFill{height:100%;background:white;border-radius:8px}
-#deviceList{margin:8px 0}
-.deviceStep{display:grid;grid-template-columns:minmax(0,1fr) 55px 74px 55px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0;gap:3px}
-.deviceStep button{background:var(--bg);border:1px solid var(--line);color:var(--green);height:42px;font-size:14px}
-.deviceStep button:disabled{opacity:.32;cursor:default;filter:none}
-.deviceStep output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-#pickTitle{width:auto;font-size:16px;min-height:40px}
-#pickTitle:after{content:' ▾';color:var(--green)}
-#jumpPanel{display:grid;grid-template-columns:1fr 88px auto;align-items:center;gap:6px;margin-bottom:12px}
-#jumpPanel>*{margin:0;min-width:0}
-@media(max-width:390px){.deviceStep{grid-template-columns:minmax(0,1fr) 46px 61px 46px;font-size:13px}.balanceHero{padding:12px}.balanceHero strong{font-size:27px}.balanceHero .used b{font-size:13px}}
-.poolActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.actions .blueBtn{grid-column:1/-1;background:#e2efff;color:#1659a6}
-.blueTime{color:#1559a6!important}
-.calendar .movedCell{background:#e2efff!important}
-[data-theme=dark] .blueTime{color:#9dceff!important}
-[data-theme=dark] .calendar .movedCell,[data-theme=dark] .actions .blueBtn{background:#203b58!important;color:#a6d3ff}
-.transferHero,dialog .btn.primary.moveSave{background:#205fa9;color:white}
-.transferHero{margin-bottom:12px}
-#moveDevices label{margin:0;padding:9px 2px;cursor:pointer;min-height:42px}
-#moveDevices input{width:19px;height:19px;accent-color:#205fa9}
-#moveDevices span{flex:1}
-#moveDevices b{white-space:nowrap}
-#moveReview summary{cursor:pointer;font-weight:600}
-#moveHint:empty{display:none}
-.daytable{min-width:650px}
-.calendar .past .delta span.blueTime{color:#1559a6!important} [data-theme=dark] .calendar .past .delta span.blueTime{color:#9dceff!important}
-#activity{margin:18px 0}
-.chartTools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}
-.chartTools select{width:auto}
-.chartTools label{min-width:0;margin:0;flex:1 1 145px}
-.chartTools input{min-width:0;width:100%}
-.barGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
-.barGroup{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;overflow-wrap:anywhere}
-.barLabel{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;margin:14px 0 6px}
-.barLabel b{white-space:nowrap;font-variant-numeric:tabular-nums}
-.track{background:var(--bg);height:11px;border-radius:8px;overflow:hidden}
-.track i{display:block;height:100%;border-radius:8px}
-#activity small{display:block;margin:10px 0}
-dialog h2{min-width:0;overflow-wrap:anywhere}
-#pickTitle[aria-expanded=true]:after{content:' ▴'}
-#moveChild{margin-bottom:12px}
-.actions .blueBtn{white-space:normal}
-.heading>.actions{justify-content:flex-end}
-.recRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(410px,1.3fr) 96px;align-items:center;gap:16px;padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.recWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-variant-numeric:tabular-nums}
-.recWeek>div{background:var(--bg);border-radius:8px;padding:9px 1px;font-size:14px;line-height:1.45}
-.recWeek small{display:block;font-size:12px}
-.recWeek .currentDay{box-shadow:inset 0 0 0 1.5px var(--green);color:var(--green)}
-.recRow.deviceTotal{padding:12px;border-radius:10px}
-.recRow.deviceTotal .recWeek{grid-column:2/4}
-@media(min-width:901px){.recRow.deviceTotal{padding-inline:0}.recRow.deviceTotal>div:first-child{padding-left:12px}.recRow.deviceTotal .recWeek{grid-column:2}}
-@media(max-width:900px){
-.recRow{grid-template-columns:minmax(0,1fr) auto;gap:10px}
-.recRow .recWeek,.recRow.deviceTotal .recWeek{grid-column:1/-1;grid-row:2}
-.recRow .btn{grid-column:2;grid-row:1}
-.recRow.deviceTotal>div:first-child{grid-column:1/-1}
-}
-@media(max-width:520px){
-.recWeek{gap:2px}.recWeek>div,.recWeek small{font-size:11px}
-.recRow.deviceTotal{padding-inline:4px}
-.recRow>div:first-child{grid-column:1/-1}
-.recRow .btn{grid-row:3;grid-column:1/-1}
-}
-dialog .pickHead{display:grid;grid-template-columns:36px 36px minmax(0,1fr) 36px;gap:2px}
-.pickHead button{width:100%;padding:4px;min-height:40px}
-#pickToday{display:grid;place-items:center;color:var(--green);background:var(--bg)}
-#pickToday svg{width:20px;height:20px}
-#pickGrid [aria-current=date]{box-shadow:inset 0 0 0 2px var(--green)}
-#pickGrid [aria-current=date][aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--green),inset 0 0 0 3px white}
-@media(max-width:390px){#pickTitle{font-size:13px;padding:0}}
-.activityPie{width:min(164px,75%);aspect-ratio:1;border-radius:50%;margin:18px auto;background:var(--bg);display:grid;place-items:center;color:var(--muted);font-size:13px}
-.pieName{display:flex;gap:8px;align-items:baseline}
-.pieName i{width:10px;height:10px;flex:none;border-radius:50%}
-.cellActions{padding-top:16px}
-svg.activityPie{display:block;width:min(216px,100%);background:transparent;overflow:visible}
-.slice,.activityBar{cursor:help}
-.slice:hover,.slice:focus-visible{filter:brightness(1.09)}
-.slice:focus-visible{outline:none;stroke:currentColor;stroke-width:2}
-.pieTimes{font:700 15px system-ui,sans-serif;pointer-events:none;fill:white;text-anchor:middle}
-.activityBar:focus-visible{outline:2px solid var(--green);outline-offset:4px}
-.activityBar:hover i{filter:brightness(1.09)}
-a.manageLink{font-weight:600;color:#155eb4;text-decoration:underline;text-underline-offset:3px}
-[data-theme=dark] a.manageLink{color:#94caff}
-a.device{display:inline-block;text-decoration:none;padding:6px 4px}
-a.device:hover,a.device:focus-visible{text-decoration:underline;text-underline-offset:3px}
-body .googleBtn:disabled{background:#e4e6e7;color:#656a6e;border-color:#c7cbcd;cursor:wait;filter:grayscale(1)}
-body .googleBtn:disabled svg{opacity:.55}
-[data-theme=dark] body .googleBtn:disabled{background:#36413e;color:#b7bfbc;border-color:#56605e}
-</style><script>
-function chooseTheme(mode){
- document.documentElement.dataset.theme=mode;
- for(const b of document.querySelectorAll('.themeBtn')){
-  b.textContent=mode==='dark'?'☀ Light':'☾ Dark';
-  b.setAttribute('aria-label','Switch to '+(mode==='dark'?'light':'dark')+' mode')
- }
-}
-function flipTheme(){
- const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
- commit(s=>s.theme=next,'Theme saved')
-}
-let appearance=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-chooseTheme(appearance);document.addEventListener('DOMContentLoaded',()=>chooseTheme(document.documentElement.dataset.theme))
-</script>
-<body class="gate"><header><div class="wrap"><div class="between top"><div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 1v6m10-6v6M2 10h20"/><path fill="white" stroke="none" d="M10 12l6 4-6 4z"/></svg></span>Daily Playtime Calculator</div><div class="actions"><small id="status"></small></div></div><nav id="nav"></nav></div></header>
-<main id="app"></main>
-<footer class="wrap" style="padding:16px 24px 32px"><div>Daily Playtime Calculator helps adults plan children’s device schedules, rewards and penalties. Your data saves to your own Google Drive.</div><a href="./PrivacyPolicy.html">Privacy Policy</a> &nbsp; · &nbsp; <a href="./Terms.html">Terms of Service</a></footer><dialog id="modal"></dialog><div role="status" id="toast" hidden></div>
-<script src="./google-config.js"></script>
-<script async defer src="https://accounts.google.com/gsi/client"></script>
-
+</style>
+<header><div class="wrap"><div class="between top"><div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 1v6m10-6v6M2 10h20"/><path fill="white" stroke="none" d="M10 12l6 4-6 4z"/></svg></span>Playtime</div><div class="actions"><small id="status"></small><button class="btn" onclick="openFile()">Open file</button><button class="btn primary" onclick="download()">Save file</button></div></div><nav id="nav"></nav></div></header>
+<main id="app"></main><dialog id="modal"></dialog><input type="file" hidden id="file" accept=".json,application/json"><div role="status" id="toast" hidden></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -416,7 +89,7 @@ const paths={Planner:'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M7 14h3 M14 14h3',Po
 const ic=n=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`;
 const btn=(l,a,c='')=>`<button type="button" class="btn ${c}" onclick="${a}">${l}</button>`;
 const uid=()=>crypto.randomUUID?.()||'id'+Math.random().toString(36).slice(2)+Date.now();
-const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],key=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),dt=s=>new Date(s+'T12:00:00'),shift=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return key(d)},weekday=s=>(dt(s).getDay()+6)%7,monday=s=>shift(s,-weekday(s)),pretty=s=>dt(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),sum=a=>a.reduce((n,x)=>n+x,0),dur=n=>n<0?"−"+dur(-n):[n>=60?Math.floor(n/60)+'h':'',n%60||!n?n%60+'m':''].filter(Boolean).join(' ');
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],key=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),dt=s=>new Date(s+'T12:00:00'),shift=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return key(d)},weekday=s=>(dt(s).getDay()+6)%7,monday=s=>shift(s,-weekday(s)),pretty=s=>dt(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),sum=a=>a.reduce((n,x)=>n+x,0),dur=n=>[n>=60?Math.floor(n/60)+'h':'',n%60||!n?n%60+'m':''].filter(Boolean).join(' ');
 let start=monday(key()),page='Planner',filter='',kind='',tab='Reward',closed=new Set(),timer;
 const dates=()=>days.map((_,i)=>shift(start,i)),range=()=>pretty(start)+' – '+pretty(shift(start,6));
 function fresh(demo=false){
@@ -427,401 +100,8 @@ const factors=[['Good Attitude',30],['Good Behavior',10],['Obedience (Quick and 
 const entries=[['a',0,2,'pc'],['b',8,1,'ps'],['c',1,2,'sw'],['d',1,4,'tb'],['a',3,4,'ps'],['b',0,5,'xb']].map(([kid,f,n,device])=>({id:uid(),kid,type:factors[f].type,factor:factors[f].name,parts:[{device,date:shift(monday(key()),n),min:factors[f].min}],original:factors[f].min,stamp:key(),note:'Example',initials:'',modeD:'split',modeT:'split'}));
 return {kids:demo?kids:[],devices:demo?devices:[],entries:demo?entries:[],factors,demo}
 }
-const storeKey='exceltation.dailyPlaytime.v1';
+const storeKey='exceltation.dailyPlaytime.v1',prevKey=storeKey+'.previous';
 const isDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&key(dt(s))===s;
-// Each link keeps its own effective-dated schedules. No daily background writes.
-const zeroWeek=()=>Array(7).fill(0);
-function scheduleList(k,d){return k.periods?.[d]||[]}
-function allowance(k,d,t){
- const list=scheduleList(k,d);
- for(let i=list.length-1;i>=0;i--)if(list[i].from<=t)return list[i].minutes[weekday(t)];
- return 0
-}
-function prepare(s){
- for(const k of s.kids){
-  k.periods??={};
-  for(const d of Object.keys(k.periods))if(!Object.hasOwn(k.base,d))delete k.periods[d];
-  for(const [d,minutes] of Object.entries(k.base)){
-   if(!k.periods[d]){
-    // Legacy files have no schedule start. Use a stable date across devices.
-    let first='2026-12-23';
-    for(const e of s.entries)if(e.kid===k.id)for(const x of e.parts)if(x.device===d&&x.date<first)first=x.date;
-    k.periods[d]=sum(minutes)?[{from:first,minutes:minutes.slice()}]:[];
-   }
-  }
- }
-}
-function amountOf(e){return e.pool?e.original:sum(e.parts.map(p=>p.min))}
-function balance(s,id,exclude=''){
- let n=0;
- for(const e of s.entries)if(e.kid===id&&e.id!==exclude&&(e.pool||e.assignment))
-  n+=(e.type==='Reward'?1:-1)*(e.assignment?-1:1)*amountOf(e);
- return n
-}
-function poolLabel(n){return n>0?'Extra time':n<0?'Deficit':'Balanced'}
-function signedTime(n){return (n>0?'+':'')+dur(n)}
-function poolCards(){
- return `<div class="pools">${S.kids.filter(k=>page!=='Pool'||!filter||filter===k.id).map(k=>{
- const n=balance(S,k.id);
- return `<article class="card balanceCard"><button class="bankLink" onclick="managePool('${k.id}')"><span class="between"><span class="row">${avatar(k)}<b>${esc(k.name)}</b></span><span class="link">Manage ›</span></span>
- <span class="amount ${n<0?'neg':n>0?'pos':''}">${signedTime(n)}</span><small>${poolLabel(n)}</small></button>
- ${n?btn(n>0?'Assign extra time':'Assign deficit',`allocate('${k.id}')`,'primary assignBtn'):''}
- ${buttons(k.id)}</article>`
- }).join('')||btn('Add child','editKid()','primary')}</div>`
-}
-function managePool(id,view='pool',d='',t=''){
- const k=kid(id),n=balance(S,id);
- const items=S.entries.filter(e=>e.kid===id&&(view==='pool'?e.pool||e.transfer:!e.pool&&!e.transfer)).reverse();
- modal(k.name+' · Playtime pool',`<div class="note"><div class="between"><b>${poolLabel(n)}</b><b>${signedTime(n)}</b></div>Rewards and penalties offset each other. The balance shows what still needs to be assigned.</div>
- ${n?btn(n>0?'Assign extra time':'Assign deficit',`allocate('${id}')`,'primary save'):''}
- <div class="section">${buttons(id)}</div>
- <div class="switches method">${['pool','calendar'].map((v,i)=>`<button aria-pressed="${v===view}" onclick="managePool('${id}','${v}','${d}','${t}')">${i?'Assigned time':'Pool activity'}</button>`).join('')}</div>
- ${items.map(e=>`<article class="poolItem"><div class="between"><strong>${esc(entryLabel(e))}</strong><b class="${e.transfer?'blueTime':e.type==='Reward'?'pos':'neg'}">${e.transfer||e.type==='Reward'?'+':'−'}${dur(amountOf(e))}</b></div>
- <small>${e.pool?pretty(e.stamp):e.parts.map(p=>pretty(p.date)+' · '+esc(dev(p.device).name)+' · '+dur(p.min)).join('<br>')}</small>${remarks(e)}
- <div class="actions">${e.transfer?'':btn('Edit',e.assignment?`allocate('${id}','${e.id}')`:`adjust('${e.type}','','','','${e.id}')`,'soft')}${btn(e.transfer?'Undo transfer':e.assignment?'Undo assignment':'Remove',`removeRecord('entries','${e.id}')`,'red')}</div></article>`).join('')||'<p>No entries yet.</p>'}`,'manage')
-}
-function available(s,id,d,t,omit=''){
- const k=s.kids.find(k=>k.id===id);
- let n=allowance(k,d,t);
- for(const e of s.entries)if(e.kid===id&&e.id!==omit)
-  for(const part of e.parts)if(part.device===d&&part.date===t)n+=(e.type==='Reward'?1:-1)*part.min;
- return n
-}
-function guardChanges(previous,next){
- for(const e of next.entries)if(e.transfer&&!same(previous.entries.find(x=>x.id===e.id),e)){
-  const k=next.kids.find(x=>x.id===e.kid);
-  for(const p of e.parts)if(p.min>transferable(next,k,p.device,p.date,e.id)||p.date<key()&&next.allowPast!==true)
-   throw Error('The available recurring time changed. Check the selected dates again.')
- }
- for(const e of next.entries)if(e.assignment&&!e.transfer&&!same(previous.entries.find(v=>v.id===e.id),e)){
-  const room=balance(previous,e.kid,e.id)*(e.type==='Reward'?1:-1);
-  if(amountOf(e)>room)throw Error('This exceeds the unassigned balance. Choose a smaller amount.');
- }
- const seen=new Set();
- for(const e of next.entries)if(e.type==='Penalty')for(const p of e.parts){
-  const keyId=[e.kid,p.device,p.date].join('/');
-  if(seen.has(keyId))continue;seen.add(keyId);
-  const after=available(next,e.kid,p.device,p.date);
-  if(after>=0)continue;
-  const old=previous.kids.find(k=>k.id===e.kid);
-  if(old&&after>=available(previous,e.kid,p.device,p.date))continue;
-  throw Error(pretty(p.date)+' · '+next.devices.find(d=>d.id===p.device).name+' would go below zero. Reduce the penalty or move it first.')
- }
-}
-// Split older overdrawn deductions into the original charge and the portion actually used.
-// Stable IDs let two browsers read the same unsaved conversion independently.
-function recoverDeficits(s){
- const ids=new Set(s.entries.map(e=>e.id)),slots=new Map(),out=[];
- const code=(e,p)=>[e.kid,p.device,p.date].join('/');
- for(const e of s.entries)if(e.type==='Reward')for(const p of e.parts){
-  const a=code(e,p);slots.set(a,(slots.get(a)||0)+p.min)
- }
- const used=new Map();
- for(const e of s.entries){
-  if(e.pool||e.type==='Reward'){out.push(e);continue}
-  const k=s.kids.find(x=>x.id===e.kid),parts=[];
-  for(const p of e.parts){
-   const a=code(e,p),remaining=allowance(k,p.device,p.date)+(slots.get(a)||0)-(used.get(a)||0);
-   const min=Math.min(p.min,Math.max(0,remaining));
-   if(min)parts.push({...p,min});
-   used.set(a,(used.get(a)||0)+min)
-  }
-  const applied=sum(parts.map(p=>p.min)),full=amountOf(e);
-  if(applied===full){out.push(e);continue}
-  let id=e.id;
-  if(!e.assignment){
-   out.push({...e,pool:true,original:full,parts:[]});
-   let i=0;do{id='applied-'+e.id.slice(0,59)+'-'+(++i)}while(ids.has(id));ids.add(id)
-  }
-  if(applied)out.push({...e,id,assignment:true,parts,original:applied})
- }
- s.entries=out;return check(s)
-}
-// A transfer moves minutes from calendar to pool in a single reversible record.
-function transferable(s,k,d,t,omit=''){
- let remaining=allowance(k,d,t);
- for(const e of s.entries)if(e.kid===k.id&&e.id!==omit&&e.type==='Penalty')
-  for(const p of e.parts)if(p.device===d&&p.date===t)remaining-=p.min;
- return Math.max(0,remaining)
-}
-function moveRecurring(id='',device='',date=''){
- if(!S.kids.length)return editKid();
- id=(kid(id)||kid(filter)||S.kids[0]).id;
- if(date<key()&&S.allowPast!==true)date='';
- const datesChosen=new Set(date?[date]:[]);
- let k=kid(id),ds=devices(k),month=(date||key()).slice(0,7)+'-01',parts=[];
- form('Recurring playtime transfer',`<label for="moveChild">Child</label>
- <select id="moveChild">${S.kids.map(c=>`<option value="${c.id}" ${c.id===id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
- <section class="balanceHero transferHero"><div><span>Add to pool</span><strong id="moveAmount" aria-live="polite">+0m</strong></div><div class="used"><span>Pool after</span><b id="afterMove"></b></div></section>
- <p>Move available recurring time from the selected dates once. The weekly schedule stays the same.</p>
- <div id="moveDevices"></div>
- <div class="between pickHead"><button type="button" id="pickToday" title="Jump to today" aria-label="Jump to today">${ic("Planner")}</button><button type="button" aria-label="Previous month" id="prevPick">‹</button><button id="pickTitle" type="button" aria-expanded="false" aria-controls="jumpPanel"></button><button type="button" aria-label="Next month" id="nextPick">›</button></div>
- <div id="jumpPanel" hidden><select id="jumpMonth" aria-label="Month">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${new Date(2020,i,1).toLocaleDateString('en-US',{month:'long'})}</option>`).join('')}</select>
- <input type="number" aria-label="Year" id="jumpYear" inputmode="numeric" min="1000" max="9999"><button type="button" class="btn soft" id="jumpGo">Go</button></div>
- <div id="pickGrid"></div><div class="between"><small id="pickCount"></small>${btn('Clear dates','','link clearDates')}</div>
-
- <div class="backNotice" hidden id="pastMove"></div><p id="moveHint"></p>
- <details id="moveReview"><summary>Review transfer</summary><div id="planRows"></div></details>
- <label>Remarks (optional)<input id="moveNote" maxlength="180"></label>`,async()=>{
-  preview();if(!parts.length)return;
-  const total=sum(parts.map(p=>p.min));
-  const e={id:uid(),kid:id,type:'Penalty',factor:'Recurring playtime transfer',assignment:true,transfer:true,original:total,parts,stamp:key(),initials:'',note:$('moveNote').value.trim(),modeD:'split',modeT:'split'};
-  await commit(s=>s.entries.push(e),dur(total)+' moved to the pool')
- },'Add to pool');
- const save=$('form').querySelector('.save');
- save.classList.add('moveSave');
- function listDevices(selected=''){
-  $('moveDevices').innerHTML=ds.map((d,i)=>`<label class="line"><input type="checkbox" value="${d.id}" ${d.id===selected?'checked':''}><span>${esc(d.name)}</span><b id="room${i}"></b></label>`).join('')||'<p>Link a device for this child in Settings or choose another child.</p>'
- }
- listDevices(device);
- $('moveChild').onchange=()=>{
-  id=$('moveChild').value;k=kid(id);ds=devices(k);
-  listDevices();preview()
- };
- $('moveDevices').onchange=preview;
- function preview(){
-  const dates=[...datesChosen].sort(),checked=[...$('moveDevices').querySelectorAll('input:checked')].map(el=>el.value);
-  parts=[];
-  let skipped=0;
-  ds.forEach((d,i)=>{
-   let amount=0;
-   for(const date of dates){
-    const min=transferable(S,k,d.id,date);
-    amount+=min;
-    if(checked.includes(d.id)){
-     if(min)parts.push({date,device:d.id,min});else skipped++
-    }
-   }
-   $('room'+i).textContent=dates.length?dur(amount):'—'
-  });
-  parts.sort((a,b)=>a.date.localeCompare(b.date));
-  const total=sum(parts.map(p=>p.min));
-  $('pickCount').textContent=dates.length?dates.length+(dates.length===1?' date':' dates')+' selected':'Select one or more dates';
-  $('moveAmount').textContent='+'+dur(total);
-  $('afterMove').textContent=signedTime(balance(S,id)+total);
-  $('pastMove').hidden=!dates.some(t=>t<key());
-  $('pastMove').textContent='Backdating · This transfer changes past allowances.';
-  $('moveHint').textContent=!ds.length?'':!dates.length?'Choose dates to see available time per device.':!checked.length?'Check the devices to take time from.':!total?'No recurring time left for this selection.':skipped?'Devices and dates with no available time are skipped.':'';
-  $('moveReview').hidden=!total;
-  $('planRows').innerHTML=parts.map(p=>`<div class="between planLine"><span>${pretty(p.date)} · ${esc(dev(p.device).name)}</span><b class="blueTime">−${dur(p.min)}</b></div>`).join('');
-  save.disabled=!total;save.textContent=total?'Add '+dur(total)+' to pool':'Add to pool'
- }
-  function jump(open){
-  $('jumpPanel').hidden=!open;$('pickTitle').setAttribute('aria-expanded',String(open));
-  $('jumpMonth').value=+month.slice(5,7);$('jumpYear').value=month.slice(0,4);
-  $('jumpYear').disabled=!open;
- }
- jump(false);
- $('pickTitle').onclick=()=>jump($('jumpPanel').hidden);
- $('jumpYear').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('jumpGo').click()}};
- $('jumpGo').onclick=()=>{
-  const y=Number($('jumpYear').value);
-  if(!Number.isInteger(y)||y<1000||y>9999){$('jumpYear').focus();return}
-  const next=y+'-'+$('jumpMonth').value.padStart(2,'0')+'-01';
-  month=S.allowPast!==true&&next<key().slice(0,7)+'-01'?key().slice(0,7)+'-01':next;
-  jump(false);draw()
- };
- function draw(){
-  jump(false);
-  const ts=monthDates(month);
-  $('pickTitle').textContent=dt(month).toLocaleDateString('en-US',{month:'long',year:'numeric'});
-  $('pickGrid').innerHTML=days.map(d=>'<small>'+d+'</small>').join('')+ts.map((t,i)=>`<button type="button" style="${i?'':'grid-column:'+(weekday(t)+1)}" data-date="${t}" ${t===key()?'aria-current="date"':''} class="${t<key()?'prior':''}" aria-label="${pretty(t)}" aria-pressed="${datesChosen.has(t)}" ${t<key()&&S.allowPast!==true?'disabled':''}>${i+1}</button>`).join('');
-  $('prevPick').disabled=month<=(S.allowPast===true?'0001-01-01':key().slice(0,7)+'-01');
-  $('nextPick').disabled=month==='9999-12-01';
-  preview()
- }
- $('pickToday').onclick=()=>{
-  month=key().slice(0,7)+'-01';draw();
-  const today=$('pickGrid').querySelector('[aria-current="date"]');
-  if(today&&!today.disabled)today.focus({preventScroll:true})
- };
- $('prevPick').onclick=()=>{month=shift(month,-1).slice(0,7)+'-01';draw()};
- $('nextPick').onclick=()=>{month=shift(month,32).slice(0,7)+'-01';draw()};
- $('form').querySelector('.clearDates').onclick=()=>{datesChosen.clear();draw()};
- $('pickGrid').onclick=e=>{
-  const t=e.target.dataset.date;if(!t)return;
-
-  datesChosen.has(t)?datesChosen.delete(t):datesChosen.add(t);
-  draw();$('pickGrid').querySelector('[data-date="'+t+'"]').focus({preventScroll:true})
- };
-
- draw()
-}
-
-function allocate(id,editId='',device='',date=''){
- const k=kid(id),old=S.entries.find(e=>e.id===editId),n=balance(S,id,editId),ds=devices(k);
- if(!ds.length)return modal('Link a device','<p>Add a device for '+esc(k.name)+' in Settings first. The balance will stay in the pool.</p>'+btn('Settings',"$('modal').close();go('Settings')",'primary save'));
- if(!n||old&&(old.type==='Reward')!==(n>0))return modal('Balance changed','<p>Undo this assignment before redistributing the current balance.</p>'+btn('Undo assignment',`removeRecord('entries','${editId}')`,'red save'));
- const reward=n>0,cap=Math.abs(n),label=reward?'Assign extra time':'Assign deficit';
- const datesChosen=new Set(old?old.splitRequest?.dates||old.parts.map(p=>p.date):date?[date]:[]);
- const amounts=ds.map(d=>old?sum(old.parts.filter(p=>p.device===d.id).map(p=>p.min)):0);
- let month=([...datesChosen].sort()[0]||key()).slice(0,7)+'-01',parts=[],changed=false,notice='';
- const sign=reward?1:-1;
- form(label,`<section class="balanceHero ${reward?'gain':'loss'}">
- <div><span>${esc(k.name)} · ${reward?'Extra time left':'Deficit left'}</span><strong id="balanceLeft" aria-live="polite"></strong></div>
- <div class="used"><span>Assigned</span><b id="usedTime"></b></div>
- <div class="poolTrack"><div id="poolFill"></div></div></section>
- <div id="deviceList">${ds.map((d,i)=>`<div class="deviceStep">
- <strong>${esc(d.name)}</strong>
- <button type="button" id="less${i}" aria-label="Decrease ${esc(d.name)}" data-index="${i}" data-dir="-1">−5m</button>
- <output id="take${i}" aria-label="${esc(d.name)} duration">0m</output>
- <button type="button" id="more${i}" aria-label="Increase ${esc(d.name)}" data-index="${i}" data-dir="1">+5m</button></div>`).join('')}</div>
- <div class="between pickHead"><button type="button" id="pickToday" title="Jump to today" aria-label="Jump to today">${ic("Planner")}</button><button type="button" aria-label="Previous month" id="prevPick">‹</button><button id="pickTitle" type="button" aria-expanded="false" aria-controls="jumpPanel"></button><button type="button" aria-label="Next month" id="nextPick">›</button></div>
- <div id="jumpPanel" hidden><select id="jumpMonth" aria-label="Month">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${new Date(2020,i,1).toLocaleDateString('en-US',{month:'long'})}</option>`).join('')}</select>
- <input type="number" aria-label="Year" id="jumpYear" inputmode="numeric" min="1000" max="9999"><button type="button" class="btn soft" id="jumpGo">Go</button></div>
- <div id="pickGrid"></div><div class="between"><small id="pickCount"></small>${btn('Clear dates','','link clearDates')}</div>
- <div class="backNotice" id="backWarning" hidden></div>
- <div id="planTotal" role="status"></div><details id="review"><summary>Preview</summary><div id="planRows"></div></details>
- <label>Remarks (optional)<input id="assignmentNote" maxlength="180" value="${esc(old?.note||'')}"></label>`,async()=>{
-  if(!preview())return;
-  const e={...old,id:editId||uid(),kid:id,type:reward?'Reward':'Penalty',assignment:true,parts,original:sum(parts.map(p=>p.min)),factor:reward?'Extra time':'Deficit',note:$('assignmentNote').value.trim(),stamp:old?.stamp||key(),modeD:'split',modeT:'split',splitRequest:{dates:[...datesChosen].sort()},initials:''};
-  await commit(s=>{if(old)s.entries[s.entries.findIndex(x=>x.id===editId)]=e;else s.entries.push(e)},'Calendar updated')
- },label);
- const save=$('form').querySelector('.save');
- let slots=[];
- function jump(open){
-  $('jumpPanel').hidden=!open;$('pickTitle').setAttribute('aria-expanded',String(open));
-  $('jumpMonth').value=+month.slice(5,7);$('jumpYear').value=month.slice(0,4);
-  $('jumpYear').disabled=!open;
- }
- jump(false);
- $('pickTitle').onclick=()=>jump($('jumpPanel').hidden);
- $('jumpYear').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('jumpGo').click()}};
- $('jumpGo').onclick=()=>{
-  const y=Number($('jumpYear').value);
-  if(!Number.isInteger(y)||y<1000||y>9999){$('jumpYear').focus();return}
-  const next=y+'-'+$('jumpMonth').value.padStart(2,'0')+'-01';
-  month=S.allowPast!==true&&next<key().slice(0,7)+'-01'?key().slice(0,7)+'-01':next;
-  jump(false);draw()
- };
- $('deviceList').onclick=e=>{
-  const b=e.target.closest('button');if(!b||b.disabled)return;
-  const i=+b.dataset.index;
-  amounts[i]+=Number(b.dataset.change);changed=true;notice='';preview()
- };
- function buildSlots(){
-  const dates=[...datesChosen].sort();
-  slots=ds.map((d,i)=>{
-   const days=[];
-   function add(t){
-    const limit=reward?10139:Math.max(0,Math.min(10139,available(S,id,d.id,t,editId)));
-    if(limit)days.push({date:t,device:d.id,limit})
-   }
-   dates.forEach(add);
-   const roll=!reward&&dates.length===1&&dates[0]>=key();
-   if(roll){
-    let capacity=sum(days.map(p=>p.limit));
-    for(let j=1;j<=365&&capacity<cap;j++){
-     const t=shift(dates[0],j);if(!isDate(t))break;
-     const prev=days.length;add(t);if(days.length>prev)capacity+=days.at(-1).limit
-    }
-   }
-   const max=dates.length?sum(days.map(p=>p.limit)):cap;
-   if(changed&&amounts[i]>max){amounts[i]=max;notice='Amounts adjusted to fit the selected dates.'}
-   return {days,max,roll}
-  })
- }
- function draw(){
-  jump(false);buildSlots();
-  const ts=monthDates(month);
-  $('pickTitle').textContent=dt(month).toLocaleDateString('en-US',{month:'long',year:'numeric'});
-  $('pickGrid').innerHTML=days.map(d=>'<small>'+d+'</small>').join('')+ts.map((t,i)=>`<button type="button" style="${i?'':'grid-column:'+(weekday(t)+1)}" data-date="${t}" ${t===key()?'aria-current="date"':''} class="${t<key()?'prior':''}" aria-label="${pretty(t)}" aria-pressed="${datesChosen.has(t)}" ${t<key()&&S.allowPast!==true?'disabled':''}>${i+1}</button>`).join('');
-  $('prevPick').disabled=month<=(S.allowPast===true?'0001-01-01':key().slice(0,7)+'-01');
-  $('nextPick').disabled=month==='9999-12-01';
-  preview()
- }
- $('pickToday').onclick=()=>{
-  month=key().slice(0,7)+'-01';draw();
-  const today=$('pickGrid').querySelector('[aria-current="date"]');
-  if(today&&!today.disabled)today.focus({preventScroll:true})
- };
- $('prevPick').onclick=()=>{month=shift(month,-1).slice(0,7)+'-01';draw()};
- $('nextPick').onclick=()=>{month=shift(month,32).slice(0,7)+'-01';draw()};
- $('form').querySelector('.clearDates').onclick=()=>{datesChosen.clear();changed=true;notice='';draw()};
- $('pickGrid').onclick=e=>{
-  const t=e.target.dataset.date;if(!t)return;
-  if(!datesChosen.has(t)&&datesChosen.size>=(sum(amounts)||cap))return;
-  datesChosen.has(t)?datesChosen.delete(t):datesChosen.add(t);
-  changed=true;notice='';draw();$('pickGrid').querySelector('[data-date="'+t+'"]').focus({preventScroll:true})
- };
- function preview(){
-  const dates=[...datesChosen].sort(),used=sum(amounts),left=cap-used;
-  const dayLimit=used||cap;
-  for(const b of $('pickGrid').querySelectorAll('[data-date]')){
-   const t=b.dataset.date;
-   b.disabled=!datesChosen.has(t)&&((t<key()&&S.allowPast!==true)||dates.length>=dayLimit)
-  }
-  $('pickCount').textContent=dates.length+' of '+dayLimit+' date'+(dayLimit===1?'':'s')+' selected'+(dates.some(t=>t.slice(0,7)!==month.slice(0,7))?' · Other months included':'');
-  $('balanceLeft').textContent=signedTime(sign*left);
-  $('usedTime').textContent=dur(used)+' / '+dur(cap);
-  $('poolFill').style.width=Math.max(0,100*left/cap)+'%';
-  const past=dates.filter(t=>t<key()),locked=past.length&&S.allowPast!==true;
-  $('backWarning').hidden=!past.length;
-  $('backWarning').textContent=locked?'Enable backdating in Settings to edit past dates.':'Backdating · '+past.map(pretty).join(', ');
-  amounts.forEach((v,i)=>{
-   const minus=Math.min(5,v),plus=Math.max(0,Math.min(5,left,slots[i].max-v));
-   $('take'+i).textContent=dur(v);
-   for(const [key,delta] of [['less',-minus],['more',plus]]){
-    const b=$(key+i);b.disabled=!delta||!!locked;b.dataset.change=delta;
-    b.textContent=(key==='less'?'−':'+')+(Math.abs(delta)||5)+'m';
-    b.setAttribute('aria-label',(key==='less'?'Decrease ':'Increase ')+ds[i].name+' by '+(Math.abs(delta)||5)+' minutes')
-   }
-  });
-  save.disabled=true;save.textContent=old?'Save changes':label;
-  $('review').hidden=true;
-  const hint=text=>{$('planTotal').textContent=[notice,text].filter(Boolean).join(' ');return false};
-  if(!dates.length)return hint('Choose one or more dates.');
-  if(locked&&changed)return hint('Choose current or future dates.');
-  if(!used)return hint(slots.some(x=>x.max)?'Use +5m to assign time to a device.':'No time available. Choose another date.');
-  if(dates.length>used)return hint('Each date needs at least 1m. Add time or deselect '+(dates.length-used)+' date'+(dates.length-used===1?'':'s')+'.');
-  if(left<0)return hint('Reduce the assigned time to fit the pool.');
-  parts=[];
-  if(old&&!changed)parts=structuredClone(old.parts);
-  else slots.map((slot,i)=>({...slot,i})).sort((a,b)=>a.days.length-b.days.length).forEach(({days,roll,i})=>{
-   let pending=amounts[i];if(!pending)return;
-   const covered=new Set(parts.map(p=>p.date));
-   const rows=days.map(p=>({...p,min:0}));
-   if(!roll)rows.sort((a,b)=>Number(covered.has(a.date))-Number(covered.has(b.date)));
-   let open=rows;
-   while(pending&&open.length){
-    const share=Math.floor(pending/open.length),extra=pending%open.length;
-    open.forEach((p,j)=>{
-     const m=Math.min(p.limit-p.min,roll?pending:share+(j<extra?1:0));
-     p.min+=m;pending-=m
-    });
-    open=open.filter(p=>p.min<p.limit)
-   }
-   for(const {device,date,min} of rows)if(min)parts.push({device,date,min})
-  });
-  parts.sort((a,b)=>a.date.localeCompare(b.date));
-  const total=sum(parts.map(p=>p.min));
-  if(total!==used)return hint('Choose dates with enough available time.');
-  const assignedDates=new Set(parts.map(p=>p.date));
-  if(dates.length>1&&dates.some(t=>!assignedDates.has(t)))return hint('Some dates have no available time on the chosen devices. Change devices or deselect those dates.');
-  const end=parts.at(-1).date,count=new Set(parts.map(p=>p.date)).size;
-  hint(end>dates.at(-1)?'Continues through '+pretty(end)+'.':dates.length>1?(reward?'Each device’s total is split evenly across selected dates.':'Split across selected dates, up to each day’s allowance.'):'');
-  $('review').hidden=false;
-  $('review').querySelector('summary').textContent='Preview · '+count+(count===1?' day':' days')+' · '+dur(total);
-  $('planRows').innerHTML=parts.map(p=>{
-   const before=available(S,id,p.device,p.date,editId);
-   return `<div class="between planLine"><div><b>${esc(dev(p.device).name)}</b><br><small>${pretty(p.date)}</small></div><div><b class="${reward?'pos':'neg'}">${reward?'+':'−'}${dur(p.min)}</b><br><small>${dur(before)} → ${dur(before+(reward?p.min:-p.min))}</small></div></div>`
-  }).join('');
-  save.textContent=(parts.some(p=>p.date<key())?'Backdate · ':'')+(old?'Save changes':reward?'Add':'Deduct')+' · '+dur(total);
-  save.disabled=false;return true
- }
- draw()
-}
-let lastDay=key();
-function rollover(){
- if(lastDay===key()||!S||writing||$('modal').open)return;
- const follow=focusDay===lastDay;lastDay=key();
- if(follow){focusDay=lastDay;start=monday(focusDay)}
- if(page==='Pool'||page==='Planner')render()
-}
-setInterval(rollover,15000);
-window.addEventListener('focus',rollover);
-$('modal').addEventListener('close',rollover);
-
 function check(s){
 const assert=(ok,msg='Invalid or incomplete playtime data.')=>{if(!ok)throw Error(msg)},str=x=>typeof x==='string'&&x.length<=2000,num=x=>Number.isSafeInteger(x)&&x>=0&&x<=10139,validType=x=>['Reward','Penalty'].includes(x);
 for(let a of [s.kids,s.devices,s.factors,s.entries]){
@@ -834,952 +114,195 @@ assert(str(k.avatar)&&typeof k.color==='string'&&/^#[a-f0-9]{6}$/i.test(k.color)
 for(let [id,b] of Object.entries(k.base))assert(s.devices.some(d=>d.id===id)&&Array.isArray(b)&&b.length===7&&b.every(n=>num(n)&&n<=1440))
 }
 for(let f of s.factors)assert(num(f.min)&&validType(f.type));
-prepare(s);
-for(const k of s.kids)for(const [d,list] of Object.entries(k.periods)){
- assert(Array.isArray(list));
- list.forEach((v,i)=>assert(isDate(v.from)&&(!i||v.from>list[i-1].from)&&Array.isArray(v.minutes)&&v.minutes.length===7&&v.minutes.every(n=>num(n)&&n<=1440)))
-}
+const balances=new Map();
 for(let e of s.entries){
 let k=s.kids.find(x=>x.id===e.kid);
-assert(k&&validType(e.type)&&str(e.factor)&&str(e.note)&&str(e.initials)&&isDate(e.stamp)&&Number.isSafeInteger(e.original)&&e.original>0&&Array.isArray(e.parts)&&(e.pool?e.parts.length===0&&!e.assignment:e.parts.length>0)&&[e.modeD,e.modeT].every(m=>['split','each'].includes(m)));
-if(e.transfer)assert(e.assignment&&e.type==='Penalty'&&!e.pool);
+assert(k&&validType(e.type)&&str(e.factor)&&str(e.note)&&str(e.initials)&&isDate(e.stamp)&&num(e.original)&&e.original>0&&Array.isArray(e.parts)&&e.parts.length&&[e.modeD,e.modeT].every(m=>['split','each'].includes(m)));
 const seen=new Set();
 for(let x of e.parts){
 assert(typeof x.device==='string'&&Object.hasOwn(k.base,x.device)&&isDate(x.date)&&num(x.min)&&x.min>0);
 let id=[k.id,x.device,x.date].join('/');
 assert(!seen.has(id));seen.add(id);
+balances.set(id,(balances.get(id)??k.base[x.device][weekday(x.date)])+(e.type==='Reward'?1:-1)*x.min)
 }}
-
+for(let [id,n] of balances)if(n<0){let [k,d,t]=id.split('/');throw Error(s.kids.find(x=>x.id===k).name+' · '+s.devices.find(x=>x.id===d).name+' · '+pretty(t)+' would be below zero. Reduce the penalty or keep its supporting allowance.')}
 return s
 }
-let S,status='',token='',deadline=0,me=null,linked=null,writing=false,polling=false,generation=0,authPending=false,expiryTimer;
-const cfg=window.PLAYTIME_GOOGLE||{},ready=!!cfg.clientId;
-const api='https://www.googleapis.com/drive/v3/',upload='https://www.googleapis.com/upload/drive/v3/files';
-const sessionKey='exceltation.playtime.personal.tab',onlineDrive=()=>!!token&&Date.now()<deadline;
-const folderName='DailyPlaytimeCalculator',folderMime='application/vnd.google-apps.folder';
-const roles=['settings','playtimepool','factors','history','planner'],fields='id,name,version,trashed,shared,ownedByMe,appProperties,parents,mimeType';
-function showStatus(text){status=text;$('status').textContent=text}
-function clearSession(){try{sessionStorage.removeItem(sessionKey)}catch{}}
-function disconnect(message=''){
- if(!writing&&saveQueue.length&&onlineDrive()&&!confirm('Some edits have not synced. Sign out and discard those unsaved changes?'))return;
- if(dirtyPrefs&&!writing&&onlineDrive()&&linked&&!saveQueue.length){clearTimeout(prefTimer);flushPrefs()}
- if(writing||polling){
-  const current=generation;
-  setTimeout(()=>{if(current===generation)disconnect(message)},150);return
- }
- generation++;saveQueue.length=0;dirtyPrefs=false;clearTimeout(prefTimer);clearTimeout(expiryTimer);clearSession();authPending=false;token='';deadline=0;
- linked=me=null;S=check(fresh());ledger=new Map();closed.clear();page='Planner';tab='Reward';
- filter=kind=monthKid=monthDevice='';focusDay=key();start=monday(focusDay);
- $('modal').close();$('modal').innerHTML='';$('modal').back=null;closeTip();$('toast').hidden=true;
- resetPreferences();chooseTheme(appearance);signIn(message)
-}
-function expire(){
- if(onlineDrive())return;
- if(writing||polling){expiryTimer=setTimeout(expire,300);return}
- disconnect('Your Google session ended. Sign in to continue.')
-}
-function resetPreferences(){
- view='Week';chartOpen=showRecurring=false;chartView='bar';chartMode='all';chartFrom=chartTo=''
-}
-function preferences(){return {chartOpen,showRecurring,chartView,chartMode,chartFrom,chartTo}}
-function setPreferences(data){
- const p=data.poolView||{};
- chartOpen=p.chartOpen===true;showRecurring=p.showRecurring===true;
- chartView=p.chartView==='pie'?'pie':'bar';chartMode=p.chartMode==='range'?'range':'all';
- chartFrom=isDate(p.chartFrom)?p.chartFrom:'';chartTo=isDate(p.chartTo)?p.chartTo:'';
- view=['Day','Week','Month','Year'].includes(data.view)?data.view:'Week'
-}
-function splitFiles(s){
- const schedules=s.kids.map(({id,base,periods})=>({id,base,periods}));
- return {
-  settings:{kids:s.kids.map(({base,periods,...k})=>k),devices:s.devices,allowPast:!!s.allowPast,theme:s.theme||appearance},
-  playtimepool:{schedules,activity:s.entries.filter(e=>e.pool||e.transfer),display:s.poolView||{}},
-  factors:{factors:s.factors},
-  history:{entries:s.entries.map(({id,kid,type,factor,stamp,manual,assignment,transfer,original,note})=>({id,kid,type:transfer?'Transfer':type,factor,stamp,manual,assignment,transfer,original,note}))},
-  planner:{view:s.view||'Week',adjustments:s.entries.filter(e=>!e.pool&&!e.transfer)}
- }
-}
-function combine(d){
- const {kids,devices,allowPast,theme}=d.settings;
- const schedules=new Map(d.playtimepool.schedules.map(k=>[k.id,k]));
- const records=[...d.playtimepool.activity,...d.planner.adjustments];
- const byId=new Map(records.map(e=>[e.id,e]));
- if(records.length!==d.history.entries.length||schedules.size!==kids.length)throw Error('Incomplete Drive records. Check your files before continuing.');
- return check({kids:kids.map(k=>({...k,base:schedules.get(k.id).base,periods:schedules.get(k.id).periods})),devices,allowPast,theme,
- factors:d.factors.factors,entries:d.history.entries.map(e=>byId.get(e.id)),view:d.planner.view,poolView:d.playtimepool.display})
-}
-function pathId(id){
- if(!/^[a-zA-Z0-9_-]+$/.test(id))throw Error('Invalid Drive identifier.');
- return id
-}
-function verify(f,role,parent){
- if(!f||!f.ownedByMe||f.shared!==false||f.trashed||f.appProperties?.dpcPersonal!==role||f.appProperties?.owner!==me.permissionId||
- f.mimeType!==(parent?'application/json':folderMime)||parent&&!f.parents?.includes(parent))throw Error('Use only your own private calculator folder and files. Check Drive sharing and restore any moved files.');
- pathId(f.id);return f
-}
-async function list(q){
- let result=[],pageToken='';
- do{
-  const params=new URLSearchParams({q:"trashed = false and 'me' in owners and "+q,spaces:'drive',fields:'nextPageToken,incompleteSearch,files('+fields+')',pageSize:100});
-  if(pageToken)params.set('pageToken',pageToken);
-  const {value}=await request(api+'files?'+params);
-  if(value.incompleteSearch)throw Error('Drive could not finish searching. Try again.');
-  result.push(...value.files);pageToken=value.nextPageToken
- }while(pageToken);
- return result
-}
-async function createPart(role,parent,data){
- const meta={name:parent?role+'.json':folderName,mimeType:parent?'application/json':folderMime,appProperties:{dpcPersonal:role,owner:me.permissionId}};
- if(parent)meta.parents=[parent];
- const boundary='dpc_'+crypto.randomUUID();
- const body=parent?['--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify(meta),'--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify(data),'--'+boundary+'--',''].join('\r\n'):JSON.stringify(meta);
- const {value}=await request(parent?upload+'?uploadType=multipart&fields='+fields:api+'files?fields='+fields,{method:'POST',headers:{'Content-Type':parent?'multipart/related; boundary='+boundary:'application/json'},body});
- return verify(value,role,parent)
-}
-async function provision(){
- const folders=await list("appProperties has { key='dpcPersonal' and value='folder' }");
- if(folders.length>1)throw Error('Multiple calculator folders found. Keep only one active calculator folder in My Drive.');
- const folder=folders.length?verify(folders[0],'folder'):await createPart('folder');
- const files=await list("'"+folder.id+"' in parents");
- const ids={};
- for(const f of files){
-  const role=f.appProperties?.dpcPersonal;
-  if(!roles.includes(role))continue;
-  if(ids[role])throw Error('Duplicate '+role+'.json found. Restore the original file set.');
-  ids[role]=verify(f,role,folder.id).id
- }
- if((folder.appProperties.initialized||ids.planner)&&roles.some(r=>!ids[r]))throw Error('A calculator file is missing. Restore it from Drive trash before continuing.');
- if(!ids.planner){
-  const initial=splitFiles(check({...fresh(),theme:appearance,poolView:preferences(),view:'Week'}));
-  for(const role of roles){
-   if(ids[role])continue;
-   if(role==='planner')initial.planner.files={...ids};
-   ids[role]=(await createPart(role,folder.id,initial[role])).id
-  }
- }
- if(!folder.appProperties.initialized){
-  await request(api+'files/'+folder.id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:{...folder.appProperties,initialized:'1'}})})
- }
- return {id:folder.id,ids}
-}
-async function meta(id){return (await request(api+'files/'+pathId(id)+'?fields='+fields)).value}
-async function inspect(ctx){
- verify(await meta(ctx.id),'folder');
- const files=await list("'"+ctx.id+"' in parents");
- return Object.fromEntries(roles.map(r=>[r,verify(files.find(f=>f.id===ctx.ids[r]),r,ctx.id)]))
-}
-async function readPart(ctx,r){return request(api+'files/'+pathId(ctx.ids[r])+'?alt=media')}
-async function put(ctx,r,data,tag){
- const headers={'Content-Type':'application/json; charset=UTF-8'};
- if(tag)headers['If-Match']=tag;
- const {value}=await request(upload+'/'+pathId(ctx.ids[r])+'?uploadType=media&fields='+fields,{method:'PATCH',headers,body:JSON.stringify(data)});
- return verify(value,r,ctx.id)
-}
-// Planner is written first with the outstanding parts. A stopped save can be
-// completed idempotently on the next open without another file or local backup.
-async function finish(ctx,plan,tag){
- for(const r of roles.slice(0,-1)){
-  if(!Object.hasOwn(plan.pending,r))continue;
-  const file=await readPart(ctx,r);
-  if(!same(file.value,plan.pending[r]))await put(ctx,r,plan.pending[r],file.tag)
- }
- const head=await readPart(ctx,'planner');
- if(!same(head.value,plan))throw Object.assign(Error('Drive changed.'),{retry:true});
- const {pending,...done}=plan;
- return put(ctx,'planner',done,head.tag||tag)
-}
-async function snapshot(ctx){
- for(let attempt=0;attempt<4;attempt++){
-  const files=await inspect(ctx),head=await readPart(ctx,'planner'),plan=head.value;
-  if(!plan.files||roles.slice(0,-1).some(r=>plan.files[r]!==ctx.ids[r]))throw Error('The calculator files do not match. Restore this folder’s original files.');
-  const parts=await Promise.all(roles.slice(0,-1).map(async r=>[r,(await readPart(ctx,r)).value]));
-  const docs={...Object.fromEntries(parts),planner:plan};
-  if((await meta(ctx.ids.planner)).version!==files.planner.version)continue;
-  if(plan.pending){
-   const repaired={...docs};
-   for(const r of roles.slice(0,-1))if(Object.hasOwn(plan.pending,r))repaired[r]=plan.pending[r];
-   combine(repaired);
-   await finish(ctx,plan,head.tag);continue
-  }
-  return {revision:plan.revision,data:combine(docs),version:files.planner.version,tag:head.tag}
- }
- throw Error('Drive is busy. Try again shortly.')
-}
-function locked(user,work){
- const epoch=generation;
- const run=()=>{if(epoch!==generation||user!==me?.permissionId)throw Error('Account changed.');return work()};
- return navigator.locks?navigator.locks.request('dpc-personal-'+user,run):run()
-}
-function useState(data){
- S=data;chooseTheme(data.theme==='dark'?'dark':'light');setPreferences(data);showStatus('Drive synced');render()
-}
-async function openAccount(epoch,expected){
- const {value}=await request(api+'about?fields=user(permissionId,emailAddress,displayName)');
- if(epoch!==generation)return;
- if(!value.user?.permissionId||expected&&expected!==value.user.permissionId)throw Error('Sign in again to confirm your Google account.');
- me=value.user;
- await locked(me.permissionId,async()=>{
-  const ctx=await provision(),snap=await snapshot(ctx);
-  if(epoch!==generation)return;
-  linked={...ctx,version:snap.version};authPending=false;
-  try{sessionStorage.setItem(sessionKey,JSON.stringify({user:me.permissionId,client:cfg.clientId,token,deadline}))}catch{}
-  expiryTimer=setTimeout(expire,Math.max(0,deadline-Date.now()));
-  useState(snap.data)
- })
-}
-function drivePanel(){
- return `<div class="panel"><h2>Google Drive</h2><p>${esc(me.emailAddress||me.displayName||'Google account')}</p>
- <p>Automatic saves in <a href="https://drive.google.com/drive/folders/${linked.id}" target="_blank" rel="noopener noreferrer">DailyPlaytimeCalculator</a>. Each Google account has its own data.</p>
- <div class="actions">${btn('Sign out','disconnect()')}</div></div>`
-}
-async function refreshDrive(){
- if(!linked||writing||saveQueue.length||polling||$('modal').open||document.hidden||!onlineDrive()||dirtyPrefs)return;
- const ctx=linked;
- polling=true;
- try{
-  const head=verify(await meta(ctx.ids.planner),'planner',ctx.id);
-  if(ctx===linked&&head.version!==ctx.version){
-   const snap=await locked(me.permissionId,()=>snapshot(ctx));
-   if(ctx===linked&&!writing&&!dirtyPrefs&&!$('modal').open){ctx.version=snap.version;useState(snap.data)}
-  }
- }catch(e){if(ctx===linked)showStatus('Drive sync paused')}
- finally{polling=false}
-}
-function signIn(message=''){
- document.body.classList.add('gate');
- $('nav').innerHTML='';showStatus('');
- $('app').innerHTML=`<section class="welcome">
- <div class="emblem" aria-hidden="true">${document.querySelector('.logo').innerHTML}</div>
- <div class="byline">EXCELTATION</div>
- <h1>Daily Playtime Calculator</h1>
- <p>Plan your family’s playtime, set device schedules and keep track of rewards and penalties.</p>
- <button class="googleBtn" onclick="connectGoogle()" aria-busy="${authPending}" ${ready&&!authPending?'':'disabled'}>
- <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
- <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
- <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.41 38.01 46.98 31.8 46.98 24.55z"/>
- <path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56z"/>
- <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-10.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Sign in with Google</button>
- <p id="authNote" role="status">${esc(ready?message:'Google sign-in is unavailable. Check google-config.js.')}</p>
- <small>We use Google to identify your account and save your playtime data. We create a DailyPlaytimeCalculator folder and five files in your Drive. Each account starts separately.</small>
- </section>`
-}
-function connectGoogle(){
- if(authPending||writing)return;
- if(!ready||!window.google?.accounts?.oauth2)return signIn('Google sign-in hasn’t loaded. Check your connection and try again.');
- const epoch=++generation;
- function fail(msg){
-  if(epoch!==generation)return;
-  authPending=false;token='';deadline=0;me=null;signIn(msg)
- }
- authPending=true;
- const button=document.querySelector('.googleBtn');
- if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
- const note=$('authNote');if(note)note.textContent='Waiting for Google…';
- try{
- const client=google.accounts.oauth2.initTokenClient({
-  client_id:cfg.clientId,scope:'https://www.googleapis.com/auth/drive.file',include_granted_scopes:false,
-  error_callback:e=>fail(e.type==='popup_failed_to_open'?'Allow pop-ups and try again.':'Sign-in canceled.'),
-  callback:async r=>{
-   if(epoch!==generation)return;
-   if(!r.access_token)return fail('Google Drive access is required to open your playtime data.');
-   token=r.access_token;deadline=Date.now()+(Number(r.expires_in||3600)-30)*1000;
-   if(note)note.textContent='Opening your playtime data…';
-   try{
-    await openAccount(epoch)
-   }catch(e){fail(e.message)}
-  }
- });
- client.requestAccessToken({prompt:'select_account'})
- }catch{fail('Could not open Google sign-in. Please try again.')}
-}
-async function request(url,options={}){
- const epoch=generation;
- if(!onlineDrive())throw Error('Reconnect your Google account to continue.');
- const response=await fetch(url,{...options,signal:AbortSignal.timeout(25000),cache:'no-store',headers:{Authorization:'Bearer '+token,...options.headers}});
- if(epoch!==generation)throw Error('Connection changed.');
- if(response.status===401){clearSession();token="";deadline=0;expire();throw Error('Sign in again.')}
- if([409,412,429,500,502,503,504].includes(response.status))throw Object.assign(Error('Drive is updating. Please try again.'),{retry:true});
- if(!response.ok)throw Error('Google Drive returned '+response.status+'. Check your account, available Drive space and app access.');
- const value=await response.json();if(epoch!==generation)throw Error('Account changed.');return {value,tag:response.headers.get('etag')}
-}
-// Reapply only this dialog's changes to the newest file. Stable IDs keep
-// additions, removals and edits independent of Drive's revision counter.
-const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
-function applyEdit(before,after,current,replace){
- if(replace)return structuredClone(after);
- const out=structuredClone(current);
- for(const field of ['theme','view','poolView'])if(!same(before[field],after[field]))out[field]=after[field];
- if(after.allowPast!==before.allowPast)out.allowPast=after.allowPast===true;
- for(const name of ['kids','devices','factors','entries']){
-  const old=new Map(before[name].map(x=>[x.id,x]));
-  const edits=new Map(after[name].map(x=>[x.id,x]));
-  const rows=new Map(out[name].map(x=>[x.id,x]));
-  for(const id of old.keys())if(!edits.has(id))rows.delete(id);
-  for(const [id,x] of edits){
-   const base=old.get(id),row=rows.get(id);
-   if(same(x,base))continue;
-   if(!base||!row||name==='entries'){rows.set(id,structuredClone(x));continue}
-   for(const field of Object.keys(x)){
-    if(same(base[field],x[field])||field==='periods'||field==='base')continue;
-    row[field]=structuredClone(x[field])
-   }
-   if(name!=='kids')continue;
-   for(const d of Object.keys(base.base))if(!(d in x.base)){delete row.base[d];delete row.periods[d]}
-   for(const d of Object.keys(x.base)){
-    if(same(base.base[d],x.base[d])&&same(base.periods[d],x.periods[d]))continue;
-    const periods=structuredClone(x.periods[d]), last=periods.at(-1);
-    if(last&&row.base[d]&&base.base[d]){
-     // Concurrent edits to distinct weekdays can coexist.
-     const other=row.periods[d].at(-1);
-     if(other?.from===last.from){
-      last.minutes=last.minutes.map((n,i)=>n===base.base[d][i]?other.minutes[i]:n)
-     }
-     row.periods[d]=[...row.periods[d].filter(p=>p.from<last.from),last];
-     row.base[d]=last.minutes.slice()
-    }else{
-     row.base[d]=x.base[d].slice();row.periods[d]=periods
-    }
-   }
-  }
-  out[name]=[...rows.values()]
- }
- const ids=new Set(out.kids.map(x=>x.id)),ds=new Set(out.devices.map(x=>x.id));
- out.entries=out.entries.filter(e=>ids.has(e.kid)||!before.kids.some(k=>k.id===e.kid&&!after.kids.some(a=>a.id===k.id)));
- for(const k of out.kids)for(const d of Object.keys(k.base))if(!ds.has(d)&&before.devices.some(x=>x.id===d)&&!after.devices.some(x=>x.id===d))delete k.base[d];
- return check(out)
-}
-// Keep edits visible immediately. Only one writer may publish a batch at a time.
-const saveQueue=[];
-let dirtyPrefs=false,prefTimer;
-function queuePrefs(){
- if(!linked)return;
- showStatus('Saving…');dirtyPrefs=true;clearTimeout(prefTimer);
- prefTimer=setTimeout(flushPrefs,450)
-}
-function flushPrefs(){
- if(dirtyPrefs&&linked)writeDrive(structuredClone(S),'',false,true)
-}
-function writeDrive(next,msg,replace,prefsOnly=false){
- clearTimeout(prefTimer);dirtyPrefs=false;
- next.poolView=preferences();next.view=view;
- if(!same(S,next)||replace)saveQueue.push({before:S,after:next,replace});
- S=next;
- if(!prefsOnly){
-  $('modal').close();chooseTheme(S.theme);render()
- }
- showStatus('Saving…');drainSaves();
- return true
-}
-async function publishBatch(ctx,batch){
- const revision=crypto.randomUUID();
- for(let attempt=0;attempt<4;attempt++){
-  try{
-    const remote=await snapshot(ctx);
-    if(remote.revision===revision)return remote;
-    let data=remote.data;
-    // Preserve distinct actions and validate dependent edits in their original order.
-    for(const edit of batch){
-     const updated=applyEdit(edit.before,edit.after,data,edit.replace);
-     guardChanges(data,updated);data=updated
-    }
-    const docs=splitFiles(data),prior=splitFiles(remote.data);
-    const pending={},files={};
-    for(const r of roles.slice(0,-1)){
-     files[r]=ctx.ids[r];
-     if(!same(docs[r],prior[r]))pending[r]=docs[r]
-    }
-    let version=remote.version;
-    const multi=Object.keys(pending).length>0;
-    if(multi||!same(docs.planner,prior.planner)){
-     const plan={...docs.planner,files,revision};
-     if(multi)plan.pending=pending;
-     if((await meta(ctx.ids.planner)).version!==remote.version)continue;
-     let result=await put(ctx,'planner',plan,remote.tag);
-     if(multi)result=await finish(ctx,plan);
-     version=result.version
-    }
-    return {data,version}
-  }catch(e){
-   if(attempt===3||!(e.retry||e.name==='TimeoutError'||e.name==='TypeError'))throw e;
-   await new Promise(resolve=>setTimeout(resolve,500*2**attempt))
-  }
- }
- throw Error('Drive changed repeatedly during the save.')
-}
-async function drainSaves(){
- if(writing||!linked)return;
- const ctx=linked,user=me.permissionId;
- writing=true;
- try{
-  while(saveQueue.length&&ctx===linked){
-   showStatus('Saving…');
-   const batch=saveQueue.slice();
-   const result=await locked(user,()=>publishBatch(ctx,batch));
-   if(ctx!==linked)return;
-   saveQueue.splice(0,batch.length);
-   ctx.version=result.version;
-   if(!saveQueue.length){
-    const changed=!same(S,result.data);
-    S=result.data;
-    if(changed&&!dirtyPrefs&&!$('modal').open)useState(S)
-   }
-  }
-  showStatus(dirtyPrefs?'Saving…':'Drive synced')
- }catch(e){
-  if(ctx===linked){
-   showStatus('Save unconfirmed ');
-   $('status').insertAdjacentHTML('beforeend',btn('Retry','drainSaves()','link'));
-   toast(e.message)
-  }
- }finally{writing=false;if(!onlineDrive())expire()}
-}
-window.addEventListener('online',()=>{if(saveQueue.length)drainSaves()});
-setInterval(refreshDrive,30000);
-window.addEventListener('focus',refreshDrive);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirtyPrefs){clearTimeout(prefTimer);flushPrefs()}});
-window.addEventListener('beforeunload',e=>{if(writing||dirtyPrefs||saveQueue.length){e.preventDefault();e.returnValue=''}});
-
-async function boot(){
- S=check(fresh());let t;
- try{
-  sessionStorage.removeItem(storeKey+'.driveFile.tab');
-  t=JSON.parse(sessionStorage.getItem(sessionKey))
- }catch{}
- if(!ready||!t?.token||t.client!==cfg.clientId||!(t.deadline>Date.now())||!t.user){clearSession();return signIn()}
- token=t.token;deadline=t.deadline;authPending=true;
- const epoch=++generation;
- signIn('Opening your playtime data…');
- try{await openAccount(epoch,t.user)}catch(e){if(epoch===generation)disconnect(e.message)}
-}
+let S=fresh(true),cached=null,status='Example data',blocked=false;
+try{cached=localStorage.getItem(storeKey);if(cached){S=check(JSON.parse(cached));status='Saved in browser'}}catch{blocked=true;status='Browser save unavailable · Save file'}
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3500)}
-function modal(title,body,screen=''){
- const m=$('modal'),sameTab=m.open&&screen==='manage'&&m.screen==='manage';
- let back=sameTab?m.back:null;
- if(m.open&&m.screen&&!sameTab){
-  const nodes=[...m.childNodes],scroll=m.scrollTop,focus=document.activeElement,previous=m.screen,parent=m.back;
-  back=()=>{
-   m.replaceChildren(...nodes);m.screen=previous;m.back=parent;
-   if(m.contains(focus))focus.focus({preventScroll:true});
-   m.scrollTop=scroll
-  }
- }
- m.screen=screen;m.back=back;
- m.onclose=()=>{if(!m.open){m.screen='';m.back=null}};
- m.innerHTML=`<div class="between"><h2>${esc(title)}</h2>${btn('✕',"$('modal').close()")}</div>${back?btn('‹ Back',"$('modal').back()",'link backToDate'):''}${body}<div id="error" role="alert"></div>`;
- if(!m.open)m.showModal();
- m.scrollTop=0;
- if(back)m.querySelector('.backToDate').focus({preventScroll:true})
-}
-function error(s){if(!$('modal').open||!$('error'))return toast(s);$('error').textContent=s;$('error').scrollIntoView({block:'nearest'})}
-async function commit(change,msg='Saved',replace=false){
+function modal(title,body){let m=$('modal');m.innerHTML=`<div class="between"><h2>${esc(title)}</h2>${btn('✕',"$('modal').close()")}</div>${body}<div id="error" role="alert"></div>`;if(!m.open)m.showModal();m.scrollTop=0}
+function error(s){$('error').textContent=s;$('error').scrollIntoView({block:'nearest'})}
+function commit(change,msg='Saved',replace=false){
 let next=structuredClone(S);
-try{change(next);check(next);guardChanges(S,next)}catch(e){return error(e.message)}
-if(!linked||!onlineDrive())return expire();
-return writeDrive(next,msg,replace)
+try{change(next);check(next)}catch(e){return error(e.message)}
+let raw=JSON.stringify(next);
+if(!blocked)try{
+if(localStorage.getItem(storeKey)!==cached)return error('A different tab changed this planner. Reload to see its changes before editing.');
+if(replace)localStorage.setItem(prevKey,JSON.stringify(S));
+localStorage.setItem(storeKey,raw);cached=raw;status='Saved in browser'
+}catch{blocked=true;status='Session only · Save file'}
+S=next;$('modal').close();render();toast(blocked?'Session only. Use Save file now.':msg);return true
 }
+function download(){
+const url=URL.createObjectURL(new Blob([JSON.stringify({app:'Daily Playtime Calculator',version:1,savedAt:new Date().toISOString(),data:S},null,2)],{type:'application/json'}));
+let a=document.createElement('a');a.href=url;a.download='Daily-Playtime-'+key()+'-'+new Date().toTimeString().slice(0,8).replaceAll(':','')+'.playtime.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function openFile(){$('file').value='';$('file').click()}
 function replaceData(data,title){
-modal(title,`<div class="note">${data.kids.length} children · ${data.devices.length} devices · ${data.factors.length} factors · ${data.entries.length} adjustments<br>${data.kids.map(k=>esc(k.name)).join(', ')}</div><p>This replaces the current data. ${linked?'Only this Google account’s calculator files will change.':'The previous data will be kept in this browser for recovery.'}</p><button class="btn primary save" id="confirm">Replace data</button>`);
-$('confirm').onclick=async()=>{if(await commit(s=>{for(let k of Object.keys(s))delete s[k];Object.assign(s,data)},'Account data cleared',true)){focusDay=key();start=monday(focusDay);closed.clear();go('Planner')}}
+modal(title,`<div class="note">${data.kids.length} children · ${data.devices.length} devices · ${data.factors.length} factors · ${data.entries.length} adjustments<br>${data.kids.map(k=>esc(k.name)).join(', ')}</div><p>This replaces the current planner. Save a copy first if you want to keep it.</p>${btn('Save current file','download()','save')}<button class="btn primary save" id="confirm">Replace planner</button>`);
+$('confirm').onclick=()=>{if(commit(s=>{for(let k of Object.keys(s))delete s[k];Object.assign(s,data)},'Planner restored',true)){start=monday(key());closed.clear();go('Planner')}}
 }
+$('file').onchange=async()=>{let file=$('file').files[0];if(!file)return;
+try{if(file.size>50000000)throw Error();let a=JSON.parse(await file.text());if(a.app!=='Daily Playtime Calculator'||a.version!==1)throw Error();replaceData(check(a.data),'Open '+file.name+'?')}catch{modal('Cannot open this file','<p>Select a valid version 1 playtime JSON save. Your planner is unchanged.</p>')}}
+function previous(){try{replaceData(check(JSON.parse(localStorage.getItem(prevKey))),'Restore previous planner?')}catch{modal('No previous planner','<p>A recovery copy is kept before replacing data when browser storage is available.</p>')}}
 const kid=id=>S.kids.find(k=>k.id===id),dev=id=>S.devices.find(d=>d.id===id),devices=k=>S.devices.filter(d=>k.base[d.id]);
 let ledger;
 function totals(k,ts=dates(),ds=Object.keys(k.base)){
-const notes=new Set();let base=0,r=0,p=0,moved=0;
-for(let d of ds)for(let t of ts){base+=allowance(k,d,t);let a=ledger.get([k.id,d,t].join('/'));if(a){a.notes?.forEach(x=>notes.add(x));r+=a.r;moved+=a.moved;p+=Math.min(a.p,allowance(k,d,t)+a.r-a.moved)}}
-return {base,r,p,moved,total:base+r-p-moved,notes}
+let base=0,r=0,p=0;
+for(let d of ds)for(let t of ts){base+=k.base[d][weekday(t)];let a=ledger.get([k.id,d,t].join('/'));if(a){r+=a.r;p+=a.p}}
+return {base,r,p,total:base+r-p}
 }
 const avatar=k=>`<span class="avatar" style="background:${k.color}22">${esc(k.avatar)}</span>`;
 const head=(title,sub,actions='')=>`<div class="between heading"><div><h1>${title}</h1><p>${sub}</p></div>${actions}</div>`;
-const transferButton=(k='',d='',t='')=>btn('Recurring playtime transfer',`moveRecurring('${k}','${d}','${t}')`,'blueBtn');
-const buttons=(k='',d='',t='')=>`<div class="actions ${k&&!t?'poolActions':''}">${['Reward','Penalty'].map((v,i)=>btn(ic(i?'minus':'plus')+v,`adjust('${v}','${k}','${d}','${t}')`,i?'red':'soft')).join('')}${transferButton(k,d,t)}</div>`;
-let view='Week',focusDay=key(),monthKid='',monthDevice='';
-function chooseView(v,t=focusDay){
- if(!isDate(t))return;
- focusDay=t;start=monday(t);view=v;if(view!==S.view)queuePrefs();render()
-}
-function movePeriod(n){
- if(view==='Day'||view==='Week')return chooseView(view,shift(focusDay,n*(view==='Day'?1:7)));
- const t=dt(focusDay),day=t.getDate();t.setDate(1);
- t.setMonth(t.getMonth()+n*(view==='Year'?12:1));
- t.setDate(Math.min(day,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));
- chooseView(view,key(t))
-}
-function monthDates(date){
- const first=date.slice(0,7)+'-01',d=dt(first);
- return Array.from({length:new Date(d.getFullYear(),d.getMonth()+1,0).getDate()},(_,i)=>shift(first,i))
-}
-function viewBar(){
- const label=view==='Week'?range():dt(focusDay).toLocaleDateString('en-US',view==='Day'?{weekday:'long',month:'long',day:'numeric',year:'numeric'}:view==='Month'?{month:'long',year:'numeric'}:{year:'numeric'});
- return `<div class="between calhead"><div class="switches">${['Day','Week','Month','Year'].map(v=>`<button aria-pressed="${view===v}" onclick="chooseView('${v}')">${v}</button>`).join('')}</div><h2>${label}</h2><div class="actions"><button class="btn" aria-label="Previous ${view}" onclick="movePeriod(-1)">‹</button>${btn(view==='Day'?'Today':'This '+view.toLowerCase(),"chooseView(view,key())")}<button class="btn" aria-label="Next ${view}" onclick="movePeriod(1)">›</button></div></div>`
-}
-function personRow(k){
- return `<td><button class="row" onclick="toggle('${k.id}')">${closed.has(k.id)?'›':'⌄'} ${avatar(k)} ${esc(k.name)}</button></td>`
-}
-function managementURL(value){
- if(typeof value!=='string'||!/^https?:\/\//i.test(value))return '';
- try{
-  const url=new URL(value);
-  return url.hostname&&!url.username&&!url.password?url.href:''
- }catch{return ''}
-}
-function deviceAction(d,asName=false){
- const url=managementURL(d.managementLink),name=esc(d.name),label=ic(d.icon)+' '+name;
- if(!url)return asName?`<button type="button" class="device" onclick="editDevice('${d.id}')" title="Edit device">${label}</button>`:'';
- return (asName?'':' • ')+`<a class="${asName?'device':'manageLink'}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Manage ${name} in a new tab" title="Manage ${name} in a new tab">${asName?label:'Manage'}</a>`
-}
-function deviceName(d){return `<td>${deviceAction(d,true)}</td>`}
-function shade(t,a){
- return (t===key()?'today ':'')+(t<key()?'past':a.moved&&a.total<a.base?'movedCell':a.total>a.base?'above':a.total<a.base?'below':'')
-}
-function delta(a){
- return a.r||a.p||a.moved?`<small class="delta">${a.r?'<span class="pos">+'+dur(a.r)+'</span>':''} ${a.p?'<span class="neg">−'+dur(a.p)+'</span>':''} ${a.moved?'<span class="blueTime">−'+dur(a.moved)+'</span>':''}</small>`:''
-}
-function dayTable(){
- const t=focusDay;
- function values(k,d){
-  const a=totals(k,[t],d?[d.id]:undefined);
-  const past=t<key()?'past':'';
-  return `<td class="${past}">${dur(a.base)}</td><td class="pos ${past||(a.r?'above':'')}">+${dur(a.r)}</td><td class="neg ${past||(a.p?'below':'')}">−${dur(a.p)}</td><td class="${past||(a.moved?'movedCell':'')} blueTime">−${dur(a.moved)}</td><td ${noteAttrs(a)} class="${shade(t,a)}"><button class="cell" onclick="detail('${k.id}','${d?.id||''}','${t}')">${dur(a.total)} ›</button></td>`
- }
- return `<div class="scroll"><table class="daytable"><thead><tr><th>CHILD / DEVICE</th><th>RECURRING</th><th>REWARDS</th><th>PENALTIES</th><th>TO POOL</th><th class="${t===key()?'today':t<key()?'past':''}">TOTAL</th></tr></thead><tbody>${S.kids.map(k=>`<tr class="group" style="--c:${k.color}">${personRow(k)}${values(k)}</tr>${closed.has(k.id)?'':devices(k).map(d=>`<tr>${deviceName(d)}${values(k,d)}</tr>`).join('')}`).join('')}</tbody></table></div><div class="calhead"><small>Select a total to review or adjust this day.</small></div>`
-}
-function monthTable(){
- const ts=monthDates(focusDay),k=kid(monthKid);
- if(!k)monthKid=monthDevice='';
- if(!k?.base[monthDevice])monthDevice='';
- const kids=k?[k]:S.kids,ids=monthDevice?[monthDevice]:undefined;
- const total=sum(kids.map(c=>totals(c,ts,ids).total));
- return `<div class="between calhead monthfilter"><div class="actions"><select aria-label="Child" onchange="monthKid=this.value;monthDevice='';render()"><option value="">All children</option>${S.kids.map(c=>`<option value="${c.id}" ${c.id===monthKid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
- ${k?`<select aria-label="Device" onchange="monthDevice=this.value;render()"><option value="">All devices</option>${devices(k).map(d=>`<option value="${d.id}" ${d.id===monthDevice?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`:''}</div><b>Month · ${dur(total)}</b></div>
- <div class="scroll"><div class="monthgrid">${days.map(n=>`<small>${n}</small>`).join('')}${ts.map((t,i)=>`<button class="datecell ${shade(t,{base:0,moved:kids.some(c=>totals(c,[t],ids).moved),total:sum(kids.map(c=>{const a=totals(c,[t],ids);return a.total-a.base}))})}" style="${i?'':'grid-column-start:'+(weekday(t)+1)}" onclick="chooseView('Day','${t}')"><b>${i+1}</b>${kids.map(c=>{const a=totals(c,[t],ids);return `<span ${noteAttrs(a)} class="${shade(t,a)}" style="--accent:${c.color}"><span>${esc(c.name)}</span><strong>${dur(a.total)}</strong>${delta(a)}</span>`}).join('')}</button>`).join('')}</div></div><div class="calhead"><small>Select a day for the child and device breakdown.</small></div>`
-}
-function yearTable(){
- const months=Array.from({length:12},(_,i)=>monthDates(focusDay.slice(0,4)+'-'+String(i+1).padStart(2,'0')+'-01'));
- function values(k,d){
-  const stats=months.map(m=>totals(k,m,d?[d.id]:undefined)),values=stats.map(a=>a.total);
-  return values.map((v,i)=>`<td ${noteAttrs(stats[i])} class="${shade(months[i].includes(key())?key():months[i].at(-1),stats[i])}"><button class="cell" onclick="monthKid='${k.id}';monthDevice='${d?.id||''}';chooseView('Month','${months[i][0]}')">${dur(v)}${delta(stats[i])}</button></td>`).join('')+`<td>${dur(sum(values))}</td>`
- }
- return `<div class="scroll"><table class="yeartable"><thead><tr><th>CHILD / DEVICE</th>${months.map(m=>`<th class="${m.includes(key())?'today':m.at(-1)<key()?'past':''}"><button onclick="monthKid=monthDevice='';chooseView('Month','${m[0]}')">${dt(m[0]).toLocaleDateString('en-US',{month:'short'})}</button></th>`).join('')}<th>YEAR</th></tr></thead><tbody>${S.kids.map(k=>`<tr class="group" style="--c:${k.color}">${personRow(k)}${values(k)}</tr>${closed.has(k.id)?'':devices(k).map(d=>`<tr>${deviceName(d)}${values(k,d)}</tr>`).join('')}`).join('')}</tbody></table></div><div class="calhead"><small>Select a month to see daily allowances.</small></div>`
-}
-function go(p){page=p;filter=kind='';render();window.scrollTo(0,0)}
+const buttons=(k='',d='',t='')=>`<div class="actions">${['Reward','Penalty'].map((v,i)=>btn(ic(i?'minus':'plus')+v,`adjust('${v}','${k}','${d}','${t}')`,i?'red':'soft')).join('')}</div>`;
+const weekNav=()=>`<div class="actions">${btn('‹','start=shift(start,-7);render()')}${btn('This week','start=monday(key());render()')}${btn('›','start=shift(start,7);render()')}</div>`;
+function go(p){page=p;filter=kind='';render()}
 function render(){
-closeTip();
-if(!onlineDrive()||!me)return;
-document.body.classList.remove('gate');
-if(!linked)return;
 ledger=new Map();
-for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0,moved:0};v[e.transfer?'moved':e.type==='Reward'?'r':'p']+=x.min;if(e.assignment&&e.note?.trim())(v.notes??=new Set()).add(e.note.trim());ledger.set(id,v)}
+for(let e of S.entries)for(let x of e.parts){let id=[e.kid,x.device,x.date].join('/'),v=ledger.get(id)||{r:0,p:0};v[e.type==='Reward'?'r':'p']+=x.min;ledger.set(id,v)}
 $('status').textContent=status;
 $('nav').innerHTML=['Planner','Pool','Factors','History','Settings'].map(n=>`<button class="${page===n?'active':''}" onclick="go('${n}')">${ic(n)} ${n==='Pool'?'Playtime Pool':n}</button>`).join('');
-$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.6.1 · ${linked?"Google Drive":"Playtime Calculator"}</footer>`
-if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
+$('app').innerHTML=({Planner:planner,Pool:pools,Factors:factors,History:historyPage,Settings:settings}[page])()+`<footer>Daily Playtime Calculator · Exceltation · A1.0.0<br>Save file downloads a snapshot. Later changes stay in this browser until you save another copy.</footer>`
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
 const changes=a=>`<small><span class="pos">+${dur(a.r)}</span> &nbsp; <span class="neg">−${dur(a.p)}</span></small>`;
 function planner(){
-return head('Planner','Allowances by child and device.',buttons())+
-`<div class="between section"><h2>Playtime pools</h2><button class="link" onclick="go('Pool')">View details ›</button></div>${poolCards()}
-<div class="calendar">${viewBar()}${view==='Day'?dayTable():view==='Month'?monthTable():view==='Year'?yearTable():`<div class="scroll"><table><thead><tr><th>CHILD / DEVICE</th>${dates().map((t,i)=>`<th class="${t<key()?'past':t===key()?'today':''}">${days[i].toUpperCase()}<b>${dt(t).getDate()}</b></th>`).join('')}<th>WEEK</th></tr></thead><tbody>
-${S.kids.map(k=>`<tr class="group" style="--c:${k.color}"><td><button class="row" onclick="toggle('${k.id}')">${closed.has(k.id)?'›':'⌄'} ${avatar(k)} ${esc(k.name)}</button></td>${dates().map(t=>`<td ${noteAttrs(totals(k,[t]))} class="${shade(t,totals(k,[t]))}"><button onclick="detail('${k.id}','','${t}')">${dur(totals(k,[t]).total)}</button></td>`).join('')}<td>${dur(totals(k).total)}</td></tr>
-${closed.has(k.id)?'':devices(k).map(d=>`<tr>${deviceName(d)}${dates().map(t=>{let a=totals(k,[t],[d.id]);return `<td ${noteAttrs(a)} class="${shade(t,a)}"><button class="cell" onclick="detail('${k.id}','${d.id}','${t}')">${dur(a.total)}${delta(a)}</button></td>`}).join('')}<td>${dur(totals(k,dates(),[d.id]).total)}</td></tr>`).join('')}`).join('')}</tbody></table></div><div class="actions calhead"><small class="pos">● Above recurring</small><small class="neg">● Below recurring</small><small class="blueTime">● To pool</small><small>● Past</small><small>Select a time to view details. Edit recurring schedules in Playtime Pool.</small></div>`}</div>
-<div class="between section"><h2>Recent adjustments</h2><button class="link" onclick="go('History')">View all ›</button></div><div class="panel">${S.entries.slice(-4).reverse().map(entryRow).join('')||'No adjustments yet.'}</div>${S.demo?`<div class="note">This calculator includes fictional example data. ${btn('Start with my family','clearFamily()')}</div>`:''}`
+return head('Playtime planner','Weekly allowances by child and device.',buttons())+
+`<div class="between section"><h2>Playtime pools</h2><button class="link" onclick="go('Pool')">View details ›</button></div><div class="pools">${S.kids.map(k=>{let a=totals(k);return `<div class="card"><div class="between"><div class="row">${avatar(k)}<h3>${esc(k.name)}</h3></div><button class="link" onclick="page='Pool';filter='${k.id}';render()">›</button></div><div class="amount">${dur(a.total)}</div><small>Weekly pool · ${devices(k).length} devices</small><div style="margin-top:6px">${changes(a)}</div>${buttons(k.id)}</div>`}).join('')||btn('Add child','editKid()','primary')}</div>
+<div class="calendar"><div class="between calhead"><div><h2>${range()}</h2><small>Weekly planner</small></div>${weekNav()}</div>
+<div class="scroll"><table><thead><tr><th>CHILD / DEVICE</th>${dates().map((t,i)=>`<th class="${t===key()?'today':''}">${days[i].toUpperCase()}<b>${dt(t).getDate()}</b></th>`).join('')}<th>WEEK</th></tr></thead><tbody>
+${S.kids.map(k=>`<tr class="group" style="--c:${k.color}"><td><button class="row" onclick="toggle('${k.id}')">${closed.has(k.id)?'›':'⌄'} ${avatar(k)} ${esc(k.name)}</button></td>${dates().map(t=>`<td class="${t===key()?'today':''}"><button onclick="detail('${k.id}','','${t}')">${dur(totals(k,[t]).total)}</button></td>`).join('')}<td>${dur(totals(k).total)}</td></tr>
+${closed.has(k.id)?'':devices(k).map(d=>`<tr><td><button class="device" onclick="schedule('${k.id}','${d.id}')">${ic(d.icon)} ${esc(d.name)}</button></td>${dates().map(t=>{let a=totals(k,[t],[d.id]);return `<td class="${t===key()?'today':''}"><button class="cell" onclick="detail('${k.id}','${d.id}','${t}')">${dur(a.total)}${a.r||a.p?`<small>${a.r?`<span class="pos">+${dur(a.r)}</span>`:''} ${a.p?`<span class="neg">−${dur(a.p)}</span>`:''}</small>`:''}</button></td>`}).join('')}<td>${dur(totals(k,dates(),[d.id]).total)}</td></tr>`).join('')}`).join('')}</tbody></table></div><div class="actions calhead"><small class="pos">● Reward</small><small class="neg">● Penalty</small><small>Select a time to adjust or a device to edit its schedule.</small></div></div>
+<div class="between section"><h2>Recent adjustments</h2><button class="link" onclick="go('History')">View all ›</button></div><div class="panel">${S.entries.slice(-4).reverse().map(entryRow).join('')||'No adjustments yet.'}</div>${S.demo?`<div class="note">This planner includes fictional example data. ${btn('Start with my family','clearFamily()')}</div>`:''}`
 }
-function breakdown(a){return `<div class="line"><small>Recurring<br><b>${dur(a.base)}</b></small>${a.moved?`<small>To pool<br><b class="blueTime">−${dur(a.moved)}</b></small>`:''}<small>Rewards<br><b class="pos">+${dur(a.r)}</b></small><small>Penalties<br><b class="neg">−${dur(a.p)}</b></small></div>`}
-function remarks(e){
- return e.note?.trim()?`<div class="remarks"><b>Remarks</b> ${esc(e.note.trim())}</div>`:''
-}
-function dayAdjustment(e,d,t){
- const reward=e.type==='Reward';
- const value=sum(e.parts.filter(x=>x.date===t&&(!d||x.device===d)).map(x=>x.min));
- return `<button type="button" class="dayAdjustment" onclick="entry('${e.id}')"><span class="between"><strong>${esc(entryLabel(e))}</strong><span class="${e.transfer?'blueTime':reward?'pos':'neg'}">${reward?'+':'−'}${dur(value)} ›</span></span>${remarks(e)}</button>`
-}
-let showRecurring=false;
+function breakdown(a){return `<div class="line"><small>Recurring<br><b>${dur(a.base)}</b></small><small>Rewards<br><b class="pos">+${dur(a.r)}</b></small><small>Penalties<br><b class="neg">−${dur(a.p)}</b></small></div>`}
 function detail(id,d,t){
 let k=kid(id),a=totals(k,[t],d?[d]:undefined);
-modal(k.name+' · '+pretty(t),`<div class="amount">${dur(a.total)}</div><small>${d?esc(dev(d).name)+deviceAction(dev(d)):'All devices'}</small>${breakdown(a)}${d?'':devices(k).map(v=>`<div class="line"><span><button onclick="detail('${id}','${v.id}','${t}')">${esc(v.name)}</button>${deviceAction(v)}</span>${dur(totals(k,[t],[v.id]).total)}</div>`).join('')}${t<key()&&S.allowPast===true?`<div class="backNotice">Backdate an adjustment for ${pretty(t)}</div>`:''}<div class="cellActions">${buttons(id,d,t)}</div><div class="section">${balance(S,id)&&(t>=key()||S.allowPast===true)?btn(balance(S,id)>0?'Assign extra time':'Assign deficit',`allocate('${id}','','${d}','${t}')`,'primary'):''} ${btn('Manage pool',`managePool('${id}','pool','${d}','${t}')`)}</div>${S.entries.filter(e=>e.kid===id&&e.parts.some(x=>x.date===t&&(!d||x.device===d))).map(e=>dayAdjustment(e,d,t)).join('')}`,'day')
+modal(k.name+' · '+pretty(t),`<div class="amount">${dur(a.total)}</div><small>${d?esc(dev(d).name):'All devices'}</small>${breakdown(a)}${d?'':devices(k).map(v=>`<div class="line"><button onclick="detail('${id}','${v.id}','${t}')">${esc(v.name)}</button>${dur(totals(k,[t],[v.id]).total)}</div>`).join('')}<div class="section">${buttons(id,d,t)}</div>${S.entries.filter(e=>e.kid===id&&e.parts.some(x=>x.date===t&&(!d||x.device===d))).map(e=>`<div class="line">${esc(e.factor)}${btn((e.type==='Reward'?'+':'−')+dur(sum(e.parts.filter(x=>x.date===t&&(!d||x.device===d)).map(x=>x.min)))+' ›',`entry('${e.id}')`)}</div>`).join('')}`)
 }
 const tabs=()=>`<div class="actions section">${btn('Everyone',"filter='';render()",filter?'':'primary')}${S.kids.map(k=>btn(esc(k.name),`filter='${k.id}';render()`,filter===k.id?'primary':'')).join('')}</div>`;
-function recurringWeek(k,d){
- const today=key(),start=monday(today);
- return `<div class="recWeek">${days.map((day,i)=>{
-  const date=shift(start,i),minutes=d?allowance(k,d,date):sum(devices(k).map(v=>allowance(k,v.id,date)));
-  return `<div class="${date===today?'currentDay':''}"><small>${day}</small><b>${dur(minutes)}</b></div>`
- }).join('')}</div>`
-}
-function recurringTotals(k,d){
- const daily=day=>d?allowance(k,d,day):sum(Object.keys(k.base).map(device=>allowance(k,device,day)));
- const t=key(),weekStart=monday(t),year=t.slice(0,4);
- const total=ts=>sum(ts.map(daily));
- const week=Array.from({length:7},(_,i)=>shift(weekStart,i));
- const annual=sum(Array.from({length:12},(_,i)=>total(monthDates(year+'-'+String(i+1).padStart(2,'0')+'-01'))));
- return [dur(daily(t))+' today',dur(total(week))+' / week',dur(total(monthDates(t)))+' / month',dur(annual)+' / year']
-}
-let chartView='bar',chartOpen=false,chartMode='all',chartFrom='',chartTo='';
-function share(n,total){
- return (total?100*n/total:0).toLocaleString('en-US',{maximumFractionDigits:1})+'%'
-}
-function chartAttrs(name,n,total){
- const label=name+' · '+dur(n)+' · '+share(n,total);
- return `tabindex="0" role="img" aria-label="${label}" data-remarks="${label}"`
-}
-function activityPie(values,categories,colors){
- const total=sum(values),labels=[];
- let angle=-Math.PI/2;
- const point=(a,r)=>[120+r*Math.cos(a),120+r*Math.sin(a)];
- const slices=values.map((n,i)=>{
-  if(!n)return '';
-  const fraction=n/total,end=angle+2*Math.PI*fraction,mid=(angle+end)/2;
-  const shape=n===total?'circle cx="120" cy="120" r="116"':`path d="M120 120 L${point(angle,116)} A116 116 0 ${fraction>.5?1:0} 1 ${point(end,116)} Z"`;
-  angle=end;
-  const text=dur(n),width=Math.min(108,text.length*8.7+12);
-  let [x,y]=point(mid,n===total?0:fraction<.15?83:62);
-  // Stagger adjoining thin slices so their times stay legible.
-  for(const p of labels){
-   if(Math.abs(x-p.x)<(width+p.width)/2+2&&Math.abs(y-p.y)<28){
-    [x,y]=point(mid,42)
-   }
-  }
-  labels.push({x,y,width,text});
-  return `<${shape} fill="${colors[i]}" class="slice" ${chartAttrs(categories[i],n,total)}/>`
- }).join('');
- const graphic=total?`<svg class="activityPie" viewBox="0 0 240 240" role="group" aria-label="Activity by time">${slices}<g class="pieTimes">${labels.map(({x,y,width,text})=>`<rect x="${x-width/2}" y="${y-13}" width="${width}" height="26" rx="8" fill="#102434" fill-opacity=".78"/><text x="${x}" y="${y+5}">${text}</text>`).join('')}</g></svg>`:'<div class="activityPie">No activity</div>';
- return graphic+values.map((n,i)=>`<div class="barLabel"><span class="pieName"><i style="background:${colors[i]}"></i>${categories[i]}</span><b>${dur(n)}${total?' · '+share(n,total):''}</b></div>`).join('')
-}
-function activityBars(){
- if(chartMode==='range'&&(!chartFrom||!chartTo||chartFrom>chartTo))return '<p>Choose a start date on or before the end date.</p>';
- const rows=new Map(S.kids.filter(k=>!filter||k.id===filter).map(k=>[k.id,[0,0,0]]));
- if(!rows.size)return '<p>Add a child to see activity.</p>';
- for(const e of S.entries){
-  if(!rows.has(e.kid)||e.assignment&&!e.transfer)continue;
-  if(chartMode==='range'&&(e.stamp<chartFrom||e.stamp>chartTo))continue;
-  rows.get(e.kid)[e.transfer?2:e.type==='Reward'?0:1]+=amountOf(e)
- }
- const peak=Math.max(1,...[...rows.values()].flat());
- const categories=['Rewards','Penalties','Recurring playtime transfers'],colors=['#259963','#d85a5a','#4187dc'];
- return '<div class="barGrid">'+[...rows].map(([id,values])=>`<section class="barGroup"><div class="row">${avatar(kid(id))}<strong>${esc(kid(id).name)}</strong></div>${chartView==="pie"?activityPie(values,categories,colors):values.map((n,i)=>`<div class="activityBar" ${chartAttrs(categories[i],n,sum(values))}><div class="barLabel"><span>${categories[i]}</span><b>${dur(n)}</b></div><div class="track" aria-hidden="true"><i style="width:${100*n/peak}%;background:${colors[i]}"></i></div></div>`).join('')}</section>`).join('')+'</div>'
-}
-function changeChart(){
- closeTip();
- chartView=$('chartView').value;
- $('chartNote').textContent=chartNote();
- chartMode=$('chartMode').value;
- chartFrom=$('chartFrom').value;chartTo=$('chartTo').value;
- $('chartRange').hidden=chartMode!=='range';
- $('chartBars').innerHTML=activityBars();queuePrefs()
-}
-function chartNote(){
- return chartView==='pie'?'Each pie shows the share of each activity in the child’s total minutes.':'All bars use the same scale.'
-}
-function activityChart(){
- return `<details class="panel" id="activity" ${chartOpen?'open':''} ontoggle="if(this.isConnected&&chartOpen!==this.open){chartOpen=this.open;queuePrefs()}">
- <summary>Pool activity</summary>
- <div class="chartTools"><select aria-label="Chart view" id="chartView" onchange="changeChart()"><option value="bar">Bar</option><option value="pie" ${chartView==='pie'?'selected':''}>Pie</option></select><select aria-label="Activity period"  id="chartMode" onchange="changeChart()"><option value="all">All time</option><option value="range" ${chartMode==='range'?'selected':''}>Date range</option></select></div>
- <div id="chartRange" ${chartMode==='range'?'':'hidden'}><div class="chartTools"><label>From<input id="chartFrom" type="date" value="${chartFrom||key().slice(0,7)+'-01'}" onchange="changeChart()"></label><label>Through<input id="chartTo" type="date" value="${chartTo||key()}" onchange="changeChart()"></label></div></div>
- <small>Time by date recorded, including both dates. Assignments from the pool are excluded. <span id="chartNote">${chartNote()}</span></small>
- <div id="chartBars" aria-live="polite">${activityBars()}</div></details>`
-}
-function pools(){
- return head('Playtime pool','Record rewards and penalties, then assign the balance to dates and devices.')+tabs()+poolCards()+activityChart()+`
- <details class="panel" id="recurring" ${showRecurring?'open':''} ontoggle="if(this.isConnected&&showRecurring!==this.open){showRecurring=this.open;queuePrefs()}"><summary>Recurring playtime</summary><p>Set each device’s regular daily allowance. The daily breakdown shows this week’s schedule before rewards, penalties and transfers. The outlined day is today.</p>
- ${S.kids.filter(k=>!filter||k.id===filter).map(k=>`<h3 class="section">${esc(k.avatar)} ${esc(k.name)}</h3>${devices(k).map(d=>{
-  const list=scheduleList(k,d.id),last=list.at(-1);
-  return `<div class="recRow"><div><b>${esc(d.name)}</b><small class="recTotals">${recurringTotals(k,d.id).map(v=>'<span>'+v+'</span>').join(' • ')}</small><small>${last?(last.from>key()?'Changes ':'Since ')+pretty(last.from):'No schedule yet'}</small></div>${recurringWeek(k,d.id)}${btn('Schedule',`schedule('${k.id}','${d.id}')`,'','Planner')}</div>`
- }).join('')||'<p>Link a device in Settings.</p>'}<div class="note recRow deviceTotal"><div><b>All devices · ${esc(k.name)}</b><small class="recTotals">${recurringTotals(k).map(v=>'<span>'+v+'</span>').join(' • ')}</small></div>${recurringWeek(k)}</div>`).join('')||'<p>Add a child and device in Settings to get started.</p>'}</details>`
-}
+function pools(){return head('Playtime pool',range(),weekNav())+tabs()+`<div class="grid">${S.kids.filter(k=>!filter||k.id===filter).map(k=>{let a=totals(k);return `<div class="panel"><div class="between"><div class="row">${avatar(k)}<h2>${esc(k.name)}</h2></div><h2>${dur(a.total)}</h2></div>${breakdown(a)}${devices(k).map(d=>{let v=totals(k,dates(),[d.id]);return `<div class="line"><div>${ic(d.icon)} <b>${esc(d.name)}</b><br><small>${dur(v.base)} </small>${changes(v)}</div><div class="row"><b>${dur(v.total)}</b>${btn('+',`adjust('Reward','${k.id}','${d.id}')`,'soft')}${btn('−',`adjust('Penalty','${k.id}','${d.id}')`,'red')}</div></div>`}).join('')}<div style="margin-top:14px">${buttons(k.id)}</div></div>`}).join('')}</div><div class="note">Children sharing a device each have their own allowance.</div>`}
+
 function factors(){
-return head('Factors','Choose default durations for rewards and penalties.',btn('＋ Add factor','editFactor()','primary'))+`<div class="actions section">${['Reward','Penalty'].map(t=>btn(t==='Reward'?'Rewards':t==='Transfer'?'Transfers':'Penalties',`tab='${t}';render()`,t===tab?'primary':'')).join('')}</div><div class="panel"><h2>${tab} factors</h2>${S.factors.filter(f=>f.type===tab).map(f=>`<div class="line"><div><b>${esc(f.name)}</b>${f.sample?'<br><small>Example</small>':''}</div><div class="row"><b class="${tab==='Reward'?'pos':'neg'}">${tab==='Reward'?'+':'−'}${dur(f.min)}</b>${btn('Edit',`editFactor('${f.id}')`)}${btn('×',`removeRecord('factors','${f.id}')`,'red')}</div></div>`).join('')}</div><div class="note">A zero-minute factor prompts you to enter a duration. Changes preserve past adjustments.</div>`
+return head('Factors','Choose default durations for rewards and penalties.',btn('＋ Add factor','editFactor()','primary'))+`<div class="actions section">${['Reward','Penalty'].map(t=>btn(t==='Reward'?'Rewards':'Penalties',`tab='${t}';render()`,t===tab?'primary':'')).join('')}</div><div class="panel"><h2>${tab} factors</h2>${S.factors.filter(f=>f.type===tab).map(f=>`<div class="line"><div><b>${esc(f.name)}</b>${f.sample?'<br><small>Example</small>':''}</div><div class="row"><b class="${tab==='Reward'?'pos':'neg'}">${tab==='Reward'?'+':'−'}${dur(f.min)}</b>${btn('Edit',`editFactor('${f.id}')`)}${btn('×',`removeRecord('factors','${f.id}')`,'red')}</div></div>`).join('')}</div><div class="note">A zero-minute factor prompts you to enter a duration. Changes preserve past adjustments.</div>`
 }
 function form(title,body,onSave,label='Save'){
 modal(title,`<form id="form">${body}<button class="btn primary save">${label}</button></form>`);
 $('form').onsubmit=e=>{e.preventDefault();onSave(new FormData(e.target))}
 }
 const nameBox=x=>`<label>Name</label><input id="name" required maxlength="90" value="${esc(x?.name)}">`;
-function timeField(id,value,name,max=1440){
- const label=esc(name);
- return `<div class="durationField">
- <button type="button" aria-label="Subtract 5 minutes from ${label}" onclick="stepTime('${id}',-5)">−5m</button>
- <input id="${id}" required role="spinbutton" inputmode="numeric" autocomplete="off" aria-label="${label} in minutes" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}" aria-valuetext="${dur(value)}" data-limit="${max}" value="${dur(value)}" onfocus="focusTime(this)" oninput="checkTime(this)" onblur="finishTime(this)" onkeydown="timeKey(event,this)">
- <button type="button" aria-label="Add 5 minutes to ${label}" onclick="stepTime('${id}',5)">+5m</button></div>`
-}
-function setTime(id,n){
- const f=$(id);
- n=Math.max(0,Math.min(n,+f.dataset.limit));
- f.dataset.value=n;f.value=document.activeElement===f?String(n):dur(n);
- f.setAttribute('aria-valuenow',n);f.setAttribute('aria-valuetext',dur(n));
- f.setCustomValidity('')
-}
-function readTime(id){
- const f=$(id);return Number(f.dataset.value??f.getAttribute('aria-valuenow'))
-}
-function focusTime(f){
- f.value=String(readTime(f.id));f.parentElement.classList.add('typing');f.select()
-}
-function checkTime(f){
- if(!/^\d+$/.test(f.value.trim())){f.setCustomValidity('Enter the duration in minutes.');return}
- const max=+f.dataset.limit,raw=Number(f.value);
- const n=Math.min(max,raw===max?max:Math.round(raw/5)*5);
- f.dataset.value=n;f.setCustomValidity('');
- f.setAttribute('aria-valuenow',n);f.setAttribute('aria-valuetext',dur(n))
-}
-function finishTime(f){
- f.parentElement.classList.remove('typing');
- const invalid=!f.validity.valid;
- setTime(f.id,readTime(f.id));
- if(invalid)f.form?.oninput?.({target:f})
-}
-function stepTime(id,delta){
- const f=$(id);
- setTime(id,readTime(id)+delta);
- f.form?.oninput?.({target:f})
-}
-function timeKey(e,f){
- if(['ArrowUp','ArrowDown'].includes(e.key)){
-  e.preventDefault();stepTime(f.id,e.key==='ArrowUp'?5:-5);f.select()
- }else if(e.key==='Enter'){e.preventDefault();f.blur()}
-}
 function editFactor(id){
 let f=S.factors.find(x=>x.id===id);
-form((f?'Edit ':'Add ')+tab.toLowerCase()+' factor',nameBox(f)+`<label>Default duration</label>${timeField('factorTime',f?.min??15,'Default duration')}<div class="quick">${[5,10,15,30,60,90].map(n=>`<button type="button" onclick="setTime('factorTime',${n})">${dur(n)}</button>`).join('')}</div>`,()=>{
+form((f?'Edit ':'Add ')+tab.toLowerCase()+' factor',nameBox(f)+`<label>Default duration (minutes)</label><input type="number" id="min" required min="0" max="1440" value="${f?.min??15}"><div class="quick">${[5,10,15,30,60,90].map(n=>`<button type="button" onclick="$('min').value=${n}">${n}m</button>`).join('')}</div>`,()=>{
 let name=$('name').value.trim();if(S.factors.some(x=>x.id!==id&&x.type===tab&&x.name.toLowerCase()===name.toLowerCase()))return error('That factor already exists.');
-if(readTime('factorTime')>1440)return error('Enter up to 24 hours.');
-commit(s=>{let x={id:id||uid(),type:tab,name,min:readTime('factorTime')};if(f)Object.assign(s.factors.find(v=>v.id===id),x,{sample:false});else s.factors.push(x)},'Factor saved')
+commit(s=>{let x={id:id||uid(),type:tab,name,min:+$('min').value};if(f)Object.assign(s.factors.find(v=>v.id===id),x,{sample:false});else s.factors.push(x)},'Factor saved')
 },'Save factor')
 }
 function adjust(type,id='',device='',date='',editId=''){
 let old=S.entries.find(x=>x.id===editId),fs=S.factors.filter(f=>f.type===type),reward=type==='Reward';
 if(!S.kids.length)return editKid();
-let pooled=!old||old.pool;
-const fromPast=!!(S.allowPast===true&&date&&date<key()&&!old);
-let manual=old?!!old.manual:!fs.length;
-const canUseFactor=!!(fs.length||old&&!old.manual);
-let manualTime=old?.manual?old.original:15;
-let presetTime=old&&!old.manual?old.original:fs[0]?.min??15;
-let initial=date||key(),chosen=old?[...new Set(old.parts.map(x=>x.date))]:[initial],selected=old?new Set(old.parts.map(x=>x.device)):new Set(device?[device]:[]);
-let title=old?'Edit adjustment':reward?'Add reward':'Add penalty';
+let initial=date||(dates().includes(key())?key():start),chosen=old?[...new Set(old.parts.map(x=>x.date))]:[initial],selected=old?new Set(old.parts.map(x=>x.device)):new Set(device?[device]:[]);
+let title=old?'Edit adjustment':reward?'Add reward':'Apply penalty';
 let mode=(v,l)=>`<div id="box${v}"><label>Across ${l}s</label><select id="mode${v}"><option value="split">Split time evenly</option><option value="each">Full duration per ${l}</option></select></div>`;
 form(title,`<label>Child</label><select id="who">${S.kids.map(k=>`<option value="${k.id}" ${k.id===(old?.kid||id)?'selected':''}>${esc(k.name)}</option>`).join('')}</select>
-<label>How much time?</label>
-<div class="method switches" role="group" aria-label="Time entry method">
-<button type="button" id="preset">Choose a factor</button>
-<button type="button" id="manual">Set time manually</button></div>
-<div id="presetBox"><label for="factor">${type} factor</label><select id="factor">${old&&!old.manual?`<option value="previous">${esc(old.factor)} · ${dur(old.original)} (recorded)</option>`:''}${fs.map(f=>`<option value="${f.id}">${esc(f.name)} · ${dur(f.min)}</option>`).join('')}</select></div>
-<div id="manualBox"><label for="manualTime">Duration</label>${timeField('manualTime',manualTime,'Duration',10135)}</div>
-<div id="pastFields" hidden><label>Past date<input type="date" id="pastDate" max="${shift(key(),-1)}" value="${fromPast?date:shift(key(),-1)}"></label>
-<div class="backNotice">Backdating changes the selected day directly. The unassigned pool stays the same.</div></div>
-<div id="targetFields"><div class="between"><label>Devices</label><button type="button" id="all" class="link">Select all</button></div><div id="choices" class="actions"></div>${mode('D','device')}
-<div id="legacyDates"><label>Dates</label><select id="dateMode"><option value="pick">Choose individual dates</option><option value="range">Choose a date range</option></select>
+<label>${type} factor</label><select id="factor">${old?`<option value="previous">${esc(old.factor)} · recorded</option>`:''}${fs.map(f=>`<option value="${f.id}">${esc(f.name)} · ${dur(f.min)}</option>`).join('')}<option value="custom">Custom reason</option></select><div id="reason"><label>Reason</label><input maxlength="90" id="custom"></div>
+<div class="fields"><label>Hours<input required type="number" min="0" max="168" id="hours"></label><label>Minutes<input required type="number" min="0" max="59" id="mins"></label></div><div class="quick">${[5,15,30,45,60,120].map(n=>`<button type="button" data-time="${n}">${dur(n)}</button>`).join('')}</div>
+<div class="between"><label>Devices</label><button type="button" id="all" class="link">Select all</button></div><div id="choices" class="actions"></div>${mode('D','device')}
+<label>Dates</label><select id="dateMode"><option value="pick">Choose individual dates</option><option value="range">Choose a date range</option></select>
 <div id="pickBox"><div class="row" style="margin:8px 0"><input type="date" id="pick" value="${initial}"><button type="button" id="addDate" class="btn soft">＋ Add</button></div><div id="chips" class="actions"></div></div>
-<div class="fields" id="rangeBox"><label>From<input type="date" id="from" value="${initial}"></label><label>Through<input type="date" id="until" value="${shift(initial,1)}"></label></div>${mode('T','date')}</div>
-</div>
-<div class="fields"><label>Remarks (optional)<input id="remarks" maxlength="180" value="${esc(old?.note)}"></label></div><div id="preview" class="note"></div>`,async()=>{
+<div class="fields" id="rangeBox"><label>From<input type="date" id="from" value="${initial}"></label><label>Through<input type="date" id="until" value="${shift(initial,1)}"></label></div>${mode('T','date')}
+<div class="fields"><label style="flex:.5">Parent initials<input id="initials" maxlength="8" value="${esc(old?.initials)}"></label><label>Remarks<input id="remarks" maxlength="180" value="${esc(old?.note)}"></label></div><div id="preview" class="note"></div>`,()=>{
 let {parts,m,problem}=compute();if(problem)return error(problem);
-let reason=manual&&old?.manual?old.reason||'':'';
-let factor=manual?(reason||'Manual '+type.toLowerCase()):$('factor').value==='previous'?old.factor:fs.find(f=>f.id===$('factor').value).name;
-let e={pool:pooled,id:editId||uid(),kid:$('who').value,type,factor,parts,original:m,stamp:old?.stamp||key(),note:$('remarks').value.trim(),initials:old?.initials||'',manual,reason,modeD:$('modeD').value,modeT:$('modeT').value};
-if(await commit(s=>{if(old)s.entries[s.entries.findIndex(x=>x.id===editId)]=e;else s.entries.push(e)},'Adjustment saved')){if(!pooled&&page==='Planner')chooseView(view,parts[0].date)}
+let factor=$('factor').value==='previous'?old.factor:$('factor').value==='custom'?$('custom').value.trim():fs.find(f=>f.id===$('factor').value).name;
+if(!factor)return error('Enter a reason.');
+let e={id:editId||uid(),kid:$('who').value,type,factor,parts,original:m,stamp:old?.stamp||key(),note:$('remarks').value.trim(),initials:$('initials').value.trim(),modeD:$('modeD').value,modeT:$('modeT').value};
+if(commit(s=>{if(old)s.entries[s.entries.findIndex(x=>x.id===editId)]=e;else s.entries.push(e)},'Adjustment saved')){start=monday(parts[0].date);render()}
 },old?'Save changes':title);
-function syncBackdate(){
- const back=fromPast;
- pooled=old?old.pool:!back;
- $('pastFields').hidden=!back;$('pastDate').disabled=!back;$('pastDate').required=back;
- $('targetFields').hidden=pooled;$('legacyDates').hidden=back;
- $('legacyDates').querySelectorAll('input,select').forEach(el=>el.disabled=back||pooled);
- $('form').querySelector('.save').textContent=back?'Backdate '+type.toLowerCase():old?'Save changes':title
-}
-
-syncBackdate();
 function build(){
 $('choices').innerHTML=devices(kid($('who').value)).map((d,i)=>`<label class="choice"><input type="checkbox" name="devices" value="${d.id}" ${(selected.size?selected.has(d.id):!i)?'checked':''}>${ic(d.icon)}${esc(d.name)}</label>`).join('')||'Link a device in Settings.'
 }
 function compute(){
-let ds=new FormData($('form')).getAll('devices'),ts=chosen.slice().sort(),m=readTime('manualTime');
-if(!manual)m=$('factor').value==='previous'?old.original:fs.find(f=>f.id===$('factor').value)?.min??0;
-if(pooled)return {ds:[],ts:[],m,parts:[],problem:m>0?'':manual?'Enter at least one minute.':'This factor has no time. Choose another factor or set time manually.'};
-if(fromPast){
- const past=$('pastDate').value;
- if(!isDate(past)||past>=key())return {ds,ts:[],parts:[],m,problem:'Choose a date before today.'};
- ts=[past]
-}else if($('dateMode').value==='range'){
+let ds=new FormData($('form')).getAll('devices'),ts=chosen.slice().sort(),m=60*Number($('hours').value)+Number($('mins').value);
+if($('dateMode').value==='range'){
 let a=$('from').value,b=$('until').value;ts=[];
 if(isDate(a)&&isDate(b))for(let t=a;t<=b&&ts.length<=366;t=shift(t,1))ts.push(t)
 }
 let sd=$('modeD').value==='split',st=$('modeT').value==='split',cols=sd?ds.length:1,count=cols*(st?ts.length:1),parts=[];
 let problem=!ds.length?'Choose a device.':!ts.length||ts.length>366?'Choose 1 to 366 dates.':!Number.isInteger(m)||m<count?'Enter at least one minute per split.':'';
 if(!problem)ts.forEach((date,i)=>ds.forEach((device,j)=>parts.push({date,device,min:Math.floor(m/count)+Number((st?i*cols:0)+(sd?j:0)<m%count)})));
-if(!problem&&!reward&&fromPast){
- const over=parts.find(p=>p.min>available(S,$('who').value,p.device,p.date));
- if(over)problem='Only '+dur(available(S,$('who').value,over.device,over.date))+' available on '+esc(dev(over.device).name)+'. Reduce the time or assign a deficit from the pool.'
-}
 return {ds,ts,m,parts,problem}
 }
 function preview(){
 let {ds,ts,m,parts,problem}=compute();
-if(pooled){
- const n=balance(S,$('who').value,editId)+(reward?m:-m);
- $('preview').textContent=problem||'Pool after saving · '+poolLabel(n)+' · '+signedTime(n);
- return
-}
-$('boxD').hidden=ds.length<2;$('boxT').hidden=ts.length<2;
+$('reason').hidden=$('factor').value!=='custom';$('boxD').hidden=ds.length<2;$('boxT').hidden=ts.length<2;
 $('pickBox').hidden=$('dateMode').value==='range';$('rangeBox').hidden=!$('pickBox').hidden;
 $('chips').innerHTML=chosen.map(t=>`<button type="button" class="pill" data-date="${t}">${pretty(t)} ×</button>`).join('');
 let sign=reward?'+':'−';
-$('preview').innerHTML=problem||`<div class="between"><b>${ts.some(t=>t<key())?'Backdated adjustment':'Adjustment preview'}</b><b class="${reward?'pos':'neg'}">${sign}${dur(sum(parts.map(x=>x.min)))}</b></div><div style="max-height:160px;overflow:auto">${parts.map(x=>`<div class="between"><span>${pretty(x.date)} · ${esc(dev(x.device).name)}</span><b>${sign}${dur(x.min)}</b></div>`).join('')}</div>`
+$('preview').innerHTML=problem||`<div class="between"><b>Adjustment preview</b><b class="${reward?'pos':'neg'}">${sign}${dur(sum(parts.map(x=>x.min)))}</b></div><div style="max-height:160px;overflow:auto">${parts.map(x=>`<div class="between"><span>${pretty(x.date)} · ${esc(dev(x.device).name)}</span><b>${sign}${dur(x.min)}</b></div>`).join('')}</div>`
 }
-function duration(m){setTime('manualTime',m);preview()}
+function duration(m){$('hours').value=Math.floor(m/60);$('mins').value=m%60;preview()}
 $('form').oninput=preview;
 $('form').onclick=e=>{let a=e.target.dataset;if(a.time)duration(+a.time);if(a.date){chosen=chosen.filter(t=>t!==a.date);preview()}};
-function selectMethod(next,first=false){
- if(!first){
-  if(manual===next)return;
-  const time=readTime('manualTime');
-  if(manual)manualTime=time;else presetTime=time
- }
- manual=next;
- $('preset').disabled=!canUseFactor;
- $('preset').setAttribute('aria-pressed',String(!manual));
- $('manual').setAttribute('aria-pressed',String(manual));
- $('presetBox').hidden=manual;$('manualBox').hidden=!manual;
- $('manualTime').disabled=!manual;
- $('factor').disabled=manual;
- duration(manual?manualTime:presetTime)
-}
-$('preset').onclick=()=>selectMethod(false);
-$('manual').onclick=()=>selectMethod(true);
 $('factor').onchange=()=>duration($('factor').value==='previous'?old.original:fs.find(f=>f.id===$('factor').value)?.min??15);
 $('who').onchange=()=>{selected.clear();build();preview()};
 $('all').onclick=()=>{$('choices').querySelectorAll('input').forEach(x=>x.checked=true);preview()};
 $('addDate').onclick=()=>{let t=$('pick').value;if(isDate(t)&&!chosen.includes(t))chosen.push(t);preview()};
-$('modeD').value=old?.modeD||'split';$('modeT').value=old?.modeT||'split';build();selectMethod(manual,true)
-}
-function entryLabel(e){
- if(e.transfer)return 'Recurring playtime transfer';
- if(e.assignment)return e.type==='Reward'?'Extra time':'Deficit';
- return e.factor
-}
-function historyLabel(e){
- if(e.assignment||e.transfer)return entryLabel(e);
- if(e.manual||e.manual==null&&/^Manual (reward|penalty)$/i.test(e.factor))return 'Manual'+(e.reason?' · '+e.reason:'');
- return 'Factor · '+e.factor
+$('modeD').value=old?.modeD||'split';$('modeT').value=old?.modeT||'split';build();duration(old?.original??fs[0]?.min??15)
 }
 function entryRow(e){
 let k=kid(e.kid),ds=[...new Set(e.parts.map(x=>dev(x.device).name))],ts=new Set(e.parts.map(x=>x.date));
-return `<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b> <span class="pill">${e.transfer?'Transfer':e.assignment?'Assignment':e.type}</span><div>${esc(historyLabel(e))}</div><small>${e.parts.some(p=>p.date<e.stamp)?'Backdated · ':''}${e.pool?'Pool · '+pretty(e.stamp):(ts.size===1?pretty(e.parts[0].date):ts.size+' dates')+' · '+esc(ds.join(', '))}</small>${remarks(e)}</div></div><button style="white-space:nowrap" class="${e.transfer?'blueTime':e.type==='Reward'?'pos':'neg'}" onclick="entry('${e.id}')">${e.transfer||e.type==='Reward'?'+':'−'}${dur(amountOf(e))} ›</button></div>`
+return `<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b> <span class="pill">${e.type}</span><div>${esc(e.factor)}</div><small>${ts.size===1?pretty(e.parts[0].date):ts.size+' dates'} · ${esc(ds.join(', '))} ${esc(e.initials)}</small></div></div><button style="white-space:nowrap" class="${e.type==='Reward'?'pos':'neg'}" onclick="entry('${e.id}')">${e.type==='Reward'?'+':'−'}${dur(sum(e.parts.map(x=>x.min)))} ›</button></div>`
 }
 function entry(id){
 let e=S.entries.find(x=>x.id===id);
-if(e.transfer)return modal(kid(e.kid).name+' · Recurring playtime transfer',`<div class="amount blueTime">+${dur(amountOf(e))} to pool</div><small>Recorded ${pretty(e.stamp)}</small>${remarks(e)}${e.parts.map(p=>`<div class="line">${pretty(p.date)} · ${esc(dev(p.device).name)}<b class="blueTime">−${dur(p.min)}</b></div>`).join('')}${btn('Undo transfer',`removeRecord('entries','${id}')`,'red save')}`,'entry');
-modal(kid(e.kid).name+' · '+(e.assignment?entryLabel(e):e.type),`<div class="amount">${e.transfer||e.type==='Reward'?'+':'−'}${dur(amountOf(e))}</div>${e.assignment?'':'<h3>'+esc(historyLabel(e))+'</h3>'}<div class="note">${e.parts.some(p=>p.date<e.stamp)?'Backdated · ':''}Recorded ${pretty(e.stamp)}<br>${esc(e.note||'No remarks')}</div>${e.parts.map(x=>`<div class="line">${pretty(x.date)} · ${esc(dev(x.device).name)}<b>${dur(x.min)}</b></div>`).join('')}${e.pool?btn('Manage pool',`managePool('${e.kid}')`,'soft save'):''}${btn(e.assignment?'Edit assignment':'Edit adjustment',e.assignment?`allocate('${e.kid}','${e.id}')`:`adjust('${e.type}','','','','${id}')`,'primary save')}${btn(e.transfer?'Undo transfer':e.assignment?'Undo assignment':'Remove adjustment',`removeRecord('entries','${id}')`,'red save')}`,'entry')
+modal(kid(e.kid).name+' · '+e.type,`<div class="amount">${e.type==='Reward'?'+':'−'}${dur(sum(e.parts.map(x=>x.min)))}</div><h3>${esc(e.factor)}</h3><div class="note">Recorded ${pretty(e.stamp)} ${esc(e.initials)}<br>${esc(e.note||'No remarks')}</div>${e.parts.map(x=>`<div class="line">${pretty(x.date)} · ${esc(dev(x.device).name)}<b>${dur(x.min)}</b></div>`).join('')}${btn('Edit adjustment',`adjust('${e.type}','','','','${id}')`,'primary save')}${btn('Remove adjustment',`removeRecord('entries','${id}')`,'red save')}`)
 }
-function historyPage(){return head('History','Review, edit or remove recorded adjustments.',buttons())+tabs()+`<div class="actions">${['','Reward','Penalty','Transfer'].map(t=>btn(t===''?'All adjustments':t==='Reward'?'Rewards':t==='Transfer'?'Transfers':'Penalties',`kind='${t}';render()`,kind===t?'primary':'')).join('')}</div><div class="panel">${S.entries.filter(e=>(!filter||filter===e.kid)&&(!kind||(e.transfer?'Transfer':e.type)===kind)).reverse().map(entryRow).join('')||'No matching adjustments.'}</div>`}
-async function changeBackdating(el){
- const value=el.checked;el.disabled=true;
- try{await commit(s=>s.allowPast=value,'Backdating '+(value?'enabled':'disabled'))}
- finally{el.disabled=false;el.checked=S.allowPast===true}
-}
-function settings(){return head('Settings','Manage your family, devices and Google Drive connection.')+
-`<div class="panel"><div class="between"><div><h2>Appearance</h2><p>Theme for this Google account</p></div><button type="button" class="themeBtn" onclick="flipTheme()"></button></div></div>
-<div class="panel"><h2>Planner</h2><label class="backLabel"><input id="pastSetting" type="checkbox" onchange="changeBackdating(this)" ${S.allowPast===true?'checked':''}>Allow backdating</label><p>You can select past dates for assignments and record adjustments from past calendar cells.</p></div>`+drivePanel()+
-`<div class="panel"><div class="between"><h2>Children</h2>${btn('＋ Add child','editKid()','soft')}</div>${S.kids.map(k=>`<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b><br><small>${devices(k).length} devices</small></div></div>${btn('Edit',`editKid('${k.id}')`)}</div>`).join('')}</div>
-<div class="panel"><div class="between"><h2>Devices</h2>${btn('＋ Add device','editDevice()','soft')}</div>${S.devices.map(d=>`<div class="line"><div>${ic(d.icon)} <b>${esc(d.name)}</b>${deviceAction(d)}<br><small>${S.kids.filter(k=>k.base[d.id]).map(k=>esc(k.name)).join(', ')||'No children linked'}</small></div>${btn('Edit',`editDevice('${d.id}')`)}</div>`).join('')}</div>
-<div class="panel"><h2>Account data</h2><p>Clear children, devices, schedules and activity for this account. Your factors and preferences stay in place.</p>${btn("Clear account data","clearFamily()","red")}</div>`}
-function clearFamily(){replaceData({...fresh(),factors:S.factors,theme:S.theme,allowPast:S.allowPast},'Clear children, devices and history?')}
+function historyPage(){return head('History','Review, edit or remove recorded adjustments.',buttons())+tabs()+`<div class="actions">${['','Reward','Penalty'].map(t=>btn(t===''?'All adjustments':t==='Reward'?'Rewards':'Penalties',`kind='${t}';render()`,kind===t?'primary':'')).join('')}</div><div class="panel">${S.entries.filter(e=>(!filter||filter===e.kid)&&(!kind||e.type===kind)).reverse().map(entryRow).join('')||'No matching adjustments.'}</div>`}
+function settings(){return head('Settings','Manage your family, devices and recurring allowances.')+
+`<div class="panel"><div class="between"><h2>Children</h2>${btn('＋ Add child','editKid()','soft')}</div>${S.kids.map(k=>`<div class="line"><div class="row">${avatar(k)}<div><b>${esc(k.name)}</b><br><small>${devices(k).length} devices · ${dur(totals(k).base)} / week</small></div></div>${btn('Edit',`editKid('${k.id}')`)}</div>`).join('')}</div>
+<div class="panel"><div class="between"><h2>Devices</h2>${btn('＋ Add device','editDevice()','soft')}</div>${S.devices.map(d=>`<div class="line"><div>${ic(d.icon)} <b>${esc(d.name)}</b><br><small>${S.kids.filter(k=>k.base[d.id]).map(k=>esc(k.name)).join(', ')||'No children linked'}</small></div>${btn('Edit',`editDevice('${d.id}')`)}</div>`).join('')}</div>
+<div class="panel"><h2>Recurring playtime</h2><p>Set the normal schedule for each child and device. Edits apply to every week.</p>${S.kids.map(k=>`<h3 class="section">${esc(k.avatar)} ${esc(k.name)}</h3>${devices(k).map(d=>`<div class="line"><div>${esc(d.name)}<br><small>${dur(sum(k.base[d.id]))} / week</small></div>${btn('Schedule',`schedule('${k.id}','${d.id}')`)}</div>`).join('')}`).join('')}</div>
+<div class="panel"><h2>Files & recovery</h2><p>Save file downloads your complete planner as plain JSON. Keep it outside your repository. Open file previews the contents before replacing this browser's planner.</p><div class="actions section">${btn('Save file','download()','primary')}${btn('Open file','openFile()')}${btn('Recover previous planner','previous()')}</div><div class="actions">${btn('Load examples',"replaceData(fresh(true),'Load examples?')")}${btn('Clear family data','clearFamily()','red')}</div><small>Clearing family data preserves your factor lists.</small></div>`}
+function clearFamily(){replaceData({...fresh(),factors:S.factors},'Clear children, devices and history?')}
 function schedule(id,d){
- const k=kid(id),list=scheduleList(k,d),last=list.at(-1);
- form('Recurring playtime',`<div class="note">${esc(k.name)} · ${esc(dev(d).name)}</div>
- <label>Effective from</label><input type="date" id="effective" required min="${list.length>1?last.from:'1900-01-01'}" max="${key()}" value="${key()}">
- <p>Use today to preserve earlier days. An earlier start changes the calendar from that date.</p>
- <label>Daily allowance</label>${days.map((n,i)=>`<div class="dayEntry"><strong>${n}</strong>${timeField('b'+i,k.base[d][i],n)}</div>`).join('')}
- <div class="quick">${[0,30,60,90,120].map(n=>`<button type="button" data-all="${n}">All ${dur(n)}</button>`).join('')}</div><div class="note" id="weekly"></div>
- ${list.length?`<details style="margin-top:12px"><summary>Schedule history</summary>${list.slice().reverse().map(v=>`<div class="line">${pretty(v.from)} · ${dur(sum(v.minutes))} / week</div>`).join('')}</details>`:''}`,()=>commit(s=>{
- const c=s.kids.find(x=>x.id===id);setSchedule(c);
- },'Schedule saved'),'Save recurring schedule');
- function setSchedule(c){
-  const from=$('effective').value,minutes=days.map((_,i)=>readTime('b'+i));
-  if(minutes.some(m=>m>1440))throw Error('Enter up to 24 hours per day.');
-  c.periods[d]=list.filter(x=>x.from<from).concat({from,minutes});
-  c.base[d]=minutes.slice()
- }
- function update(){
-  if(!isDate($('effective').value))return;
-  const copy=structuredClone(k);try{setSchedule(copy)}catch(e){$('weekly').textContent=e.message;return}
-  $('weekly').textContent=recurringTotals(copy,d).join(' • ')
- }
- $('form').oninput=update;$('form').onclick=e=>{if(e.target.dataset.all){days.forEach((_,i)=>setTime('b'+i,+e.target.dataset.all));update()}};update()
+let k=kid(id);
+form('Recurring playtime',`<div class="note">${esc(k.name)} · ${esc(dev(d).name)}</div><label>Minutes per day</label><div class="schedule">${days.map((n,i)=>`<label>${n}<input type="number" required min="0" max="1440" id="b${i}" value="${k.base[d][i]}"></label>`).join('')}</div><div class="quick">${[0,30,60,90,120].map(n=>`<button type="button" data-all="${n}">All ${n}m</button>`).join('')}</div><div class="note" id="weekly"></div>`,()=>commit(s=>s.kids.find(x=>x.id===id).base[d]=read(),'Schedule saved'),'Save recurring schedule');
+const read=()=>days.map((_,i)=>+$('b'+i).value),update=()=>$('weekly').textContent=dur(sum(read()))+' per week · Applies to every week.';
+$('form').oninput=update;$('form').onclick=e=>{if(e.target.dataset.all){days.forEach((_,i)=>$('b'+i).value=e.target.dataset.all);update()}};update()
 }
 function editKid(id){person(true,id)}
 function editDevice(id){person(false,id)}
 function person(child,id){
 let x=child?kid(id):dev(id),type=child?'child':'device',list=child?'kids':'devices',other=child?S.devices:S.kids;
-let icons=child?['🦊','🐻','🐰','🐱','🐼','🐶','🐯','🐸','🦁','🦄','🐨','🐵','🐥','🐧','🦖','🦋','🚀']:['game','device','phone'];
-form((x?'Edit ':'Add ')+type,nameBox(x)+`<div class="fields"><label>${child?'Avatar':'Device type'}<select id="icon">${icons.map(v=>`<option value="${v}" ${v===(child?x?.avatar:x?.icon)?'selected':''}>${child?v:({game:'Console',device:'Computer',phone:'Phone / Tablet'})[v]}</option>`).join('')}</select></label>${child?`<label>Color<input id="color" type="color" value="${x?.color||'#419a73'}"></label>`:''}</div>${child?'':`<label for="managementLink">Management link</label><input id="managementLink" type="url" placeholder="https://…" inputmode="url" autocapitalize="none" spellcheck="false" value="${esc(x?.managementLink)}"><small>Optional. Use a public sign-in address without personal credentials.</small>`}<label>${child?'Linked devices':'Available to'}</label>${other.map(v=>`<label class="row"><input type="checkbox" name="linked" value="${v.id}" ${(child?x?.base[v.id]:v.base[id])?'checked':''}>${esc(v.name)}</label>`).join('')}<div class="note">New links start at zero minutes. Set recurring time in Playtime Pool. Unlinking removes the recurring schedule. Edit or remove related adjustments first.</div>${x?btn('Remove '+type,`removeRecord('${list}','${id}')`,'red save'):''}`,fd=>{
+let icons=child?['🦊','🐻','🐰','🐱','🐼','🐶','🐯','🐸','🦁','🦄','🐨','🐵','🐥','🐧','🦖','🚀']:['game','device','phone'];
+form((x?'Edit ':'Add ')+type,nameBox(x)+`<div class="fields"><label>${child?'Avatar':'Device type'}<select id="icon">${icons.map(v=>`<option value="${v}" ${v===(child?x?.avatar:x?.icon)?'selected':''}>${child?v:({game:'Console',device:'Computer',phone:'Phone / Tablet'})[v]}</option>`).join('')}</select></label>${child?`<label>Color<input id="color" type="color" value="${x?.color||'#419a73'}"></label>`:''}</div><label>${child?'Linked devices':'Available to'}</label>${other.map(v=>`<label class="row"><input type="checkbox" name="linked" value="${v.id}" ${(child?x?.base[v.id]:v.base[id])?'checked':''}>${esc(v.name)}</label>`).join('')}<div class="note">New links start at zero minutes. Unlinking removes that schedule. Edit or remove related adjustments first.</div>${x?btn('Remove '+type,`removeRecord('${list}','${id}')`,'red save'):''}`,fd=>{
 let name=$('name').value.trim(),links=fd.getAll('linked'),icon=$('icon').value;if(!name)return error('Enter a name.');
-const link=child?'':$('managementLink').value.trim();
-if(link&&!managementURL(link))return error('Enter a full http:// or https:// address without login credentials.');
 commit(s=>{
 let item=s[list].find(y=>y.id===id);if(!item){item={id:uid()};s[list].push(item)}item.name=name;
 if(child){item.color=$('color').value;item.avatar=icon;item.base=Object.fromEntries(links.map(d=>[d,x?.base[d]||Array(7).fill(0)]))}
-else{item.icon=icon;item.managementLink=link;for(let k of s.kids)if(links.includes(k.id))k.base[item.id]??=Array(7).fill(0);else delete k.base[item.id]}
+else{item.icon=icon;for(let k of s.kids)if(links.includes(k.id))k.base[item.id]??=Array(7).fill(0);else delete k.base[item.id]}
 if(s.entries.some(e=>e.parts.some(p=>!s.kids.find(k=>k.id===e.kid).base[p.device])))throw Error('A recorded adjustment uses this link. Edit or remove the adjustment first.')
 },'Saved '+type)
 },'Save '+type)
 }
 function removeRecord(list,id){
 let x=S[list].find(v=>v.id===id);
-form('Remove '+(list==='entries'?entryLabel(x):x.name)+'?',`<div class="note">${({kids:'This removes the child, schedules and all their history.',devices:'This removes the device and its recurring schedules.',entries:list==='entries'?esc(kid(x.kid).name)+' · '+(x.assignment?entryLabel(x):x.type)+' · '+dur(amountOf(x))+'<br>'+(x.transfer?'This restores time to the original devices and dates and subtracts it from the pool. The pool can become negative.':x.pool?'This changes the pool balance. Assigned time stays on the calendar.':x.assignment?'This returns the adjustment to the pool and reverses all included dates and devices.':'This removes all dates and devices in this adjustment.')+remarks(x):'',factors:'Past adjustments keep the original name and duration.'})[list]}</div>`,()=>commit(s=>{
+form('Remove '+(x.name||x.factor)+'?',`<div class="note">${({kids:'This removes the child, schedules and all their history.',devices:'This removes the device and its recurring schedules.',entries:'This recalculates all dates in the adjustment.',factors:'Past adjustments keep the original name and duration.'})[list]}</div>`,()=>commit(s=>{
 s[list]=s[list].filter(v=>v.id!==id);
 if(list==='kids')s.entries=s.entries.filter(e=>e.kid!==id);
 if(list==='devices'){if(s.entries.some(e=>e.parts.some(p=>p.device===id)))throw Error('Remove or edit related adjustments first.');s.kids.forEach(k=>delete k.base[id])}
 },'Removed'),'Confirm removal')
 }
-function noteAttrs(a){
- if(!a.notes.size)return '';
- const text=esc([...a.notes].join('\n'));
- return `data-remarks="${text}" aria-description="${text}"`
-}
-const tip=document.createElement('div');
-tip.id='remarkTip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
-let holdTimer,holdTarget,blockTarget,tipTimer,point;
-function closeTip(){
- clearTimeout(holdTimer);clearTimeout(tipTimer);holdTarget=null;tip.hidden=true;tip.textContent=''
-}
-function openTip(target){
- closeTip();tip.textContent=target.dataset.remarks;tip.hidden=false;
- const r=target.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
- tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+(r.width-w)/2))+'px';
- tip.style.top=Math.max(8,r.top>h+12?r.top-h-8:Math.min(innerHeight-h-8,r.bottom+8))+'px'
-}
-const remarkCell=e=>e.target.closest?.('[data-remarks]');
-document.addEventListener('pointerover',e=>{
- const cell=remarkCell(e);if(e.pointerType==='mouse'&&cell)openTip(cell)
-});
-document.addEventListener('pointerout',e=>{
- const cell=remarkCell(e);if(e.pointerType==='mouse'&&cell&&!cell.contains(e.relatedTarget))closeTip()
-});
-document.addEventListener('focusin',e=>{const cell=remarkCell(e);if(cell&&e.target.matches(':focus-visible'))openTip(cell)});
-document.addEventListener('focusout',e=>{if(remarkCell(e))closeTip()});
-document.addEventListener('pointerdown',e=>{
- closeTip();blockTarget=null;
- const cell=remarkCell(e);if(!cell||e.pointerType==='mouse')return;
- holdTarget=cell;point=[e.clientX,e.clientY];
- holdTimer=setTimeout(()=>{openTip(cell);blockTarget=cell;tipTimer=setTimeout(closeTip,5500)},500)
-},true);
-document.addEventListener('pointermove',e=>{
- if(e.pointerType==='mouse'&&tip.hidden){
-  const chart=e.target.closest?.('.slice,.activityBar');
-  if(chart)openTip(chart)
- }
-});
-document.addEventListener('pointermove',e=>{if(holdTarget&&Math.hypot(e.clientX-point[0],e.clientY-point[1])>10)closeTip()});
-document.addEventListener('pointerup',()=>{clearTimeout(holdTimer);holdTarget=null});
-document.addEventListener('pointercancel',closeTip);
-document.addEventListener('contextmenu',e=>{if(remarkCell(e)&&(holdTarget||blockTarget))e.preventDefault()});
-document.addEventListener('click',e=>{
- if(blockTarget&&blockTarget.contains(e.target)&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();blockTarget=null;return}
- closeTip()
-},true);
-window.addEventListener('scroll',closeTip,true);
-window.addEventListener('resize',closeTip);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTip()});
-
-boot();
+render();
 </script></html>
