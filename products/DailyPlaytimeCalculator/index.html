@@ -413,6 +413,65 @@ body.customFont :is(button,input,select,textarea,.pieTimes){font-family:inherit}
 #avatarGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px;overflow:auto;overscroll-behavior:contain;max-height:min(210px,32dvh);margin-top:6px}
 #avatarGrid small{grid-column:1/-1;padding:10px}
 #avatarSearch{font-size:16px}
+@media (max-width: 760px), (pointer: coarse) and (hover: none) and (max-width: 1366px){
+body:not(.gate){padding-bottom:76px}
+body:not(.gate) #nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel,#fff);display:grid;grid-template-columns:1fr 1.45fr 1fr 1fr 1fr;gap:0;box-shadow:0 -2px 14px #1739290e;border-top:1px solid var(--line);padding:0 3px}
+#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 0 8px;font-size:clamp(10px,2.95vw,14px);border-width:3px 0 0;border-style:solid;min-height:64px}
+#nav button.active{background:color-mix(in srgb,var(--green) 9%,transparent)}
+#nav button svg{width:21px;height:21px}
+#toast{bottom:82px}
+button,a{touch-action:manipulation}
+dialog{overscroll-behavior:contain}
+.btn,dialog .save{min-height:44px}
+@media(max-width:600px){
+ .top{padding:10px 0;justify-content:space-between}.brand{font-size:clamp(15px,4.2vw,19px)}
+ .top #status{font-size:11px}
+ .pools{grid-template-columns:1fr;gap:12px}
+ .card .btn{font-size:14px}.card h3{font-size:16px}
+ main{padding-top:16px}
+ dialog{max-height:94dvh;width:calc(100vw - 20px)}
+}
+@media(min-width:701px) and (max-width:1050px){.pools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.miniPools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:6px}
+.miniPools button{display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px;background:var(--panel,white);border:1px solid var(--line);border-radius:12px;padding:7px;font-size:14px;font-weight:600}
+.miniPools span{overflow-wrap:anywhere;min-width:0}
+.miniPools i{color:var(--muted);font-style:normal}
+.miniPools b{flex-shrink:0}
+.miniPools button:active{background:var(--more)}
+.section:has(+.miniPools){margin:10px 0 4px}
+.miniPools+.calendar{margin-top:14px}
+.pickLine,.agendaTotal,.agendaRow,.agendaGroup summary{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:0 12px}
+.pickLine select{flex:1;min-width:0;font-size:14px;height:44px;padding:7px;text-overflow:ellipsis}
+.agendaTotal{padding-block:12px;color:var(--green);font-weight:650;font-size:15px}
+.agendaGroup summary{min-height:52px;padding-block:6px;list-style:none;font-weight:650;border-top:1px solid var(--grid);font-size:15px}
+.agendaGroup summary::-webkit-details-marker{display:none}
+.agendaGroup summary span:first-child{flex:1}
+.agendaGroup summary span+span{text-align:right;max-width:49%}
+.agendaGroup summary::after{content:'›';color:var(--muted);font-size:22px}
+.agendaGroup[open] summary::after{transform:rotate(90deg)}
+.agendaGroup summary small:not(.delta){color:var(--green);margin-left:7px;font-size:11px;display:inline-block}
+.agendaGroup .today,.agendaTime.today{box-shadow:inset 3px 0 var(--green);background:color-mix(in srgb,var(--green) 9%,transparent)}
+.agendaKid,.agendaDevice{border-top:1px solid var(--grid)}
+.agendaKid{background:color-mix(in srgb,var(--accent) 14%,transparent);border-left:3px solid var(--accent)}
+.agendaRow{padding-block:4px;min-height:52px}
+.agendaRow>span{display:flex;align-items:center;gap:7px;font-weight:700;overflow-wrap:anywhere;min-width:0}
+.agendaRow .avatar{flex:none;width:29px;height:29px;font-size:17px}
+.agendaRow .device{font-size:14px;white-space:normal;min-width:0;min-height:44px;display:flex;align-items:center;gap:6px;color:inherit}
+.agendaRow .device svg{flex-shrink:0}
+.agendaTime{min-width:78px;max-width:49%;min-height:44px;text-align:right;padding:5px 8px;font-size:15px;font-variant-numeric:tabular-nums}
+.dailyStats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:3px;font-size:12px;color:var(--muted);padding:0 4px 12px}
+.dailyStats b{display:block;font-size:14px}
+.zoomDate{width:100%;min-height:44px;border-top:1px solid var(--line)}
+@media(max-width:760px){
+ .calendar>.calhead:first-child>.actions button{min-width:44px}
+ .calendar :is(button,summary,select){scroll-margin-block:74px}
+ .agendaGroup summary{scroll-margin-top:68px}
+}
+
+body:not(.gate) #nav{padding-bottom:env(safe-area-inset-bottom,0px)}
+body:not(.gate){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+}
 </style><script>
 function chooseTheme(mode){
  document.documentElement.dataset.theme=mode;
@@ -1428,10 +1487,68 @@ if(page==='Settings')chooseTheme(document.documentElement.dataset.theme)
 }
 function toggle(id){closed.has(id)?closed.delete(id):closed.add(id);render()}
 const changes=a=>`<small><span class="pos">+${dur(a.r)}</span> &nbsp; <span class="neg">−${dur(a.p)}</span></small>`;
+const mobileLayout=matchMedia('(max-width: 760px), (pointer: coarse) and (hover: none) and (max-width: 1366px)');
+mobileLayout.addEventListener('change',()=>{if(page==='Planner'&&linked)render()});
+const narrowScreen=matchMedia('(max-width: 760px)');
+narrowScreen.addEventListener('change',()=>{if(page==='Planner'&&linked)render()});
+function openChildPool(id){
+ historyDate=historyQuery=kind='';page='Pool';filter=id;render();window.scrollTo(0,0)
+}
+function poolList(){
+ if(!S.kids.length)return btn('Add child','editKid()','primary');
+ return '<div class="miniPools">'+S.kids.map(k=>{
+  const n=balance(S,k.id);
+  return `<button onclick="openChildPool('${k.id}')"><span>${esc(k.name)}</span><i>•</i><b class="${n<0?'neg':n>0?'pos':''}">${signedTime(n)}</b></button>`
+ }).join('')+'</div>'
+}
+let openDates=new Set(),periodKey='';
+function agenda(){
+ const year=view==='Year',day=view==='Day',month=view==='Month';
+ const groups=year?Array.from({length:12},(_,i)=>monthDates(focusDay.slice(0,4)+'-'+String(i+1).padStart(2,'0')+'-01')):(month?monthDates(focusDay):day?[focusDay]:dates()).map(t=>[t]);
+ const stamp=view+groups[0][0];
+ if(stamp!==periodKey){periodKey=stamp;openDates.clear()}
+ const child=kid(monthKid);
+ if(!child)monthKid='';
+ if(!child?.base[monthDevice])monthDevice='';
+ const kids=child?[child]:S.kids,ids=monthDevice?[monthDevice]:undefined;
+ const filters=`<div class="pickLine"><select aria-label="Child" onchange="monthKid=this.value;monthDevice='';render()"><option value="">All children</option>${S.kids.map(k=>`<option value="${k.id}" ${child===k?'selected':''}>${esc(k.name)}</option>`).join('')}</select>${child?`<select aria-label="Device" onchange="monthDevice=this.value;render()"><option value="">All devices</option>${devices(child).map(d=>`<option value="${d.id}" ${monthDevice===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`:''}</div>`;
+ if(!kids.length)return '<p class="calhead">Add a child in Settings to get started.</p>';
+ let grand=0;
+ const rows=groups.map(ts=>{
+  const t=ts[0],current=ts.includes(key()),when=current?key():ts.at(-1);
+  const stats=kids.map(k=>totals(k,ts,ids));
+  const a={};for(const field of ['total','base','r','p','moved'])a[field]=sum(stats.map(s=>s[field]));
+  grand+=a.total;
+  const label=dt(t).toLocaleDateString('en-US',year?{month:'long'}:{weekday:'short',month:'short',day:'numeric'});
+  function time(k,d,v){
+   const action=year?`monthKid='${k.id}';monthDevice='${d}';drillView('Month','${t}')`:`detail('${k.id}','${d}','${t}')`;
+   return `<button class="agendaTime ${shade(when,v)}" ${noteAttrs(v)} onclick="${action}"><strong>${dur(v.total)} ›</strong>${day?'':delta(v)}</button>`
+  }
+  function breakdownLine(v){
+   return day?`<div class="dailyStats"><span>Recurring<b>${dur(v.base)}</b></span><span>Rewards<b class="pos">+${dur(v.r)}</b></span><span>Penalties<b class="neg">−${dur(v.p)}</b></span><span>To pool<b class="blueTime">−${dur(v.moved)}</b></span></div>`:''
+  }
+  const body=kids.map((k,i)=>{
+   const v=stats[i];
+   return `<div class="agendaKid" style="--accent:${k.color}"><div class="agendaRow"><span>${avatar(k)}${esc(k.name)}</span>${time(k,monthDevice,v)}</div>${breakdownLine(v)}</div>`+devices(k).filter(d=>!monthDevice||d.id===monthDevice).map(d=>{
+     const u=totals(k,ts,[d.id]);
+     return `<div class="agendaDevice"><div class="agendaRow">${deviceAction(d,true)}${time(k,d.id,u)}</div>${breakdownLine(u)}</div>`
+   }).join('')
+  }).join('');
+  if(day)return body;
+  return `<details class="agendaGroup" ${openDates.has(t)?'open':''} ontoggle="if(this.isConnected)this.open?openDates.add('${t}'):openDates.delete('${t}')"><summary class="${shade(when,a)}"><span>${label}${current?`<small>${year?'This month':'Today'}</small>`:''}</span><span>${dur(a.total)}${delta(a)}</span></summary>${body}<button class="link zoomDate" onclick="drillView('${year?'Month':'Day'}','${t}')">View ${year?'month':'day'} ›</button></details>`
+ }).join('');
+ return filters+`<div class="agendaTotal"><span>${view} total</span><strong>${dur(grand)}</strong></div>`+rows
+}
+
+function drillView(next,t){
+ chooseView(next,t);
+ const cal=document.querySelector('.calendar');
+ window.scrollBy(0,cal.getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom-5)
+}
 function planner(){
 return head('Planner','Allowances by child and device.',buttons())+
-`<div class="between section"><h2>Playtime pools</h2><button class="link" onclick="go('Pool')">View details ›</button></div>${poolCards()}
-<div class="calendar">${viewBar()}${view==='Day'?dayTable():view==='Month'?monthTable():view==='Year'?yearTable():`<div class="scroll"><table><thead><tr><th>CHILD / DEVICE</th>${dates().map((t,i)=>`<th class="${t<key()?'past':t===key()?'today':''}">${days[i].toUpperCase()}<b>${dt(t).getDate()}</b></th>`).join('')}<th>WEEK</th></tr></thead><tbody>
+`<div class="between section"><h2>Playtime pools</h2><button class="link" onclick="go('Pool')">View details ›</button></div>${mobileLayout.matches?poolList():poolCards()}
+<div class="calendar">${viewBar()}${narrowScreen.matches?agenda():view==='Day'?dayTable():view==='Month'?monthTable():view==='Year'?yearTable():`<div class="scroll"><table><thead><tr><th>CHILD / DEVICE</th>${dates().map((t,i)=>`<th class="${t<key()?'past':t===key()?'today':''}">${days[i].toUpperCase()}<b>${dt(t).getDate()}</b></th>`).join('')}<th>WEEK</th></tr></thead><tbody>
 ${S.kids.map(k=>`<tr class="group" style="--c:${k.color}"><td><button class="row" onclick="toggle('${k.id}')">${closed.has(k.id)?'›':'⌄'} ${avatar(k)} ${esc(k.name)}</button></td>${dates().map(t=>`<td ${noteAttrs(totals(k,[t]))} class="${shade(t,totals(k,[t]))}"><button onclick="detail('${k.id}','','${t}')">${dur(totals(k,[t]).total)}</button></td>`).join('')}<td>${dur(totals(k).total)}</td></tr>
 ${closed.has(k.id)?'':devices(k).map(d=>`<tr>${deviceName(d)}${dates().map(t=>{let a=totals(k,[t],[d.id]);return `<td ${noteAttrs(a)} class="${shade(t,a)}"><button class="cell" onclick="detail('${k.id}','${d.id}','${t}')">${dur(a.total)}${delta(a)}</button></td>`}).join('')}<td>${dur(totals(k,dates(),[d.id]).total)}</td></tr>`).join('')}`).join('')}</tbody></table></div><div class="actions calhead"><small class="pos">● Above recurring</small><small class="neg">● Below recurring</small><small class="blueTime">● To pool</small><small>● Past</small><small style="flex-basis:100%">Select a time to view details. Edit recurring schedules in Playtime Pool.</small></div>`}</div>
 <div class="between section"><h2>Recent adjustments</h2><button class="link" onclick="go('History')">View all ›</button></div><div class="panel">${S.entries.slice(-4).reverse().map(entryRow).join('')||'No adjustments yet.'}</div>${S.demo?`<div class="note">This calculator includes fictional example data. ${btn('Start with my family','clearFamily()')}</div>`:''}`
