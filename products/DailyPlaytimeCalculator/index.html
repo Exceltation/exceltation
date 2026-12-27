@@ -120,24 +120,24 @@ body.gate{min-height:100svh;display:flex;flex-direction:column;background:radial
 .quick{flex-wrap:wrap}.quick button{flex:1 1 60px}.timePair{margin:3px 0}
 @media(max-width:520px){.wrap,main{padding-inline:12px}.dayEntry{grid-template-columns:58px 1fr}.timePair{gap:5px}.timePair input{padding:8px 5px}.dayEntry strong{font-size:12px}.brand{font-size:17px}.heading,.actions{flex-wrap:wrap}}
 @media(min-width:1400px){table{font-size:14px}.cell{min-height:48px}.datecell{min-height:115px}.top{padding-top:21px}}
-:root[data-theme=dark]{color-scheme:dark;--green:#83dfb9;--muted:#afc6bb;--line:#344940;--bg:#101b17;--panel:#192822;--ink:#e5f3ec}
+:root[data-theme=dark]{color-scheme:dark;--green:#62d8ac;--muted:#b3bdca;--line:#323946;--bg:#101216;--panel:#1b1e25;--ink:#f1f4f8}
 html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
 [data-theme=dark] :is(header,dialog,.panel,.card,.calendar,.welcome,.btn,.datecell,td:first-child,.themeBtn,main.legal){background:var(--panel);color:var(--ink);border-color:var(--line)}
-[data-theme=dark] :is(.note,.pill,.switches,th,td:last-child,.monthgrid>small,.quick button,input,select,textarea,aside,button:hover){background:#233a31;color:#d5eae0;border-color:var(--line)}
+[data-theme=dark] :is(.note,.pill,.switches,th,td:last-child,.monthgrid>small,.quick button,input,select,textarea,aside,button:hover){background:#262b35;color:#e3e8f1;border-color:var(--line)}
 [data-theme=dark] :is(.device,label,.welcome p,.welcome small,footer.wrap,.switches button,small,footer,p){color:var(--muted)}
 [data-theme=dark] :is(a,nav a:first-child,.byline,#authNote){color:var(--green)}
 [data-theme=dark] :is(.line,td,.card .actions,section+section){border-color:var(--line)}
-[data-theme=dark] :is(.primary,.logo,.switches [aria-pressed=true],.today b){background:#217755;color:white}
-[data-theme=dark] :is(.soft,.today,.datecell.today,.choice:has(:checked)){background:#204b39;color:#aff1d1}
-[data-theme=dark] .red{background:#49282d;color:#ffb7b7}
-[data-theme=dark] .group td{background:color-mix(in srgb,var(--c) 22%,#17251f)}
-[data-theme=dark] .datecell>span{background:color-mix(in srgb,var(--accent) 18%,#17251f)}
-[data-theme=dark] .pos{color:#91eabf!important}[data-theme=dark] :is(.neg,#error){color:#ffaaaa!important}
+[data-theme=dark] :is(.primary,.logo,.switches [aria-pressed=true],.today b){background:#127254;color:white}
+[data-theme=dark] :is(.soft,.today,.datecell.today,.choice:has(:checked)){background:#183a32;color:#94e8c5}
+[data-theme=dark] .red{background:#41232d;color:#ffa7ae}
+[data-theme=dark] .group td{background:color-mix(in srgb,var(--c) 22%,#1b1e25)}
+[data-theme=dark] .datecell>span{background:color-mix(in srgb,var(--accent) 18%,#1b1e25)}
+[data-theme=dark] .pos{color:#71e0af!important}[data-theme=dark] :is(.neg,#error){color:#ff949d!important}
 [data-theme=dark] .googleBtn{background:white;color:#202124}
 .method{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 0}
 .method button{padding:10px 4px;font-size:14px}
 .calendar{--past-grid:#b8c1c6}
-[data-theme=dark] .calendar{--past-grid:#607078}
+[data-theme=dark] .calendar{--past-grid:#49515f}
 .calendar :is(td,th).past{border-right:1px solid var(--past-grid);border-bottom:1px solid var(--past-grid)}
 .calendar .datecell.past{outline:1px solid var(--past-grid);outline-offset:-1px}
 .calendar .datecell.past:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
@@ -250,7 +250,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #planTotal{margin:10px 0;font-size:13px;color:var(--green);font-weight:600}
 #review summary{cursor:pointer;font-weight:600;padding:6px 0}
 :root{--more:#d5f4df;--less:#ffdfdf;--past:#e5e7e9}
-[data-theme=dark]{--more:#174e34;--less:#57292e;--past:#333a40}
+[data-theme=dark]{--more:#163c31;--less:#452630;--past:#2a2e37}
 .calendar .above{background:var(--more)!important}
 .calendar .below{background:var(--less)!important}
 .calendar .past{background:var(--past)!important}
@@ -259,7 +259,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .calendar .past :is(.pos,.neg){color:inherit!important}
 
 .calendar{--grid:#cfdad5;--child-bg:white;--tint:13%}
-[data-theme=dark] .calendar{--grid:#445d53;--child-bg:#17251f;--tint:26%}
+[data-theme=dark] .calendar{--grid:#383e4b;--child-bg:#1b1e25;--tint:26%}
 .calendar :is(td,th):not(.past){border-right:1px solid var(--grid);border-bottom:1px solid var(--grid)}
 .calendar .group td button{font-weight:700}
 .calendar .group td.today,.calendar .datecell.today>span{
@@ -316,8 +316,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .actions .blueBtn{grid-column:1/-1;background:#e2efff;color:#1659a6}
 .blueTime{color:#1559a6!important}
 .calendar .movedCell{background:#e2efff!important}
-[data-theme=dark] .blueTime{color:#9dceff!important}
-[data-theme=dark] .calendar .movedCell,[data-theme=dark] .actions .blueBtn{background:#203b58!important;color:#a6d3ff}
+[data-theme=dark] .blueTime{color:#94c5ff!important}
+[data-theme=dark] .calendar .movedCell,[data-theme=dark] .actions .blueBtn{background:#1c324e!important;color:#a9ceff}
 .transferHero,dialog .btn.primary.moveSave{background:#205fa9;color:white}
 .transferHero{margin-bottom:12px}
 #moveDevices label{margin:0;padding:9px 2px;cursor:pointer;min-height:42px}
@@ -327,7 +327,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #moveReview summary{cursor:pointer;font-weight:600}
 #moveHint:empty{display:none}
 .daytable{min-width:650px}
-.calendar .past .delta span.blueTime{color:#1559a6!important} [data-theme=dark] .calendar .past .delta span.blueTime{color:#9dceff!important}
+.calendar .past .delta span.blueTime{color:#1559a6!important} [data-theme=dark] .calendar .past .delta span.blueTime{color:#94c5ff!important}
 #activity{margin:18px 0}
 .chartTools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}
 .chartTools select{width:auto}
@@ -389,7 +389,7 @@ a.device{display:inline-block;text-decoration:none;padding:6px 4px}
 a.device:hover,a.device:focus-visible{text-decoration:underline;text-underline-offset:3px}
 body .googleBtn:disabled{background:#e4e6e7;color:#656a6e;border-color:#c7cbcd;cursor:wait;filter:grayscale(1)}
 body .googleBtn:disabled svg{opacity:.55}
-[data-theme=dark] body .googleBtn:disabled{background:#36413e;color:#b7bfbc;border-color:#56605e}
+[data-theme=dark] body .googleBtn:disabled{background:#303641;color:#bac2cf;border-color:#49515d}
 body.customFont :is(button,input,select,textarea,.pieTimes){font-family:inherit}
 #fontMenu{position:relative}
 #fontMenu summary,#fontOptions{border:1px solid var(--line);border-radius:9px;background:#fafcfb}
@@ -398,7 +398,7 @@ body.customFont :is(button,input,select,textarea,.pieTimes){font-family:inherit}
 #fontMenu summary::after{content:'⌄';float:right}
 #fontMenu[open] summary::after{transform:rotate(180deg)}
 #fontOptions{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;max-height:min(280px,40dvh);overflow:auto;padding:4px;box-shadow:0 8px 22px #0002;overscroll-behavior:contain}
-[data-theme=dark] #fontMenu :is(summary,#fontOptions){background:#233a31}
+[data-theme=dark] #fontMenu :is(summary,#fontOptions){background:#262b35}
 #fontOptions button{width:100%;display:block;text-align:left;padding:10px 12px;min-height:44px;font-size:16px;border-radius:6px}
 #fontOptions button:is(:hover,:focus-visible,[aria-pressed=true]){background:#26856326}
 #fontOptions button[aria-pressed=true]::after{content:'✓';float:right}
@@ -413,6 +413,22 @@ body.customFont :is(button,input,select,textarea,.pieTimes){font-family:inherit}
 #avatarGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px;overflow:auto;overscroll-behavior:contain;max-height:min(210px,32dvh);margin-top:6px}
 #avatarGrid small{grid-column:1/-1;padding:10px}
 #avatarSearch{font-size:16px}
+
+/* Neutral surfaces, with color reserved for actions and calendar meanings. */
+html[data-theme=dark] body.gate{background:radial-gradient(ellipse at 50% 18%,#202630,transparent 70%),var(--bg)}
+html[data-theme=dark] :is(.card,.panel,.calendar,dialog,.welcome){box-shadow:0 3px 12px #0002}
+html[data-theme=dark] dialog::backdrop{background:#05070bbb}
+html[data-theme=dark] :is(input,textarea,select){background:#14171d;border-color:#404857;color:var(--ink)}
+html[data-theme=dark] :is(.btn.primary,.switches [aria-pressed=true],#pickGrid [aria-pressed=true]){background:#63dbaf;border-color:transparent;color:#0a3026}
+html[data-theme=dark] .btn.soft{background:#183a32;color:#94e8c5;border-color:transparent}
+html[data-theme=dark] .btn.red{background:#41232d;color:#ffa7ae;border-color:transparent}
+html[data-theme=dark] :is(#toast,#remarkTip){background:#303745;color:var(--ink);border:1px solid #475061}
+html[data-theme=dark] .calendar .past{color:#b3bdca}
+html[data-theme=dark] .calendar .today:not(.above,.below,.movedCell,.group td){background:#19352f;color:var(--ink)}
+html[data-theme=dark] #nav button:not(.active){border-color:transparent}
+html[data-theme=dark] #nav button.active{color:var(--green);border-color:var(--green)}
+html[data-theme] body .panel button.btn.clearAccount{background:#c62638;color:white;border-color:#c62638}
+html[data-theme] body .panel button.btn.clearAccount:is(:hover,:active){background:#ad1d2e;border-color:#ad1d2e}
 @media (max-width: 760px), (pointer: coarse) and (hover: none) and (max-width: 1366px){
 body:not(.gate){padding-bottom:76px}
 body:not(.gate) #nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel,#fff);display:grid;grid-template-columns:1fr 1.45fr 1fr 1fr 1fr;gap:0;box-shadow:0 -2px 14px #1739290e;border-top:1px solid var(--line);padding:0 3px}
@@ -1926,7 +1942,7 @@ function settings(){return head('Settings','Manage your children, your devices, 
 <div class="panel"><div class="between"><div><h2>Appearance</h2><p>Theme for this Google account</p></div><button type="button" class="themeBtn" onclick="flipTheme()"></button></div>
 ${fontMenu()}</div>
 <div class="panel"><h2>Planner</h2><label class="backLabel"><input id="pastSetting" type="checkbox" onchange="changeBackdating(this)" ${S.allowPast===true?'checked':''}>Allow backdating</label><p>You can select past dates for assignments and record adjustments from past calendar cells.</p></div>`+drivePanel()+
-`<div class="panel"><h2>Account data</h2><p>Move the entire DailyPlaytimeCalculator folder to Google Drive Trash, including all children, devices, schedules, activity, factors, and preferences. You’ll be signed out on this device.</p>${btn("Clear account data","clearFamily()","red")}</div>`}
+`<div class="panel"><h2>Account data</h2><p>Move the entire DailyPlaytimeCalculator folder to Google Drive Trash, including all children, devices, schedules, activity, factors, and preferences. You’ll be signed out on this device.</p>${btn("Clear account data","clearFamily()","red clearAccount")}</div>`}
 let clearing=false;
 async function clearFamily(){
  if(clearing||!linked||!me)return;
