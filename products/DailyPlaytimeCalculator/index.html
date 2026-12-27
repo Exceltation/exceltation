@@ -1614,7 +1614,7 @@ if(!readTime('factorTime'))return;
 if(readTime('factorTime')>1440)return error('Enter up to 24 hours.');
 commit(s=>{let x={id:id||uid(),type:tab,name,min:readTime('factorTime')};if(f)Object.assign(s.factors.find(v=>v.id===id),x,{sample:false});else s.factors.push(x)},'Factor saved')
 },'Save factor');
-const updateFactor=()=>$('form').querySelector('.save').disabled=!readTime('factorTime')||!$('factorTime').validity.valid;
+const updateFactor=()=>{$('form').querySelector('.save').disabled=!readTime('factorTime')||!$('factorTime').validity.valid;}
 $('form').oninput=updateFactor;
 $('form').onclick=updateFactor;
 updateFactor()
