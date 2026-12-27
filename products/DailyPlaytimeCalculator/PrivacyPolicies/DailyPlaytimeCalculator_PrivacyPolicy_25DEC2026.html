@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy · Daily Playtime Calculator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:#243d34;font:16px/1.65 system-ui,sans-serif}
+header{background:white;border-bottom:1px solid #dfe8e2}nav,main,footer{width:min(800px,92%);margin:auto}
+nav,nav a{display:flex;align-items:center;gap:12px}nav{justify-content:space-between;padding:18px 0;flex-wrap:wrap}
+a{color:#196148;text-underline-offset:3px;overflow-wrap:anywhere}nav a:first-child{font-weight:750;text-decoration:none;color:#243d34}
+svg{background:#21684f;padding:8px;width:40px;height:40px;border-radius:12px;flex:none}
+main{background:white;border:1px solid #dfe8e2;border-radius:20px;margin-top:28px;padding:clamp(20px,5vw,48px)}
+h1,h2{line-height:1.2;letter-spacing:-.03em;margin:0}h1{font-size:clamp(30px,6vw,44px)}h2{font-size:21px}
+small,footer{color:#52675d}aside{margin-top:24px;background:#e9f6ef;border-radius:12px;padding:18px;color:#194e3c;font-weight:550}
+section{padding-top:26px}section+section{border-top:1px solid #e1ebe5;margin-top:26px}p{margin:10px 0 0}
+footer{text-align:center;padding:24px 0 36px;font-size:14px}a:focus-visible{outline:3px solid #69b08e}
+.themeBtn{display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:36px;background:white;border:1px solid var(--line);border-radius:20px;color:#275542;font:600 13px system-ui;padding:7px 13px}
+:root[data-theme=dark]{color-scheme:dark;--green:#62d8ac;--muted:#b3bdca;--line:#323946;--bg:#101216;--panel:#1b1e25;--ink:#f1f4f8}
+html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+[data-theme=dark] :is(header,main,.themeBtn){background:var(--panel);color:var(--ink);border-color:var(--line)}
+[data-theme=dark] main{box-shadow:0 3px 12px #0002}
+[data-theme=dark] :is(aside,.themeBtn:hover){background:#262b35;color:#e3e8f1}
+[data-theme=dark] :is(small,footer,p){color:var(--muted)}
+[data-theme=dark] a{color:var(--green)}
+[data-theme=dark] nav a:first-child{color:var(--ink)}
+[data-theme=dark] nav svg{background:#127254}
+[data-theme=dark] section+section{border-color:var(--line)}
+[data-theme=dark] :focus-visible{outline-color:var(--green)}
+</style><script>
+function chooseTheme(mode){
+ document.documentElement.dataset.theme=mode;
+ for(const b of document.querySelectorAll('.themeBtn')){
+  b.textContent=mode==='dark'?'☀ Light':'☾ Dark';
+  b.setAttribute('aria-label','Switch to '+(mode==='dark'?'light':'dark')+' mode')
+ }
+}
+function flipTheme(){
+ const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ chooseTheme(next)
+}
+let appearance=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+
+chooseTheme(appearance);document.addEventListener('DOMContentLoaded',()=>chooseTheme(document.documentElement.dataset.theme))
+</script></head><body>
+<header><nav><a href="../"><svg width="24" height="24" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 1v6m10-6v6M2 10h20"/><path fill="white" stroke="none" d="M10 12l6 4-6 4z"/></svg>Daily Playtime Calculator</a><a href="../">Back to calculator</a><button type="button" class="themeBtn" onclick="flipTheme()">Theme</button></nav></header>
+<main class="legal"><h1>Privacy Policy</h1><small>Exceltation LLC · Updated December 25, 2026</small>
+<aside>Each Google account has its own calculator. Signing in creates a DailyPlaytimeCalculator folder in that account’s Google Drive. Share the website address with others and keep your Drive folder private.</aside>
+<section><h2>Who uses this calculator</h2><p>Exceltation LLC provides this tool for adult parents and caregivers. Adults enter the information. Children do not need accounts and should not use the service directly. Use nicknames and avoid sensitive details in remarks. If a child entered information in the calculator, the adult who controls the signed-in account can remove the entries or clear the calculator folder as described below. Exceltation cannot access that folder to remove them for you. If a child emailed us directly, contact us about that message without sending additional personal details.</p></section>
+<section><h2>What we use and why</h2><p>The app requests Google Drive’s <code>drive.file</code> permission to create and update its own files. It reads your Google display name, email address and Drive user identifier to show the active account and check file ownership. The calculator associates the Drive identifier with the folder and files through app metadata. It does not need to read the contents of unrelated Drive files.</p>
+<p>Your five JSON files can contain child names, avatars and colors, devices and management links, schedules, dates, minutes, factors, rewards, penalties, transfers, assignments, remarks, activity history, display preferences and identifiers used to synchronize your changes. During a save, the calculator may temporarily store pending updates in planner.json so an interrupted save can resume.</p>
+<p>Your browser sends calculator entries directly to your Google Drive. Exceltation does not receive or retain a copy of what you enter in the calculator. We have no staff dashboard, server database, or independent access to view, recover, change, or delete your Drive records. We do not sell Google user data, use it for advertising, or train AI models with it. Our use and transfer of Google API data follow the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p></section>
+<section><h2>Sessions and access</h2><p>A temporary Google access token, its expiration, the app client ID and the Drive user identifier are kept in tab session storage so a refresh can resume access. The app keeps current data in memory. It does not store your Google password or a refresh token. Scripts running on this website in the same tab may access session storage. Use a trusted browser and sign out of the calculator before sharing a device. Sign out of Google separately if needed.</p>
+<p>The calculator does not invite editors. Google Drive permissions still apply if you share files yourself. The app checks for sharing and can refuse to open shared calculator files. Anyone with access to your Google account or an active browser session may see the records.</p></section>
+<section><h2>Other services</h2><p>GitHub Pages hosts this website and Google provides sign-in and Drive. Those providers may receive connection information, including IP addresses, under their <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> and <a href="https://policies.google.com/privacy">Google</a> privacy policies. Opening the font menu loads previews from Google Fonts. Selecting a custom font loads it from the same service. The Support Us link opens Ko-fi, which handles any contributions under its own <a href="https://ko-fi.com/privacy">privacy policy</a>. Opening a device management link takes you to the site you configured. Use a normal sign-in page and never put passwords or secret links in a device record.</p></section>
+<section><h2>Retention and deletion</h2><p>Records remain in Drive until you remove them. To start over, sign out on your other devices. In Settings, choose <strong>Clear account data</strong> and confirm. This moves the entire DailyPlaytimeCalculator folder to Google Drive Trash, including factors, preferences, and any other files you put inside. It signs you out on this device. You can also move the folder to Trash yourself in Drive. To permanently remove it, delete that folder from Drive Trash. Google may retain revisions or backups under its policies. Signing in again creates a fresh folder. To revoke future access, remove the app from <a href="https://myaccount.google.com/connections">Google Account connections</a>. Revocation alone does not delete data.</p><p>Older shared files and local copies are not imported or removed. Review any previous sharing permissions separately. Clear browser site data to remove older local copies if desired.</p></section>
+<section><h2>Support and updates</h2><p>If you email us, we use the information you send to respond and retain correspondence as needed for support and legal obligations. Contact us to request correction or deletion of information we hold. We cannot directly erase files stored only in your Drive or browser. Revisions will appear here with an updated date.</p></section>
+<section><h2>Contact Exceltation</h2><p>Email <a href="mailto:Contact@Exceltation.com">Contact@Exceltation.com</a> with questions or requests. Please leave out children’s names, family files and sign-in details.</p></section>
+</main><footer><a href="../PrivacyPolicies/DailyPlaytimeCalculator_PrivacyPolicy.html">Privacy Policy</a> &nbsp; · &nbsp; <a href="../TermsofService/DailyPlaytimeCalculator_TOS.html">Terms of Service</a> &nbsp; · &nbsp; <a href="https://ko-fi.com/exceltation" target="_blank" rel="noopener noreferrer">Support Us</a><br>© 2026 Exceltation LLC</footer></body></html>
