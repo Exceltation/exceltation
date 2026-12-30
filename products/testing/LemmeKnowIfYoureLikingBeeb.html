@@ -17,11 +17,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 svg{width:17px;height:17px;vertical-align:middle;flex-shrink:0}
 header{background:var(--dark);color:white;border-bottom:3px solid var(--gold)}
 .top{max-width:1120px;margin:auto;padding:16px 25px;display:flex;align-items:center;gap:13px}
-.brand{font:22px Georgia,serif;letter-spacing:.3px}
+.brand{font:23px Georgia,serif;letter-spacing:.3px}
 .brand small{display:block;font:9px Arial,sans-serif;letter-spacing:2.4px;margin-top:5px;color:#c5d8cc;text-transform:uppercase}
 .emblem{width:43px;height:47px;color:#e3c486}
 .spacer{flex:1}
-.avatar{border-radius:50%;background:#426859;width:34px;height:34px;display:grid;place-items:center;font-size:12px;border:1px solid #68877b}
+.avatar{border-radius:50%;background:#426859;color:white;width:35px;height:35px;display:grid;place-items:center;font-size:12px;border:1px solid #ffffff35;flex-shrink:0;font-weight:600}
 .admin{text-align:right;font-size:12px}
 .admin small{display:block;color:#b9cec3;margin-top:4px}
 main{max-width:1100px;margin:auto;padding:23px 24px 40px}
@@ -29,14 +29,24 @@ main{max-width:1100px;margin:auto;padding:23px 24px 40px}
 h1,h2,h3,p{margin:0}
 h1{font:normal 29px Georgia,serif;color:var(--dark)}
 .demo{font-size:10px;color:#836728;background:#faf2df;border:1px solid #ebdfbf;border-radius:5px;padding:5px 8px;letter-spacing:.7px;text-transform:uppercase}
-.tabs{display:flex;margin:17px 0 19px;border-bottom:1px solid #cbd6cf;gap:12px}
+.studentBar{display:flex;align-items:center;gap:14px;background:white;border:1px solid #d5dfd7;border-radius:9px;padding:13px 16px;margin-top:19px;box-shadow:0 2px 5px #173c3205}
+.studentBar .avatar{width:43px;height:43px;font-size:15px}
+.studentChoice{position:relative;min-width:190px;max-width:100%}
+.studentChoice .key{margin-bottom:3px;font-size:9px}
+.studentChoice select{border:0;padding:1px 25px 1px 0;background:transparent;font:18px Georgia,serif;margin:0;color:var(--dark);cursor:pointer;width:100%}
+.studentMeta{border-left:1px solid #dfe6df;padding-left:18px;display:flex;gap:25px}
+.studentMeta b{font-size:13px;font-weight:500}
+.studentMeta .key{font-size:9px;margin-bottom:5px}
+.studentActions{display:flex;gap:6px;align-items:center}
+.studentActions button{white-space:nowrap}
+.tabs{display:flex;margin:13px 0 19px;border-bottom:1px solid #cbd6cf;gap:12px}
 .tabs button{background:none;border:0;border-radius:0;border-bottom:3px solid transparent;color:#6e7e75;padding:12px 16px;font-size:13px;margin-bottom:-1px}
 .tabs button.active{border-color:var(--green);color:var(--green)}
 .tabs button:hover{background:#e3eae5}
 .paper{background:#fffefa;box-shadow:0 3px 12px #1834260c;border:1px solid #d8ded7;padding:29px 31px;border-radius:4px}
 .paperHead{text-align:center;position:relative;padding-bottom:17px;border-bottom:3px double var(--green)}
 .paperHead .emblem{color:var(--green);width:45px;height:49px;margin-bottom:5px}
-.school{font:small-caps 26px Georgia,serif;letter-spacing:1.3px;color:var(--dark);overflow-wrap:anywhere}
+.school{font:small-caps 27px Georgia,serif;letter-spacing:1.3px;color:var(--dark);overflow-wrap:anywhere}
 .address{font:12px Georgia,serif;color:#617169;margin:5px 0 14px}
 .title{font:normal 18px Georgia,serif;letter-spacing:2.6px;text-transform:uppercase}
 .editInfo{position:absolute;top:0;right:0;font-weight:500;font-size:12px}
@@ -154,8 +164,11 @@ input,select{background:white;border:1px solid #ced9d1;border-radius:6px;padding
 .quick button{font-size:11px;padding:6px 8px;font-weight:500}
 .warn{color:#9b5d20;font-size:11px;line-height:1.5;margin-top:8px}
 .tiny{font-size:11px;font-weight:400}
+.profilePreview{display:flex;align-items:center;gap:12px;padding:14px;background:#f1f6f2;border-radius:8px;margin-bottom:18px}
+.profilePreview .avatar{width:48px;height:48px;font-size:17px}
+.profilePreview strong{font:19px Georgia,serif;display:block;margin-bottom:4px}
 @media(max-width:850px){
-main{padding:19px 13px 30px}.paper{padding:24px 17px}.blocks{gap:12px}.blockHead{padding:11px}.blockBody{padding:4px 9px 10px}.gradeTitle{font-size:16px}.status{font-size:8px;padding:4px}.course{gap:5px;padding-left:17px}.blockFooter{padding:12px 10px}.blockFooter b{font-size:14px}.blockFooter span{font-size:10px}
+main{padding:19px 13px 30px}.paper{padding:24px 17px}.blocks{gap:12px}.blockHead{padding:11px}.blockBody{padding:4px 9px 10px}.gradeTitle{font-size:16px}.status{font-size:8px;padding:4px}.course{gap:5px;padding-left:17px}.blockFooter{padding:12px 10px}.blockFooter b{font-size:14px}.blockFooter span{font-size:10px}.studentMeta{gap:12px;padding-left:12px}.studentMeta>div:last-child{display:none}
 }
 @media(max-width:650px){
 .blocks{grid-template-columns:1fr}.top{padding:13px 14px}.brand{font-size:19px}.admin{display:none}
@@ -165,10 +178,11 @@ main{padding:19px 13px 30px}.paper{padding:24px 17px}.blocks{gap:12px}.blockHead
 .row{gap:6px}.demo{font-size:9px}.modalBody{padding:12px}.actions{padding:12px}.actions button{padding:9px}.printText{display:none}.signature{gap:20px}.subEdit{opacity:1}.blockHead{padding:13px}.gradeTitle{font-size:18px}.blockBody{padding:4px 13px 10px}
 .courseInside{padding:10px}.courseFields{grid-template-columns:1fr 1fr}.courseFields label:first-child{grid-column:1/-1}
 .assRow{grid-template-columns:minmax(60px,1fr) 48px 48px 41px 20px;gap:4px}.assRow input{padding:8px 3px}.category{padding:8px}.catHead{gap:4px}.catHead .weight{width:48px}.catHead input{padding:7px 4px}.subjectTotal{padding:11px}.subjectTotal strong{font-size:21px}.modalHead{padding:14px}.modalHead h2{font-size:20px}
+.studentBar{padding:12px;gap:9px;flex-wrap:wrap}.studentMeta{display:none}.studentChoice{flex:1;min-width:125px}.studentChoice select{font-size:16px}.studentActions button{padding:8px}.studentActions .editText{display:none}.studentBar .spacer{display:none}.studentBar .avatar{width:36px;height:36px;font-size:13px}
 }
 @media print{
 @page{size:letter;margin:.4in}
-body{background:white}header,main>.row,.tabs,.bottom,.editInfo,.grip,.subEdit,.add,.hint,.blockHead button,#toast{display:none!important}
+body{background:white}header,main>.row,.tabs,.bottom,.editInfo,.grip,.subEdit,.add,.hint,.blockHead button,#toast,.studentBar{display:none!important}
 main{padding:0;max-width:none}.paper{box-shadow:none;border:0;padding:0}
 .blocks{grid-template-columns:1fr 1fr;gap:12px}.block,.summary,.signature{break-inside:avoid}
 .blockHead,.blockFooter,.letter{print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -180,18 +194,24 @@ main{padding:0;max-width:none}.paper{box-shadow:none;border:0;padding:0}
 <body>
 <header><div class="top">
 <svg class="emblem" viewBox="0 0 48 54" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M24 2L45 9V27Q43 42 24 51Q5 42 3 27V9Z"/><path d="M10 20Q17 17 24 22Q31 17 38 20V34Q31 31 24 36Q17 31 10 34ZM24 22V36M24 9V16M19 13H29"/></svg>
-<div class="brand"><span id="brand"></span><small>Academy Management</small></div>
+<div class="brand"><span id="brand">FamCraft Academy</span><small>Academy Management</small></div>
 <div class="spacer"></div><div class="admin">Administrator<small>Academic records</small></div><div class="avatar">AD</div>
 </div></header>
 <main>
 <div class="row"><h1>Transcript</h1><span class="demo">Prototype</span><div class="spacer"></div>
-<button onclick="editInfo()" id="studentBtn"></button>
 <button onclick="window.print()" title="Print transcript" id="printBtn"></button></div>
+<div class="studentBar">
+<div class="avatar" id="studentAvatar"></div>
+<div class="studentChoice"><span class="key">Selected student</span><select id="studentSelect" aria-label="Select student" onchange="switchStudent(Number(this.value))"></select></div>
+<div class="studentMeta" id="studentMeta"></div>
+<div class="spacer"></div>
+<div class="studentActions"><button class="plain" id="profileBtn" onclick="editStudent(false)" title="Edit student"></button><button class="primary" onclick="editStudent(true)">＋ Add student</button></div>
+</div>
 <nav class="tabs" id="tabs"></nav>
 <div class="hint" id="hint"></div>
 <article class="paper">
 <div class="paperHead">
-<button class="plain editInfo" onclick="editInfo()" id="editBtn"></button>
+<button class="plain editInfo" onclick="editAcademy()" id="editBtn"></button>
 <svg class="emblem" viewBox="0 0 48 54" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M24 2L45 9V27Q43 42 24 51Q5 42 3 27V9Z"/><path d="M24 6L41 12V27Q39 39 24 47Q9 39 7 27V12Z" stroke="#b79855"/><path d="M11 20Q17 17 24 22Q31 17 37 20V34Q31 31 24 36Q17 31 11 34ZM24 22V36M24 9V16M19 13H29"/></svg>
 <div class="school" id="school"></div><div class="address" id="address"></div>
 <h2 class="title" id="title"></h2>
@@ -202,7 +222,7 @@ main{padding:0;max-width:none}.paper{box-shadow:none;border:0;padding:0}
 <div class="foot" id="foot"></div>
 <div class="signature"><div>Administrator's signature</div><div>Date issued</div></div>
 </article>
-<div class="bottom"><span>Sample records · Session only</span><div class="spacer"></div><button class="plain" onclick="resetDemo()">Reset sample</button></div>
+<div class="bottom"><span>Example records · Changes last for this session</span><div class="spacer"></div><button class="plain" onclick="resetDemo()">Reset sample</button></div>
 </main>
 <dialog id="modal"></dialog>
 <div id="toast" hidden></div>
@@ -211,7 +231,6 @@ const $=id=>document.getElementById(id);
 const paths={
 edit:'<path d="M12 20H4v-8L15 1l8 8-11 11ZM14 3l7 7M4 12l8 8M4 20h16"/>',
 print:'<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6ZM17 11h1"/>',
-user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 6 0 0 1 16 0v3"/>',
 grip:'<g fill="currentColor" stroke="none">'+[5,12,19].map(y=>`<circle cx="8" cy="${y}" r="1.8"/><circle cx="16" cy="${y}" r="1.8"/>`).join('')+'</g>',
 book:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6ZM12 6v14"/>',
 school:'<path d="M2 9l10-6 10 6M4 9h16M5 11v8m5-8v8m4-8v8m5-8v8M2 21h20"/>',
@@ -223,38 +242,62 @@ function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const levels=['Elementary School','Middle School','High School'];
 const grades=[['K','1','2','3','4','5'],['6','7','8'],['9','10','11','12']];
-let level=2,profile,data,draft,editing,sourceGrade,timer;
-function ordinal(g){return g==='K'?'Kindergarten':g+(['1','2','3'].includes(g)?({1:'st',2:'nd',3:'rd'})[g]:'th')+' Grade'}
+const colors=['#426859','#627e9e','#a46a83','#96764e','#70639b','#467f7e'];
+let level=2,profile,data,draft,editing,sourceGrade,timer,students=[],selected=0,academy;
+function ordinal(g){g=String(g);return g==='K'?'Kindergarten':g+(['1','2','3'].includes(g)?({1:'st',2:'nd',3:'rd'})[g]:'th')+' Grade'}
+function schoolLevel(g){return grades.findIndex(group=>group.includes(String(g)))}
+function initials(name){return name.trim().split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase()}
+function gradeNumber(g){return g==='K'?0:Number(g)}
 const item=(name,earned='',possible=100)=>({name,earned,possible});
 const cat=(name,weight,...items)=>({name,weight,items});
 const subject=(name,...courses)=>({name,courses});
 function course(name,grade,credits=1){
 let numeric=typeof grade==='number';
-return {name,credits,status:numeric?'Completed':grade,mode:'points',
-cats:numeric?[cat('Coursework',100,item('Coursework total',grade,100))]:[]};
+return {name,credits,status:numeric?'Completed':grade,mode:'points',cats:numeric?[cat('Coursework',100,item('Coursework total',grade,100))]:[]};
+}
+function makeData(current,grad){
+let records={};
+grades.flat().forEach(g=>{
+let y=Number(grad)-13+gradeNumber(g);
+records[g]={year:`${y}–${y+1}`,status:gradeNumber(g)<gradeNumber(current)?'Completed':g===current?'In progress':'Planned',subjects:[]};
+});
+return records;
+}
+function makeStudent(student,id,dob,current,grad,color){
+return {student,id,dob,current,grad:String(grad),color,level:schoolLevel(current),records:makeData(current,grad)};
 }
 function seed(){
-profile={school:'Evergreen Academy',address:'Colorado Springs, Colorado',student:'Alex Morgan',id:'EA-001',dob:'2009-05-14',grad:'2028'};
-data={};
-grades.flat().forEach(g=>{
-let y=2015+(g==='K'?0:Number(g));
-data[g]={year:`${y}–${y+1}`,status:Number(g)<11||g==='K'?'Completed':g==='11'?'In progress':'Planned',subjects:[]};
-});
+academy={school:'FamCraft Academy',address:'Colorado Springs, Colorado'};
+students=[
+makeStudent('Alex Morgan','FCA-001','2009-05-14','11',2028,colors[0]),
+makeStudent('Jordan Morgan','FCA-002','2013-08-23','7',2032,colors[1]),
+makeStudent('Lily Morgan','FCA-003','2018-02-11','3',2036,colors[2])
+];
+students.forEach((p,idx)=>{
 grades[0].forEach((g,i)=>{
-data[g].subjects=[
-subject('Language Arts',course(i<2?'Reading & Phonics':'English Language Arts '+g,91+i)),
-subject('Mathematics',course(i===0?'Early Mathematics':'Elementary Mathematics '+g,87+i)),
-subject('Science',course(['Nature Studies','Living Things','Earth & Sky','Animals & Habitats','Life Science','General Science'][i],94)),
-subject('Social Studies',course(['My Community','Families & Places','World Cultures','Geography','American History','World History'][i],90))];
+if(gradeNumber(g)>gradeNumber(p.current))return;
+let current=g===p.current;
+let s=[
+subject('Language Arts',course(i<2?'Reading & Phonics':'English Language Arts '+g,91+i-idx)),
+subject('Mathematics',course(i===0?'Early Mathematics':'Elementary Mathematics '+g,87+i+idx)),
+subject('Science',course(['Nature Studies','Living Things','Earth & Sky','Animals & Habitats','Life Science','General Science'][i],94-idx)),
+subject('Social Studies',course(['My Community','Families & Places','World Cultures','Geography','American History','World History'][i],90+idx))];
+if(current)s.forEach(a=>a.courses.forEach(c=>c.status='IP'));
+p.records[g].subjects=s;
 });
 grades[1].forEach((g,i)=>{
-data[g].subjects=[
-subject('Language Arts',course('English '+g,88+i*2)),
-subject('Mathematics',course(i===2?'Pre-Algebra':'Mathematics '+g,85+i*2)),
-subject('Science',course(['Life Science','Earth Science','General Science'][i],91+i)),
-subject('Social Studies',course(['Ancient History','World History','American History'][i],94)),
+if(gradeNumber(g)>gradeNumber(p.current))return;
+let s=[
+subject('Language Arts',course('English '+g,88+i*2+idx)),
+subject('Mathematics',course(i===2?'Pre-Algebra':'Mathematics '+g,85+i*2+idx)),
+subject('Science',course(['Life Science','Earth Science','General Science'][i],91+i-idx)),
+subject('Social Studies',course(['Ancient History','World History','American History'][i],94-idx)),
 subject('Physical Education',course('Health & Fitness','P'))];
+if(g===p.current)s.forEach(a=>a.courses.forEach(c=>c.status='IP'));
+p.records[g].subjects=s;
 });
+});
+let records=students[0].records;
 let grammar=course('Grammar',90,.25);
 grammar.cats=[cat('Coursework',40,item('Lesson 1',18,20),item('Lesson 2',19,20),item('Lesson 3',17,20)),cat('Quizzes',20,item('Quiz 1',9,10),item('Quiz 2',9,10)),cat('Midterm',15,item('Midterm exam',45,50)),cat('Finals',25,item('Final exam',90,100))];
 grammar.mode='weighted';
@@ -264,14 +307,14 @@ let composition=course('Composition',95,.5);
 composition.cats=[cat('Essays',100,item('Narrative essay',48,50),item('Research paper',47,50))];
 let algebra=course('Algebra I',87);
 algebra.cats=[cat('Coursework',35,item('Linear equations',19,20),item('Inequalities',16,20)),cat('Quizzes',15,item('Quiz 1',9,10),item('Quiz 2',8,10)),cat('Tests',25,item('Unit 1 test',35,40)),cat('Finals',25,item('Final exam',87,100))];
-data[9].subjects=[
+records[9].subjects=[
 subject('English Language Arts',grammar,literature,composition),
 subject('Mathematics',algebra),
 subject('Science',course('Physical Science',94)),
 subject('Social Studies',course('World Geography',91)),
 subject('Bible & Theology',course('Old Testament Survey',96,.5)),
 subject('Electives',course('Introduction to Technology',89,.5),course('Driver Education','P',.5))];
-data[10].subjects=[
+records[10].subjects=[
 subject('English Language Arts',course('English II',94)),
 subject('Mathematics',course('Geometry',89)),
 subject('Science',course('Biology',92)),
@@ -281,14 +324,27 @@ subject('Electives',course('Digital Photography',97,.5),course('Personal Finance
 let chem=course('Chemistry','IP');
 chem.cats=[cat('Coursework',40,item('Lab 1',18,20),item('Lab 2',19,20)),cat('Quizzes',20,item('Quiz 1',8,10)),cat('Midterm',20,item('Midterm exam','',100)),cat('Finals',20,item('Final exam','',100))];
 chem.mode='weighted';
-data[11].subjects=[
+records[11].subjects=[
 subject('English Language Arts',course('American Literature','IP')),
 subject('Mathematics',course('Algebra II','IP')),
 subject('Science',chem),
 subject('Social Studies',course('U.S. History','IP')),
 subject('Electives',course('Spanish I','IP'))];
+let jordan=students[1].records[7].subjects[1].courses[0];
+jordan.cats=[cat('Homework',60,item('Fractions',18,20),item('Ratios',19,20)),cat('Quizzes',40,item('Unit quiz',17,20))];
+let lily=students[2].records[3].subjects[0];
+lily.courses=[course('Reading','IP'),course('Spelling','IP')];
+lily.courses[0].cats=[cat('Reading',100,item('Story comprehension',9,10),item('Reading review',10,10))];
+lily.courses[1].cats=[cat('Spelling tests',100,item('List 1',8,10),item('List 2',9,10))];
+selected=0;profile=students[0];data=profile.records;level=2;
 }
 seed();
+function switchStudent(i){
+students[selected].level=level;
+selected=i;profile=students[i];data=profile.records;level=profile.level;
+render();toast(profile.student+' selected');
+}
+function setLevel(i){level=i;profile.level=i;render()}
 function sum(x){return x.reduce((a,b)=>a+b,0)}
 function avg(x){return x.length?sum(x)/x.length:null}
 function fmt(x){return x===null?'—':Number(x.toFixed(2))+'%'}
@@ -319,15 +375,19 @@ let points=sum(graded.map(c=>({A:4,B:3,C:2,D:1,F:0}[letter(courseScore(c))]*Numb
 return {earned:earned.toFixed(2),gpa:weights?(points/weights).toFixed(2):'—',avg:fmt(avg(graded.map(courseScore))),completed:finished.length,ip:all.filter(c=>c.status==='IP').length};
 }
 function render(){
-$('brand').textContent=profile.school;
-$('school').textContent=profile.school;
-$('address').textContent=profile.address;
+$('brand').textContent=academy.school;
+$('school').textContent=academy.school;
+$('address').textContent=academy.address;
 $('title').textContent=levels[level]+' Transcript';
-$('studentBtn').innerHTML=icon('user')+esc(profile.student);
+$('studentAvatar').textContent=initials(profile.student);
+$('studentAvatar').style.background=profile.color;
+$('studentSelect').innerHTML=students.map((s,i)=>`<option value="${i}" ${i===selected?'selected':''}>${esc(s.student)}</option>`).join('');
+$('studentMeta').innerHTML=`<div><span class="key">Current grade</span><b>${ordinal(profile.current)}</b></div><div><span class="key">Student ID</span><b>${esc(profile.id)}</b></div>`;
+$('profileBtn').innerHTML=icon('edit')+'<span class="editText">Edit profile</span>';
 $('printBtn').innerHTML=icon('print')+'<span class="printText">Print</span>';
-$('editBtn').innerHTML=icon('edit')+' Edit details';
+$('editBtn').innerHTML=icon('edit')+' Edit academy';
 $('hint').innerHTML=icon('grip')+' Drag subjects to reorder · Click a course to open its gradebook';
-$('tabs').innerHTML=levels.map((l,i)=>`<button class="${i===level?'active':''}" aria-pressed="${i===level}" onclick="level=${i};render()">${icon(['book','school','cap'][i])}${l}</button>`).join('');
+$('tabs').innerHTML=levels.map((l,i)=>`<button class="${i===level?'active':''}" aria-pressed="${i===level}" onclick="setLevel(${i})">${icon(['book','school','cap'][i])}${l}</button>`).join('');
 $('info').innerHTML=[['Student name',profile.student],['Student ID',profile.id],['Date of birth',profile.dob?new Date(profile.dob+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—'],['Class of',profile.grad]].map(([k,v])=>`<div><span class="key">${k}</span><span class="value">${esc(v||'—')}</span></div>`).join('');
 let high=level===2,all=[];
 $('blocks').innerHTML=grades[level].map(g=>{
@@ -377,15 +437,49 @@ $('editor').addEventListener('invalid',e=>{let box=e.target.closest('details');i
 $('modal').showModal();
 }
 const saveButtons=`<div class="spacer"></div><button type="button" onclick="$('modal').close()">Cancel</button><button class="primary" type="submit">Save changes</button>`;
-function editInfo(){
-let fields=[['school','Academy name'],['address','City / Address'],['student','Student name'],['id','Student ID'],['dob','Date of birth'],['grad','Graduation year']];
-dialog('Transcript details',fields.map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(profile[k])}" type="${k==='dob'?'date':'text'}" ${['student','school'].includes(k)?'required pattern=".*\\S.*"':''}></label>`).join(''),saveButtons,()=>{
-profile=Object.fromEntries(new FormData($('editor')));finish('Details updated');
+function nextId(){
+let n=1;
+while(students.some(s=>s.id==='FCA-'+String(n).padStart(3,'0')))n++;
+return 'FCA-'+String(n).padStart(3,'0');
+}
+function editStudent(isNew){
+let p=isNew?{student:'',id:nextId(),dob:'',current:'K',grad:'2039',color:colors[students.length%colors.length]}:profile;
+dialog(isNew?'Add student':'Edit student profile',`
+<div class="profilePreview"><div class="avatar" id="previewAvatar" style="background:${p.color}">${esc(initials(p.student)||'+')}</div><div><strong id="previewName">${esc(p.student||'New student')}</strong><span class="help">${esc(academy.school)}</span></div></div>
+<label>Student's full name<input name="student" required pattern=".*\\S.*" placeholder="First and last name" value="${esc(p.student)}" oninput="$('previewName').textContent=this.value||'New student';$('previewAvatar').textContent=initials(this.value)||'+'"></label>
+<div class="fields">
+<label>Student ID<input name="id" id="editId" required pattern=".*\\S.*" value="${esc(p.id)}" oninput="this.setCustomValidity('')"></label>
+<label>Date of birth<input name="dob" type="date" value="${esc(p.dob)}"></label>
+<label>Current grade<select name="current" ${isNew?`onchange="$('gradYear').value=2039-gradeNumber(this.value)"`:''}>${grades.flat().map(g=>`<option value="${g}" ${g===p.current?'selected':''}>${ordinal(g)}</option>`).join('')}</select></label>
+<label>Graduation year<input name="grad" id="gradYear" type="number" min="1900" max="2200" required value="${esc(p.grad)}"></label>
+</div>
+<label>Profile color<select name="color" onchange="$('previewAvatar').style.background=this.value">${colors.map((c,i)=>`<option value="${c}" ${c===p.color?'selected':''}>${['Forest green','Blue','Rose','Bronze','Purple','Teal'][i]}</option>`).join('')}</select></label>
+<p class="help">${isNew?'A separate, blank transcript will be created for each school level. Academic years are estimated from the graduation year.':'Profile changes apply across all three transcripts. Existing academic years, grade statuses and coursework remain unchanged.'}</p>`,
+saveButtons.replace('Save changes',isNew?'Create student':'Save changes'),()=>{
+let values=Object.fromEntries(new FormData($('editor')));
+values.student=values.student.trim();values.id=values.id.trim();
+if(students.some((s,i)=>(isNew||i!==selected)&&s.id.toLowerCase()===values.id.toLowerCase())){
+$('editId').setCustomValidity('This student ID is already in use.');$('editId').reportValidity();return;
+}
+if(isNew){
+students.push(makeStudent(values.student,values.id,values.dob,values.current,values.grad,values.color));
+$('modal').close();switchStudent(students.length-1);toast('Student created');
+}else{
+Object.assign(profile,values);finish('Student profile updated');
+}
+});
+}
+function editAcademy(){
+dialog('Academy details',`
+<label>Academy name<input name="school" required pattern=".*\\S.*" value="${esc(academy.school)}"></label>
+<label>City / Address<input name="address" value="${esc(academy.address)}"></label>
+<p class="help">These details appear on every student's transcript.</p>`,saveButtons,()=>{
+academy=Object.fromEntries(new FormData($('editor')));finish('Academy updated');
 });
 }
 function editGrade(g){
 let d=data[g];
-dialog(ordinal(g),`<label>Academic year<input id="year" required value="${esc(d.year)}"></label>
+dialog(ordinal(g),`<p class="help" style="margin-bottom:15px">${esc(profile.student)}</p><label>Academic year<input id="year" required value="${esc(d.year)}"></label>
 <label>Grade status<select id="status">${['Planned','In progress','Completed'].map(s=>`<option ${s===d.status?'selected':''}>${s}</option>`).join('')}</select></label>
 <p class="help">Course statuses determine GPA and earned credits.</p>`,saveButtons,()=>{
 d.year=$('year').value;d.status=$('status').value;finish('Grade details updated');
@@ -395,6 +489,7 @@ function editSubject(g,i,focus=0){
 sourceGrade=g;editing=i;
 draft=i<0?subject(''):JSON.parse(JSON.stringify(data[g].subjects[i]));
 dialog(i<0?'New subject':'Subject & gradebook',`
+<div class="help" style="margin-bottom:14px">${esc(profile.student)} · ${ordinal(g)} · ${esc(data[g].year)}</div>
 <label>Subject name<input id="subName" required pattern=".*\\S.*" value="${esc(draft.name)}" placeholder="e.g. Mathematics"></label>
 <div class="fields">
 <label>Grade level<select id="destination" onchange="positionOptions()">${grades[level].map(x=>`<option value="${x}" ${x===g?'selected':''}>${ordinal(x)}</option>`).join('')}</select></label>
@@ -497,10 +592,7 @@ function redraw(){
 let scroll=$('modalBody').scrollTop;
 drawCourses();$('modalBody').scrollTop=scroll;
 }
-function modeChange(i,m){
-draft.courses[i].mode=m;
-redraw();
-}
+function modeChange(i,m){draft.courses[i].mode=m;redraw()}
 function addCourse(){
 draft.courses.push(newCourse());
 let i=draft.courses.length-1;
@@ -508,13 +600,11 @@ drawCourses([i]);$('box'+i).querySelector('.cname').focus();
 }
 function addCategory(i,name){
 let c=draft.courses[i],j=c.cats.length;
-let weight=j?0:100;
-c.cats.push(cat(name==='Custom'?'':name,weight,item(name==='Custom'?'Assignment 1':name+' 1','',100)));
+c.cats.push(cat(name==='Custom'?'':name,j?0:100,item(name==='Custom'?'Assignment 1':name+' 1','',100)));
 redraw();
 let el=$('cat'+i+'-'+j);
 el.scrollIntoView({block:'nearest'});
-el.querySelector('input').focus();
-el.querySelector('input').select();
+el.querySelector('input').focus();el.querySelector('input').select();
 }
 function addItem(i,j){
 let k=draft.courses[i].cats[j];
@@ -593,7 +683,7 @@ render();
 el.onpointerup=()=>end(false);el.onpointercancel=()=>end(true);
 }
 function resetDemo(){
-dialog('Reset sample records?',`<p style="line-height:1.6">Replace your edits across all three school levels with the original sample records?</p>`,`<div class="spacer"></div><button type="button" onclick="$('modal').close()">Cancel</button><button class="primary" type="submit">Reset records</button>`,()=>{seed();finish('Sample records restored')});
+dialog('Reset sample records?',`<p style="line-height:1.6">This will replace all students and their academic records with the original three fictional examples. Any newly added students will be removed.</p>`,`<div class="spacer"></div><button type="button" onclick="$('modal').close()">Cancel</button><button type="submit" class="primary">Reset records</button>`,()=>{seed();finish('Sample records restored')});
 }
 render();
 </script>
