@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+:root{--green:#214d40;--dark:#173c32;--gold:#b79855;--ink:#263b35;--muted:#74817b;--line:#dbe3dc}
+body{margin:0;background:#edf1ee;color:var(--ink);font:13px Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:white;border:1px solid #d5ded7;border-radius:6px;padding:9px 13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+button:hover{background:#e6efe9;border-color:#95b5a3}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a5c8b4;outline-offset:2px}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#326552}
+.plain{border:0;background:transparent;padding:6px;color:var(--green)}
+svg{width:17px;height:17px;vertical-align:middle;flex-shrink:0}
+header{background:var(--dark);color:white;border-bottom:3px solid var(--gold)}
+.top{max-width:1120px;margin:auto;padding:16px 25px;display:flex;align-items:center;gap:13px}
+.brand{font:22px Georgia,serif;letter-spacing:.3px}
+.brand small{display:block;font:9px Arial,sans-serif;letter-spacing:2.4px;margin-top:5px;color:#c5d8cc;text-transform:uppercase}
+.emblem{width:43px;height:47px;color:#e3c486}
+.spacer{flex:1}
+.avatar{border-radius:50%;background:#426859;width:34px;height:34px;display:grid;place-items:center;font-size:12px;border:1px solid #68877b}
+.admin{text-align:right;font-size:12px}
+.admin small{display:block;color:#b9cec3;margin-top:4px}
+main{max-width:1100px;margin:auto;padding:23px 24px 40px}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font:normal 29px Georgia,serif;color:var(--dark)}
+.demo{font-size:10px;color:#836728;background:#faf2df;border:1px solid #ebdfbf;border-radius:5px;padding:5px 8px;letter-spacing:.7px;text-transform:uppercase}
+.tabs{display:flex;margin:17px 0 19px;border-bottom:1px solid #cbd6cf;gap:12px}
+.tabs button{background:none;border:0;border-radius:0;border-bottom:3px solid transparent;color:#6e7e75;padding:12px 16px;font-size:13px;margin-bottom:-1px}
+.tabs button.active{border-color:var(--green);color:var(--green)}
+.tabs button:hover{background:#e3eae5}
+.paper{background:#fffefa;box-shadow:0 3px 12px #1834260c;border:1px solid #d8ded7;padding:29px 31px;border-radius:4px}
+.paperHead{text-align:center;position:relative;padding-bottom:17px;border-bottom:3px double var(--green)}
+.paperHead .emblem{color:var(--green);width:45px;height:49px;margin-bottom:5px}
+.school{font:small-caps 26px Georgia,serif;letter-spacing:1.3px;color:var(--dark);overflow-wrap:anywhere}
+.address{font:12px Georgia,serif;color:#617169;margin:5px 0 14px}
+.title{font:normal 18px Georgia,serif;letter-spacing:2.6px;text-transform:uppercase}
+.editInfo{position:absolute;top:0;right:0;font-weight:500;font-size:12px}
+.info{display:grid;grid-template-columns:1.6fr 1fr 1.2fr 1fr;gap:14px;padding:18px 0 21px}
+.key{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#65776e;font-weight:600;display:block;margin-bottom:6px}
+.value{font:16px Georgia,serif;overflow-wrap:anywhere}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;align-items:stretch}
+.block{border:1px solid #bacbc0;border-radius:7px;overflow:hidden;display:flex;flex-direction:column;background:white;min-width:0}
+.blockHead{background:var(--green);color:white;display:flex;align-items:center;gap:9px;padding:13px 15px;cursor:pointer}
+.blockHead:hover{background:#2e5c4d}
+.gradeNumber{display:grid;place-items:center;width:37px;height:37px;border:1px solid #ffffff50;border-radius:6px;font:22px Georgia,serif;color:#f2deb0;background:#ffffff0b;flex-shrink:0}
+.gradeTitle{font:18px Georgia,serif;margin-bottom:4px}
+.gradeYear{font-size:11px;color:#d4e3da;letter-spacing:.4px}
+.blockHead button{background:none;color:#dfebe4;border:0;padding:5px}
+.status{font-size:9px;letter-spacing:.7px;text-transform:uppercase;border:1px solid #ffffff38;border-radius:4px;padding:5px 7px;color:#e6eee8;white-space:nowrap}
+.status.current{background:#e4c98a;color:#324337;border-color:#e4c98a}
+.blockBody{padding:4px 13px 10px;flex:1;display:flex;flex-direction:column}
+.sub{padding:11px 2px;border-bottom:1px solid #e5ebe6;cursor:pointer;border-radius:3px}
+.sub:hover{background:#f1f6f2}
+.subTop{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.subName{font:600 14px Georgia,serif;color:#274d3e;overflow-wrap:anywhere}
+.grip{touch-action:none;cursor:grab;color:#a6b5ab;display:flex;align-items:center;padding:3px 0}
+.grip svg{width:14px}
+.subEdit{padding:2px;color:#82988a;opacity:.5}
+.subEdit svg{width:14px;height:14px}
+.subjectScore{color:var(--green);font-size:13px;font-weight:bold;white-space:nowrap}
+.course{display:flex;align-items:center;gap:7px;padding:4px 3px 4px 20px;font-size:12px;line-height:1.4;border-radius:4px}
+.course:hover{background:#dfece3}
+.courseName{flex:1;min-width:0;overflow-wrap:anywhere;color:#47584f}
+.letter{font-weight:700;min-width:25px;text-align:center;color:#245b42;background:#e6f1e9;border-radius:4px;padding:3px 5px;font-size:12px}
+.letter.b{background:#e9eff6;color:#406180}
+.letter.c{background:#fbf0db;color:#977322}
+.letter.ip{background:#f2eee3;color:#93722f}
+.letter.f{background:#fae6e2;color:#a33c33}
+.score{color:#728379;font-size:11px;white-space:nowrap}
+.credit{font-size:11px;color:#64776b;min-width:44px;text-align:right;white-space:nowrap}
+.add{width:100%;border:1px dashed #bdcec2;background:transparent;margin-top:11px;color:#527762;padding:9px;font-size:12px;font-weight:500}
+.blockFooter{display:flex;align-items:center;justify-content:space-between;background:#edf3ee;border-top:1px solid #d6e1d8;padding:12px 15px;gap:6px}
+.blockFooter span{font-size:11px;color:#64786b}
+.blockFooter b{margin-left:5px;font:600 15px Georgia,serif;color:var(--dark)}
+.blank{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#829188;min-height:128px;padding:20px 8px;text-align:center}
+.blank svg{width:33px;height:33px;color:#b3c4b8}
+.blank strong{font:16px Georgia,serif;color:#71877a}
+.blank small{font-size:11px;line-height:1.5}
+.dragged{opacity:.35}
+.drop{outline:2px dashed #b79855;outline-offset:-4px;background:#f8f6eb}
+.dropLine{box-shadow:inset 0 3px #b79855}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);margin-top:24px;border-top:2px solid var(--green);border-bottom:1px solid #c4d2c8;padding:17px 0}
+.stat{padding:0 16px;border-left:1px solid #d9e1da}
+.stat:first-child{border:0;padding-left:0}
+.stat b{font:24px Georgia,serif;color:var(--dark)}
+.foot{font-size:11px;color:#67776d;line-height:1.7;padding:15px 0}
+.signature{display:flex;gap:50px;margin-top:35px;font:12px Georgia,serif;color:#6d786f}
+.signature div{border-top:1px solid #849488;padding-top:7px;flex:2}
+.signature div:last-child{flex:1}
+.bottom{display:flex;align-items:center;gap:6px;margin-top:15px;color:#75847b;font-size:11px}
+.hint{display:flex;align-items:center;gap:5px;color:#74867b;font-size:11px;margin:0 0 12px}
+dialog{border:1px solid #d1dcd5;padding:0;border-radius:14px;width:min(680px,96vw);color:var(--ink);box-shadow:0 20px 80px #102f2844;max-height:94vh;overflow:hidden}
+dialog::backdrop{background:#15382e65;backdrop-filter:blur(2px)}
+#editor{display:flex;flex-direction:column;max-height:93vh}
+.modalHead,.actions{display:flex;align-items:center;gap:9px;padding:17px 21px;background:#fafcf9;flex-shrink:0}
+.modalHead{border-bottom:1px solid var(--line)}
+.modalHead h2{font:22px Georgia,serif}
+.modalBody{padding:20px;overflow:auto;min-height:0}
+.actions{border-top:1px solid var(--line)}
+label{display:block;font-size:12px;font-weight:600;margin-bottom:15px}
+input,select{background:white;border:1px solid #ced9d1;border-radius:6px;padding:10px;min-width:0;width:100%;margin-top:7px;font-weight:400;font-size:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
+.danger{color:#a43b35;border-color:transparent;background:transparent}
+.danger:hover{background:#ffefeb}
+.sectionLabel{font:19px Georgia,serif;margin:12px 0}
+.help{font-size:11px;color:#73857a;line-height:1.55}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--dark);color:white;padding:13px 20px;border-radius:8px;box-shadow:0 3px 16px #0002;z-index:50;white-space:nowrap}
+[hidden]{display:none!important}
+.subjectTotal{background:#eaf2ec;border:1px solid #d3e3d8;border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.subjectTotal strong{font:26px Georgia,serif;color:var(--green);white-space:nowrap}
+.subjectTotal .key{margin-bottom:4px}
+.courseBox{border:1px solid #cddbd1;border-radius:9px;margin:10px 0;overflow:hidden}
+.courseBox>summary{display:flex;align-items:center;gap:9px;padding:14px;background:#f5f8f5;cursor:pointer;list-style:none}
+.courseBox>summary::-webkit-details-marker{display:none}
+.courseBox[open]>summary{border-bottom:1px solid #dbe6de}
+.chev{font-size:17px;color:#698473;transition:.15s}
+.courseBox[open] .chev{transform:rotate(90deg)}
+.courseBox summary strong{overflow-wrap:anywhere;font:600 15px Georgia,serif;color:var(--green)}
+.courseResult{font-weight:bold;color:var(--green);white-space:nowrap}
+.courseInside{padding:15px}
+.courseFields{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:10px}
+.courseFields input,.courseFields select{font-size:13px;padding:9px}
+.mode{display:flex;padding:3px;border-radius:7px;background:#e9efeb;gap:4px;margin-bottom:8px}
+.mode button{flex:1;border:1px solid transparent;padding:8px 4px;color:#64786b;background:transparent;font-size:12px}
+.mode button.active{background:white;border-color:#d1ded5;color:var(--green);box-shadow:0 1px 3px #223b2910}
+.category{border:1px solid #dce5de;background:#fcfdfc;border-radius:7px;padding:10px;margin-top:12px}
+.catHead{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.catHead input{margin:0;padding:7px;font-size:13px;font-weight:600;flex:1;min-width:0}
+.catHead .weight{width:62px;flex:none;font-weight:400}
+.catHead .catScore{font-size:12px;font-weight:600;color:var(--green);white-space:nowrap}
+.iconBtn{padding:4px;background:transparent;border:0;color:#84958a}
+.iconBtn:hover{color:#a43b35;background:#f6e6e1}
+.iconBtn svg{width:15px;height:15px}
+.assRow{display:grid;grid-template-columns:minmax(80px,1fr) 74px 74px 55px 23px;align-items:center;gap:6px;margin:6px 0}
+.assRow input{margin:0;padding:8px 7px;font-size:12px}
+.assRow input[type=number]{text-align:center;appearance:textfield;-moz-appearance:textfield}
+.assRow input::-webkit-inner-spin-button,.assRow input::-webkit-outer-spin-button{-webkit-appearance:none}
+.assRow .result{text-align:center;font-size:11px;color:#5d7465}
+.assHead{font-size:10px;color:#718376;text-align:center}
+.assHead span:first-child{text-align:left}
+.catFoot{display:flex;align-items:center;gap:5px;margin-top:5px}
+.catFoot .plain{font-size:11px;padding:5px 2px}
+.catTotals{color:#718376;font-size:11px}
+.courseTotal{border-top:1px solid #dce5de;margin-top:15px;padding:13px 0 0;display:flex;align-items:center;gap:8px}
+.courseTotal b{font:21px Georgia,serif;color:var(--green)}
+.bar{height:5px;background:#e4ede6;overflow:hidden;border-radius:8px;margin-top:8px}
+.bar>div{height:100%;background:#3f8566;border-radius:8px;transition:width .2s}
+.quick{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.quick button{font-size:11px;padding:6px 8px;font-weight:500}
+.warn{color:#9b5d20;font-size:11px;line-height:1.5;margin-top:8px}
+.tiny{font-size:11px;font-weight:400}
+@media(max-width:850px){
+main{padding:19px 13px 30px}.paper{padding:24px 17px}.blocks{gap:12px}.blockHead{padding:11px}.blockBody{padding:4px 9px 10px}.gradeTitle{font-size:16px}.status{font-size:8px;padding:4px}.course{gap:5px;padding-left:17px}.blockFooter{padding:12px 10px}.blockFooter b{font-size:14px}.blockFooter span{font-size:10px}
+}
+@media(max-width:650px){
+.blocks{grid-template-columns:1fr}.top{padding:13px 14px}.brand{font-size:19px}.admin{display:none}
+.paper{padding:19px 12px}.tabs{gap:0}.tabs button{flex:1;padding:11px 4px;font-size:12px}.tabs svg{display:none}
+.info{grid-template-columns:1fr 1fr}.school{font-size:22px}.title{font-size:15px;letter-spacing:1.5px}
+.editInfo{font-size:0;gap:0}.summary{grid-template-columns:1fr 1fr;gap:17px 0}.stat:nth-child(3){padding-left:0;border:0}.stat b{font-size:21px}
+.row{gap:6px}.demo{font-size:9px}.modalBody{padding:12px}.actions{padding:12px}.actions button{padding:9px}.printText{display:none}.signature{gap:20px}.subEdit{opacity:1}.blockHead{padding:13px}.gradeTitle{font-size:18px}.blockBody{padding:4px 13px 10px}
+.courseInside{padding:10px}.courseFields{grid-template-columns:1fr 1fr}.courseFields label:first-child{grid-column:1/-1}
+.assRow{grid-template-columns:minmax(60px,1fr) 48px 48px 41px 20px;gap:4px}.assRow input{padding:8px 3px}.category{padding:8px}.catHead{gap:4px}.catHead .weight{width:48px}.catHead input{padding:7px 4px}.subjectTotal{padding:11px}.subjectTotal strong{font-size:21px}.modalHead{padding:14px}.modalHead h2{font-size:20px}
+}
+@media print{
+@page{size:letter;margin:.4in}
+body{background:white}header,main>.row,.tabs,.bottom,.editInfo,.grip,.subEdit,.add,.hint,.blockHead button,#toast{display:none!important}
+main{padding:0;max-width:none}.paper{box-shadow:none;border:0;padding:0}
+.blocks{grid-template-columns:1fr 1fr;gap:12px}.block,.summary,.signature{break-inside:avoid}
+.blockHead,.blockFooter,.letter{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.info{grid-template-columns:1.6fr 1fr 1.2fr 1fr}.summary{grid-template-columns:repeat(4,1fr)}
+.sub{padding:6px 0}.course{padding-left:5px}.blank{min-height:60px}.blank small{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+<svg class="emblem" viewBox="0 0 48 54" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M24 2L45 9V27Q43 42 24 51Q5 42 3 27V9Z"/><path d="M10 20Q17 17 24 22Q31 17 38 20V34Q31 31 24 36Q17 31 10 34ZM24 22V36M24 9V16M19 13H29"/></svg>
+<div class="brand"><span id="brand"></span><small>Academy Management</small></div>
+<div class="spacer"></div><div class="admin">Administrator<small>Academic records</small></div><div class="avatar">AD</div>
+</div></header>
+<main>
+<div class="row"><h1>Transcript</h1><span class="demo">Prototype</span><div class="spacer"></div>
+<button onclick="editInfo()" id="studentBtn"></button>
+<button onclick="window.print()" title="Print transcript" id="printBtn"></button></div>
+<nav class="tabs" id="tabs"></nav>
+<div class="hint" id="hint"></div>
+<article class="paper">
+<div class="paperHead">
+<button class="plain editInfo" onclick="editInfo()" id="editBtn"></button>
+<svg class="emblem" viewBox="0 0 48 54" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M24 2L45 9V27Q43 42 24 51Q5 42 3 27V9Z"/><path d="M24 6L41 12V27Q39 39 24 47Q9 39 7 27V12Z" stroke="#b79855"/><path d="M11 20Q17 17 24 22Q31 17 37 20V34Q31 31 24 36Q17 31 11 34ZM24 22V36M24 9V16M19 13H29"/></svg>
+<div class="school" id="school"></div><div class="address" id="address"></div>
+<h2 class="title" id="title"></h2>
+</div>
+<div class="info" id="info"></div>
+<div class="blocks" id="blocks"></div>
+<div class="summary" id="summary"></div>
+<div class="foot" id="foot"></div>
+<div class="signature"><div>Administrator's signature</div><div>Date issued</div></div>
+</article>
+<div class="bottom"><span>Sample records · Session only</span><div class="spacer"></div><button class="plain" onclick="resetDemo()">Reset sample</button></div>
+</main>
+<dialog id="modal"></dialog>
+<div id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const paths={
+edit:'<path d="M12 20H4v-8L15 1l8 8-11 11ZM14 3l7 7M4 12l8 8M4 20h16"/>',
+print:'<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6ZM17 11h1"/>',
+user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 6 0 0 1 16 0v3"/>',
+grip:'<g fill="currentColor" stroke="none">'+[5,12,19].map(y=>`<circle cx="8" cy="${y}" r="1.8"/><circle cx="16" cy="${y}" r="1.8"/>`).join('')+'</g>',
+book:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6ZM12 6v14"/>',
+school:'<path d="M2 9l10-6 10 6M4 9h16M5 11v8m5-8v8m4-8v8m5-8v8M2 21h20"/>',
+cap:'<path d="M2 9l10-5 10 5-10 5L2 9Zm4 3v5q6 5 12 0v-5m4-7v8"/>',
+close:'<path d="M5 5l14 14M19 5 5 19"/>',
+trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>'
+};
+function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[n]}</svg>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const levels=['Elementary School','Middle School','High School'];
+const grades=[['K','1','2','3','4','5'],['6','7','8'],['9','10','11','12']];
+let level=2,profile,data,draft,editing,sourceGrade,timer;
+function ordinal(g){return g==='K'?'Kindergarten':g+(['1','2','3'].includes(g)?({1:'st',2:'nd',3:'rd'})[g]:'th')+' Grade'}
+const item=(name,earned='',possible=100)=>({name,earned,possible});
+const cat=(name,weight,...items)=>({name,weight,items});
+const subject=(name,...courses)=>({name,courses});
+function course(name,grade,credits=1){
+let numeric=typeof grade==='number';
+return {name,credits,status:numeric?'Completed':grade,mode:'points',
+cats:numeric?[cat('Coursework',100,item('Coursework total',grade,100))]:[]};
+}
+function seed(){
+profile={school:'Evergreen Academy',address:'Colorado Springs, Colorado',student:'Alex Morgan',id:'EA-001',dob:'2009-05-14',grad:'2028'};
+data={};
+grades.flat().forEach(g=>{
+let y=2015+(g==='K'?0:Number(g));
+data[g]={year:`${y}–${y+1}`,status:Number(g)<11||g==='K'?'Completed':g==='11'?'In progress':'Planned',subjects:[]};
+});
+grades[0].forEach((g,i)=>{
+data[g].subjects=[
+subject('Language Arts',course(i<2?'Reading & Phonics':'English Language Arts '+g,91+i)),
+subject('Mathematics',course(i===0?'Early Mathematics':'Elementary Mathematics '+g,87+i)),
+subject('Science',course(['Nature Studies','Living Things','Earth & Sky','Animals & Habitats','Life Science','General Science'][i],94)),
+subject('Social Studies',course(['My Community','Families & Places','World Cultures','Geography','American History','World History'][i],90))];
+});
+grades[1].forEach((g,i)=>{
+data[g].subjects=[
+subject('Language Arts',course('English '+g,88+i*2)),
+subject('Mathematics',course(i===2?'Pre-Algebra':'Mathematics '+g,85+i*2)),
+subject('Science',course(['Life Science','Earth Science','General Science'][i],91+i)),
+subject('Social Studies',course(['Ancient History','World History','American History'][i],94)),
+subject('Physical Education',course('Health & Fitness','P'))];
+});
+let grammar=course('Grammar',90,.25);
+grammar.cats=[cat('Coursework',40,item('Lesson 1',18,20),item('Lesson 2',19,20),item('Lesson 3',17,20)),cat('Quizzes',20,item('Quiz 1',9,10),item('Quiz 2',9,10)),cat('Midterm',15,item('Midterm exam',45,50)),cat('Finals',25,item('Final exam',90,100))];
+grammar.mode='weighted';
+let literature=course('Literature',85,.25);
+literature.cats=[cat('Reading assignments',50,item('Book report',42,50),item('Reading review',43,50)),cat('Tests',50,item('Unit test',85,100))];
+let composition=course('Composition',95,.5);
+composition.cats=[cat('Essays',100,item('Narrative essay',48,50),item('Research paper',47,50))];
+let algebra=course('Algebra I',87);
+algebra.cats=[cat('Coursework',35,item('Linear equations',19,20),item('Inequalities',16,20)),cat('Quizzes',15,item('Quiz 1',9,10),item('Quiz 2',8,10)),cat('Tests',25,item('Unit 1 test',35,40)),cat('Finals',25,item('Final exam',87,100))];
+data[9].subjects=[
+subject('English Language Arts',grammar,literature,composition),
+subject('Mathematics',algebra),
+subject('Science',course('Physical Science',94)),
+subject('Social Studies',course('World Geography',91)),
+subject('Bible & Theology',course('Old Testament Survey',96,.5)),
+subject('Electives',course('Introduction to Technology',89,.5),course('Driver Education','P',.5))];
+data[10].subjects=[
+subject('English Language Arts',course('English II',94)),
+subject('Mathematics',course('Geometry',89)),
+subject('Science',course('Biology',92)),
+subject('Social Studies',course('World History',88)),
+subject('Bible & Theology',course('New Testament Survey',95,.5)),
+subject('Electives',course('Digital Photography',97,.5),course('Personal Finance',91,.5))];
+let chem=course('Chemistry','IP');
+chem.cats=[cat('Coursework',40,item('Lab 1',18,20),item('Lab 2',19,20)),cat('Quizzes',20,item('Quiz 1',8,10)),cat('Midterm',20,item('Midterm exam','',100)),cat('Finals',20,item('Final exam','',100))];
+chem.mode='weighted';
+data[11].subjects=[
+subject('English Language Arts',course('American Literature','IP')),
+subject('Mathematics',course('Algebra II','IP')),
+subject('Science',chem),
+subject('Social Studies',course('U.S. History','IP')),
+subject('Electives',course('Spanish I','IP'))];
+}
+seed();
+function sum(x){return x.reduce((a,b)=>a+b,0)}
+function avg(x){return x.length?sum(x)/x.length:null}
+function fmt(x){return x===null?'—':Number(x.toFixed(2))+'%'}
+function letter(n){return n===null?'—':n>=90?'A':n>=80?'B':n>=70?'C':n>=60?'D':'F'}
+function catStats(c){
+let scored=c.items.filter(a=>a.earned!==''&&a.possible!==''&&Number(a.possible)>0&&Number(a.earned)>=0);
+let earned=sum(scored.map(a=>Number(a.earned))),possible=sum(scored.map(a=>Number(a.possible)));
+return {earned,possible,score:possible?earned/possible*100:null,count:scored.length};
+}
+function courseScore(c){
+let groups=c.cats.map(k=>({...catStats(k),weight:Number(k.weight)})).filter(k=>k.score!==null);
+if(!groups.length)return null;
+if(c.mode==='weighted'){
+let w=sum(groups.map(k=>k.weight));
+return w?sum(groups.map(k=>k.score*k.weight))/w:null;
+}
+return sum(groups.map(k=>k.earned))/sum(groups.map(k=>k.possible))*100;
+}
+function subjectScore(s){
+return avg(s.courses.filter(c=>['Completed','IP'].includes(c.status)).map(courseScore).filter(n=>n!==null));
+}
+function stats(all){
+let finished=all.filter(c=>c.status==='P'||(c.status==='Completed'&&courseScore(c)!==null));
+let earned=sum(finished.filter(c=>c.status==='P'||courseScore(c)>=60).map(c=>Number(c.credits)));
+let graded=finished.filter(c=>c.status==='Completed');
+let weights=sum(graded.map(c=>Number(c.credits)));
+let points=sum(graded.map(c=>({A:4,B:3,C:2,D:1,F:0}[letter(courseScore(c))]*Number(c.credits))));
+return {earned:earned.toFixed(2),gpa:weights?(points/weights).toFixed(2):'—',avg:fmt(avg(graded.map(courseScore))),completed:finished.length,ip:all.filter(c=>c.status==='IP').length};
+}
+function render(){
+$('brand').textContent=profile.school;
+$('school').textContent=profile.school;
+$('address').textContent=profile.address;
+$('title').textContent=levels[level]+' Transcript';
+$('studentBtn').innerHTML=icon('user')+esc(profile.student);
+$('printBtn').innerHTML=icon('print')+'<span class="printText">Print</span>';
+$('editBtn').innerHTML=icon('edit')+' Edit details';
+$('hint').innerHTML=icon('grip')+' Drag subjects to reorder · Click a course to open its gradebook';
+$('tabs').innerHTML=levels.map((l,i)=>`<button class="${i===level?'active':''}" aria-pressed="${i===level}" onclick="level=${i};render()">${icon(['book','school','cap'][i])}${l}</button>`).join('');
+$('info').innerHTML=[['Student name',profile.student],['Student ID',profile.id],['Date of birth',profile.dob?new Date(profile.dob+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—'],['Class of',profile.grad]].map(([k,v])=>`<div><span class="key">${k}</span><span class="value">${esc(v||'—')}</span></div>`).join('');
+let high=level===2,all=[];
+$('blocks').innerHTML=grades[level].map(g=>{
+let d=data[g],courses=d.subjects.flatMap(s=>s.courses),st=stats(courses);
+all.push(...courses);
+return `<section class="block" data-grade="${g}">
+<div class="blockHead" role="button" tabindex="0" onclick="editGrade('${g}')" onkeydown="if(event.key==='Enter')editGrade('${g}')">
+<div class="gradeNumber">${g}</div>
+<div><div class="gradeTitle">${ordinal(g)}</div><div class="gradeYear">${esc(d.year)}</div></div>
+<div class="spacer"></div><span class="status ${d.status==='In progress'?'current':''}">${esc(d.status)}</span>
+<button title="Edit grade details" aria-label="Edit grade details">${icon('edit')}</button>
+</div>
+<div class="blockBody">
+${d.subjects.map((s,i)=>{
+let ss=subjectScore(s);
+return `<div class="sub" data-index="${i}" tabindex="0" role="button" onclick="editSubject('${g}',${i})" onkeydown="if(event.target===this&&event.key==='Enter')editSubject('${g}',${i})">
+<div class="subTop"><span class="grip" onpointerdown="beginDrag(event,'${g}',${i})" onclick="event.stopPropagation()">${icon('grip')}</span>
+<span class="subName">${esc(s.name)}</span><span class="spacer"></span>
+<span class="subjectScore">${ss===null?'—':fmt(ss)+' · '+letter(ss)}</span>
+<span class="subEdit">${icon('edit')}</span></div>
+${s.courses.map((c,j)=>{
+let n=courseScore(c),l=c.status==='Completed'?letter(n):c.status;
+return `<div class="course" role="button" tabindex="0" onclick="event.stopPropagation();editSubject('${g}',${i},${j})" onkeydown="if(event.key==='Enter'){event.stopPropagation();this.click()}">
+<span class="courseName">${esc(c.name)}</span>
+<span class="score">${['Completed','IP'].includes(c.status)&&n!==null?fmt(n):''}</span>
+<span class="letter ${l==='B'?'b':l==='F'?'f':['C','D'].includes(l)?'c':['IP','PL','W'].includes(l)?'ip':''}">${l}</span>
+${high?`<span class="credit">${Number(c.credits).toFixed(2)} cr</span>`:''}</div>`;
+}).join('')||'<div class="course"><span class="courseName">＋ Add course</span></div>'}
+</div>`}).join('')}
+${d.subjects.length?'':`<div class="blank">${icon('book')}<strong>No subjects yet</strong><small>Add a subject or drag one here<br>from another grade.</small></div>`}
+<button class="add" onclick="editSubject('${g}',-1)">＋ Add subject</button>
+</div>
+<div class="blockFooter">
+<span>Courses <b>${courses.length}</b></span>
+${high?`<span>Credits earned <b>${st.earned}</b></span><span>GPA <b>${st.gpa}</b></span>`:`<span>Completed <b>${st.completed}</b></span><span>Average <b>${st.avg}</b></span>`}
+</div></section>`;
+}).join('');
+let st=stats(all);
+let totals=high?[['Cumulative GPA',st.gpa],['Credits earned',st.earned],['Courses completed',st.completed],['In progress',st.ip]]:[['Average score',st.avg],['Grade levels',grades[level].length],['Completed',st.completed],['In progress',st.ip]];
+$('summary').innerHTML=totals.map(([k,v])=>`<div class="stat"><span class="key">${k}</span><b>${v}</b></div>`).join('');
+$('foot').innerHTML=`<b>Grading scale</b> &nbsp; A 90–100 &nbsp; B 80–89 &nbsp; C 70–79 &nbsp; D 60–69 &nbsp; F below 60<br>P = Pass &nbsp; · &nbsp; IP = In progress &nbsp; · &nbsp; PL = Planned &nbsp; · &nbsp; W = Withdrawn<br>Subject grades average available numeric course grades, including current work.<br>${high?'GPA uses completed, numerically graded courses, weighted by credit on a 4.0 scale.':'Year averages include completed numeric course grades.'}`;
+}
+function dialog(title,body,actions,submit){
+$('modal').innerHTML=`<form id="editor"><div class="modalHead"><h2>${title}</h2><div class="spacer"></div><button type="button" class="plain" aria-label="Close" onclick="$('modal').close()">${icon('close')}</button></div><div class="modalBody" id="modalBody">${body}</div><div class="actions">${actions}</div></form>`;
+$('editor').onsubmit=e=>{e.preventDefault();submit()};
+$('editor').addEventListener('invalid',e=>{let box=e.target.closest('details');if(box)box.open=true},true);
+$('modal').showModal();
+}
+const saveButtons=`<div class="spacer"></div><button type="button" onclick="$('modal').close()">Cancel</button><button class="primary" type="submit">Save changes</button>`;
+function editInfo(){
+let fields=[['school','Academy name'],['address','City / Address'],['student','Student name'],['id','Student ID'],['dob','Date of birth'],['grad','Graduation year']];
+dialog('Transcript details',fields.map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(profile[k])}" type="${k==='dob'?'date':'text'}" ${['student','school'].includes(k)?'required pattern=".*\\S.*"':''}></label>`).join(''),saveButtons,()=>{
+profile=Object.fromEntries(new FormData($('editor')));finish('Details updated');
+});
+}
+function editGrade(g){
+let d=data[g];
+dialog(ordinal(g),`<label>Academic year<input id="year" required value="${esc(d.year)}"></label>
+<label>Grade status<select id="status">${['Planned','In progress','Completed'].map(s=>`<option ${s===d.status?'selected':''}>${s}</option>`).join('')}</select></label>
+<p class="help">Course statuses determine GPA and earned credits.</p>`,saveButtons,()=>{
+d.year=$('year').value;d.status=$('status').value;finish('Grade details updated');
+});
+}
+function editSubject(g,i,focus=0){
+sourceGrade=g;editing=i;
+draft=i<0?subject(''):JSON.parse(JSON.stringify(data[g].subjects[i]));
+dialog(i<0?'New subject':'Subject & gradebook',`
+<label>Subject name<input id="subName" required pattern=".*\\S.*" value="${esc(draft.name)}" placeholder="e.g. Mathematics"></label>
+<div class="fields">
+<label>Grade level<select id="destination" onchange="positionOptions()">${grades[level].map(x=>`<option value="${x}" ${x===g?'selected':''}>${ordinal(x)}</option>`).join('')}</select></label>
+<label>Subject position<select id="position"></select></label></div>
+<div class="subjectTotal"><div><span class="key">Overall subject grade</span><div class="help" id="subjectFormula"></div></div><div class="spacer"></div><strong id="subjectTotal"></strong></div>
+<div class="row"><h3 class="sectionLabel">Courses</h3><div class="spacer"></div><button type="button" class="plain" onclick="addCourse()">＋ Add course</button></div>
+<div class="help">Open a course to manage assignments, quizzes, exams and grading weights.</div>
+<div id="courseList"></div>
+<button class="add" type="button" onclick="addCourse()">＋ Add another course</button>`,
+(i>=0?`<button class="danger" type="button" onclick="removeSubject(this)">${icon('trash')} Delete</button>`:'')+saveButtons,saveSubject);
+positionOptions();
+if(i<0){
+draft.courses.push(newCourse());
+drawCourses([0]);$('subName').focus();
+}else{
+drawCourses([focus]);
+if(focus>0)requestAnimationFrame(()=>$('box'+focus)?.scrollIntoView({block:'start'}));
+}
+}
+function positionOptions(){
+let g=$('destination').value;
+let count=data[g].subjects.length+(g===sourceGrade&&editing>=0?0:1);
+let pos=g===sourceGrade&&editing>=0?editing:count-1;
+$('position').innerHTML=Array.from({length:count},(_,j)=>`<option value="${j}" ${j===pos?'selected':''}>${j+1}</option>`).join('');
+}
+function newCourse(){
+let g=$('destination').value;
+let c=course('',data[g].status==='Planned'?'PL':'IP');
+c.cats=[cat('Coursework',100,item('Assignment 1','',100))];return c;
+}
+function opened(){return [...document.querySelectorAll('.courseBox[open]')].map(b=>Number(b.dataset.i))}
+function drawCourses(open=opened()){
+$('courseList').innerHTML=draft.courses.map((c,i)=>`<details class="courseBox" id="box${i}" data-i="${i}" ${open.includes(i)?'open':''}>
+<summary><span class="chev">›</span><strong id="courseTitle${i}">${esc(c.name||'New course')}</strong><span class="spacer"></span><span class="courseResult" id="result${i}"></span></summary>
+<div class="courseInside">
+<div class="courseFields">
+<label>Course name<input class="cname" required pattern=".*\\S.*" value="${esc(c.name)}" placeholder="e.g. Grammar" oninput="draft.courses[${i}].name=this.value;$('courseTitle${i}').textContent=this.value||'New course'"></label>
+${level===2?`<label>Credits<input type="number" min="0" step="0.01" required value="${esc(c.credits)}" oninput="draft.courses[${i}].credits=Number(this.value)"></label>`:''}
+<label>Status<select onchange="draft.courses[${i}].status=this.value;updateScores()">${[['IP','In progress'],['Completed','Completed'],['PL','Planned'],['P','Pass'],['W','Withdrawn']].map(([v,t])=>`<option value="${v}" ${v===c.status?'selected':''}>${t}</option>`).join('')}</select></label>
+</div>
+<span class="key">Grading method</span>
+<div class="mode"><button type="button" class="${c.mode==='points'?'active':''}" onclick="modeChange(${i},'points')">Total points</button><button type="button" class="${c.mode==='weighted'?'active':''}" onclick="modeChange(${i},'weighted')">Weighted categories</button></div>
+<p class="help">${c.mode==='points'?'All earned points are divided by all possible points.':'Each category contributes its assigned percentage. Ungraded categories are excluded until scored.'} Blank scores are pending. Enter 0 for missed work.</p>
+<div id="categories${i}">${c.cats.map((k,j)=>categoryHTML(k,i,j,c.mode)).join('')}</div>
+<div class="quick">${['Coursework','Homework','Quizzes','Tests','Projects','Midterm','Finals','Custom'].map(n=>`<button type="button" onclick="addCategory(${i},'${n}')">＋ ${n}</button>`).join('')}</div>
+<div class="warn" id="warn${i}"></div>
+<div class="courseTotal"><div><span class="key">Course grade</span><div class="help" id="formula${i}"></div></div><div class="spacer"></div><b id="total${i}"></b></div>
+<div class="bar"><div id="bar${i}"></div></div>
+<div class="row" style="margin-top:10px"><button type="button" class="plain danger tiny" onclick="removeCourse(${i},this)">${icon('trash')} Remove course</button></div>
+</div></details>`).join('');
+updateScores();
+}
+function categoryHTML(k,i,j,mode){
+return `<div class="category" id="cat${i}-${j}">
+<div class="catHead"><input aria-label="Category name" required pattern=".*\\S.*" value="${esc(k.name)}" placeholder="Category name" oninput="draft.courses[${i}].cats[${j}].name=this.value">
+${mode==='weighted'?`<input class="weight" type="number" required min="0" max="100" step="any" aria-label="Category weight" value="${esc(k.weight)}" oninput="draft.courses[${i}].cats[${j}].weight=this.value;updateScores()"><span class="help">%</span>`:''}
+<span class="catScore" id="catScore${i}-${j}"></span>
+<button type="button" class="iconBtn" title="Delete category" onclick="removeCategory(${i},${j},this)">${icon('trash')}</button></div>
+<div class="assRow assHead"><span>Assignment</span><span>Earned</span><span>Possible</span><span>Grade</span><span></span></div>
+${k.items.map((a,t)=>`<div class="assRow">
+<input required pattern=".*\\S.*" aria-label="Assignment name" placeholder="Name" value="${esc(a.name)}" oninput="draft.courses[${i}].cats[${j}].items[${t}].name=this.value">
+<input type="number" min="0" step="any" aria-label="Points earned" placeholder="—" value="${esc(a.earned)}" oninput="draft.courses[${i}].cats[${j}].items[${t}].earned=this.value;updateScores()">
+<input type="number" min="0.01" step="any" required aria-label="Points possible" value="${esc(a.possible)}" oninput="draft.courses[${i}].cats[${j}].items[${t}].possible=this.value;updateScores()">
+<span class="result" id="item${i}-${j}-${t}"></span>
+<button type="button" class="iconBtn" title="Remove assignment" onclick="draft.courses[${i}].cats[${j}].items.splice(${t},1);redraw()">${icon('close')}</button>
+</div>`).join('')}
+<div class="catFoot"><button type="button" class="plain" onclick="addItem(${i},${j})">＋ Add assignment</button><span class="spacer"></span><span class="catTotals" id="points${i}-${j}"></span></div>
+</div>`;
+}
+function updateScores(){
+let n=subjectScore(draft);
+$('subjectTotal').textContent=n===null?'—':fmt(n)+' · '+letter(n);
+let scores=draft.courses.filter(c=>['Completed','IP'].includes(c.status)).map(courseScore).filter(x=>x!==null);
+$('subjectFormula').textContent=scores.length?`(${scores.map(fmt).join(' + ')}) ÷ ${scores.length}`:'Awaiting graded coursework';
+draft.courses.forEach((c,i)=>{
+let score=courseScore(c),groups=c.cats.map(catStats);
+c.cats.forEach((k,j)=>{
+let st=groups[j];
+$('catScore'+i+'-'+j).textContent=fmt(st.score);
+$('points'+i+'-'+j).textContent=st.count?`${Number(st.earned.toFixed(3))} / ${Number(st.possible.toFixed(3))} pts`:'No scores';
+k.items.forEach((a,t)=>{
+$('item'+i+'-'+j+'-'+t).textContent=a.earned!==''&&Number(a.possible)>0&&Number(a.earned)>=0?fmt(Number(a.earned)/Number(a.possible)*100):'—';
+});
+});
+let text=score===null?'—':fmt(score)+' · '+letter(score);
+$('result'+i).textContent=['P','W','PL'].includes(c.status)?c.status:text;
+$('total'+i).textContent=text;
+$('bar'+i).style.width=Math.max(0,Math.min(100,score||0))+'%';
+let weight=sum(c.cats.map(k=>Number(k.weight)||0));
+let active=sum(c.cats.filter(k=>catStats(k).score!==null).map(k=>Number(k.weight)||0));
+$('formula'+i).textContent=c.mode==='points'?`${Number(sum(groups.map(k=>k.earned)).toFixed(3))} earned ÷ ${Number(sum(groups.map(k=>k.possible)).toFixed(3))} possible`:`${Number(weight.toFixed(2))}% assigned · ${Number(active.toFixed(2))}% currently graded`;
+let warns=[];
+if(c.mode==='weighted'&&Math.abs(weight-100)>.00001)warns.push('Category weights must total 100% before saving.');
+if(c.status==='Completed'&&score===null)warns.push('Add a score or mark this course in progress.');
+if(['P','W','PL'].includes(c.status))warns.push('This status excludes the numeric score from the subject average and GPA.');
+$('warn'+i).textContent=warns.join(' ');
+});
+}
+function redraw(){
+let scroll=$('modalBody').scrollTop;
+drawCourses();$('modalBody').scrollTop=scroll;
+}
+function modeChange(i,m){
+draft.courses[i].mode=m;
+redraw();
+}
+function addCourse(){
+draft.courses.push(newCourse());
+let i=draft.courses.length-1;
+drawCourses([i]);$('box'+i).querySelector('.cname').focus();
+}
+function addCategory(i,name){
+let c=draft.courses[i],j=c.cats.length;
+let weight=j?0:100;
+c.cats.push(cat(name==='Custom'?'':name,weight,item(name==='Custom'?'Assignment 1':name+' 1','',100)));
+redraw();
+let el=$('cat'+i+'-'+j);
+el.scrollIntoView({block:'nearest'});
+el.querySelector('input').focus();
+el.querySelector('input').select();
+}
+function addItem(i,j){
+let k=draft.courses[i].cats[j];
+k.items.push(item('Assignment '+(k.items.length+1),'',k.items.at(-1)?.possible||100));
+redraw();
+let rows=$('cat'+i+'-'+j).querySelectorAll('.assRow:not(.assHead)');
+let input=rows[rows.length-1].querySelector('input');
+input.focus();input.select();
+}
+function removeCategory(i,j,btn){
+if(!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Delete?';return}
+draft.courses[i].cats.splice(j,1);redraw();
+}
+function removeCourse(i,btn){
+if(!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Confirm course removal';return}
+draft.courses.splice(i,1);drawCourses([Math.max(0,i-1)]);
+}
+function saveSubject(){
+for(let i=0;i<draft.courses.length;i++){
+let c=draft.courses[i];
+let weight=sum(c.cats.map(k=>Number(k.weight)));
+if((c.mode==='weighted'&&Math.abs(weight-100)>.00001)||(c.status==='Completed'&&courseScore(c)===null)){
+$('box'+i).open=true;
+$('warn'+i).scrollIntoView({block:'center'});
+$('warn'+i).style.background='#fff1da';
+$('warn'+i).style.padding='10px';
+return;
+}
+}
+draft.name=$('subName').value.trim();
+let dest=$('destination').value;
+if(editing>=0)data[sourceGrade].subjects.splice(editing,1);
+data[dest].subjects.splice(Number($('position').value),0,draft);
+finish('Subject and coursework saved');
+}
+function removeSubject(btn){
+if(!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Confirm delete';return}
+data[sourceGrade].subjects.splice(editing,1);finish('Subject removed');
+}
+function finish(msg){$('modal').close();render();toast(msg)}
+function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2000)}
+function beginDrag(e,g,i){
+if(e.button!==0)return;
+e.preventDefault();e.stopPropagation();
+let el=e.currentTarget,sub=el.closest('.sub'),dest=g,pos=i,moved=false;
+let sx=e.clientX,sy=e.clientY;
+el.setPointerCapture(e.pointerId);
+el.onpointermove=ev=>{
+if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;
+moved=true;sub.classList.add('dragged');
+let hit=document.elementFromPoint(ev.clientX,ev.clientY),block=hit?.closest('.block'),over=hit?.closest('.sub');
+document.querySelectorAll('.drop,.dropLine').forEach(n=>n.classList.remove('drop','dropLine'));
+if(block){
+dest=block.dataset.grade;
+block.classList.add('drop');
+pos=data[dest].subjects.length;
+if(over){
+let r=over.getBoundingClientRect();
+pos=Number(over.dataset.index)+(ev.clientY>r.top+r.height/2?1:0);
+let next=block.querySelector(`.sub[data-index="${pos}"]`);
+if(next)next.classList.add('dropLine');
+}
+}else{dest=null}
+if(ev.clientY<55)window.scrollBy(0,-14);if(ev.clientY>innerHeight-55)window.scrollBy(0,14);
+};
+function end(cancel){
+el.onpointermove=el.onpointerup=el.onpointercancel=null;
+if(!cancel&&moved&&dest!==null){
+let entry=data[g].subjects.splice(i,1)[0];
+if(g===dest&&pos>i)pos--;
+data[dest].subjects.splice(pos,0,entry);
+toast(g===dest?'Subject order updated':'Moved to '+ordinal(dest));
+}
+render();
+}
+el.onpointerup=()=>end(false);el.onpointercancel=()=>end(true);
+}
+function resetDemo(){
+dialog('Reset sample records?',`<p style="line-height:1.6">Replace your edits across all three school levels with the original sample records?</p>`,`<div class="spacer"></div><button type="button" onclick="$('modal').close()">Cancel</button><button class="primary" type="submit">Reset records</button>`,()=>{seed();finish('Sample records restored')});
+}
+render();
+</script>
+</body>
+</html>
